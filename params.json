@@ -10,7 +10,7 @@
   "volShort": 7,
   "volLong": 30,
   "volRatio": 1.5,
-  "stopMult": 1.5,
+  "stopMult": 2.5,
   "stopLookback": 20,
   "momPct": 20,
   "momDays": 30,
