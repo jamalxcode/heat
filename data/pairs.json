@@ -678,6 +678,11 @@
   },
   "nvidia-bstocks": {
    "Binance": "NVDAB"
+  },
+  "ritual": {
+   "Gate.io": "RITUAL",
+   "KuCoin": "RITUAL",
+   "MEXC": "RITUAL"
   }
  }
 }
