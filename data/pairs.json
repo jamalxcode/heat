@@ -683,6 +683,11 @@
    "Gate.io": "RITUAL",
    "KuCoin": "RITUAL",
    "MEXC": "RITUAL"
+  },
+  "tradable-na-rent-financing-platform-sstn": {},
+  "olympus": {},
+  "ozone-chain": {
+   "MEXC": "OZO"
   }
  }
 }
