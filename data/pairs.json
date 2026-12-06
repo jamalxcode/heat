@@ -1,12 +1,12 @@
 {
- "t": 1796516928924,
+ "t": 1796543794890,
  "pairs": {
   "bitcoin": {
    "Binance": "BTC",
    "OKX": "BTC",
    "Gate.io": "BTC",
-   "MEXC": "BTC",
-   "KuCoin": "BTC"
+   "KuCoin": "BTC",
+   "MEXC": "BTC"
   },
   "ethereum": {
    "Binance": "ETH",
@@ -44,15 +44,15 @@
   },
   "hyperliquid": {
    "Binance": "HYPE",
-   "OKX": "HYPE",
    "Gate.io": "HYPE",
+   "OKX": "HYPE",
    "MEXC": "HYPE",
    "KuCoin": "HYPE"
   },
   "dogecoin": {
    "Binance": "DOGE",
-   "OKX": "DOGE",
    "Gate.io": "DOGE",
+   "OKX": "DOGE",
    "KuCoin": "DOGE"
   },
   "chainlink": {
@@ -72,7 +72,8 @@
   },
   "rain": {
    "MEXC": "RAIN",
-   "Gate.io": "RAIN"
+   "Gate.io": "RAIN",
+   "KuCoin": "RAIN"
   },
   "leo-token": {
    "OKX": "LEO",
@@ -114,8 +115,8 @@
   "litecoin": {
    "Binance": "LTC",
    "KuCoin": "LTC",
-   "OKX": "LTC",
    "Gate.io": "LTC",
+   "OKX": "LTC",
    "MEXC": "LTC"
   },
   "avalanche-2": {
@@ -141,8 +142,8 @@
   "hedera-hashgraph": {
    "Binance": "HBAR",
    "MEXC": "HBAR",
-   "OKX": "HBAR",
    "Gate.io": "HBAR",
+   "OKX": "HBAR",
    "KuCoin": "HBAR"
   },
   "quant-network": {
@@ -157,15 +158,15 @@
   },
   "bittensor": {
    "Binance": "TAO",
-   "KuCoin": "TAO",
    "MEXC": "TAO",
+   "KuCoin": "TAO",
    "OKX": "TAO",
    "Gate.io": "TAO"
   },
   "shiba-inu": {
    "KuCoin": "SHIB",
-   "Binance": "SHIB",
    "OKX": "SHIB",
+   "Binance": "SHIB",
    "Gate.io": "SHIB"
   },
   "ethena": {
@@ -219,8 +220,8 @@
   "worldcoin-wld": {
    "Binance": "WLD",
    "MEXC": "WLD",
-   "Gate.io": "WLD",
    "OKX": "WLD",
+   "Gate.io": "WLD",
    "KuCoin": "WLD"
   },
   "aster-2": {
@@ -248,8 +249,7 @@
    "Binance": "MORPHO",
    "OKX": "MORPHO",
    "KuCoin": "MORPHO",
-   "MEXC": "MORPHO",
-   "Gate.io": "MORPHO"
+   "MEXC": "MORPHO"
   },
   "pepe": {
    "Binance": "PEPE",
@@ -267,8 +267,8 @@
   },
   "htx-dao": {
    "MEXC": "HTX",
-   "Gate.io": "HTX",
-   "KuCoin": "HTX"
+   "KuCoin": "HTX",
+   "Gate.io": "HTX"
   },
   "ethereum-classic": {
    "Binance": "ETC",
@@ -414,8 +414,8 @@
   "injective-protocol": {
    "Binance": "INJ",
    "Gate.io": "INJ",
-   "MEXC": "INJ",
    "OKX": "INJ",
+   "MEXC": "INJ",
    "KuCoin": "INJ"
   },
   "ether-fi": {
@@ -443,9 +443,9 @@
    "MEXC": "AKE"
   },
   "flare-networks": {
-   "KuCoin": "FLR",
    "OKX": "FLR",
    "Gate.io": "FLR",
+   "KuCoin": "FLR",
    "MEXC": "FLR"
   },
   "pudgy-penguins": {
