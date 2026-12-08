@@ -1,0 +1,35 @@
+# TEMPORARY (Dec 2026): checks other CDS data sources and their terms from a runner. Prints only. Delete after.
+name: CDS source check (temporary)
+on:
+  push:
+    branches: [claude/loving-volta-itm6nr]
+    paths: [.github/workflows/cds-probe.yml]
+permissions: { contents: read }
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Fetch pages
+        run: |
+          UA="Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 Chrome/131 Safari/537.36"
+          page() { echo; echo "=================== $1"; curl -sL -m 30 -A "$UA" -o p.html -w 'HTTP %{http_code} %{size_download}B %{url_effective}\n' "$1"; }
+          links() { grep -oiE 'href="[^"]+"' p.html | sed 's/href="//;s/"$//' | grep -iE "$1" | sort -u | head -${2:-40}; }
+          text() { python3 -c "import re,html,sys;t=open('p.html',errors='ignore').read();t=re.sub(r'(?is)<(script|style).*?</\1>','',t);t=html.unescape(re.sub(r'<[^>]+>',' ',t));t=re.sub(r'\s+',' ',t);print(t[:int(sys.argv[1])])" ${1:-3000}; }
+          grepterms() { python3 -c "import re,html,sys;t=open('p.html',errors='ignore').read();t=re.sub(r'(?is)<(script|style).*?</\1>','',t);t=html.unescape(re.sub(r'<[^>]+>',' ',t));t=re.sub(r'\s+',' ',t)
+          for m in re.finditer(r'(?i)(public domain|copyright|reproduc|redistribut|republish|permission|commercial|attribution|may be (used|copied)|without (the )?(prior )?written|automated|scrap|robot|license)',t): print('...',t[max(0,m.start()-220):m.end()+220])" | head -${1:-25}; }
+          # CFTC weekly swaps report
+          page https://www.cftc.gov/MarketReports/SwapsReports/index.htm; text 2500; links 'swap|xls|csv|pdf|archive' 60
+          page https://www.cftc.gov/WebPolicy/index.htm; grepterms 12
+          page https://www.cftc.gov/MarketReports/SwapsReports/DataPage; text 1500; links 'xls|csv|zip|data' 40
+          # DTCC TIW weekly
+          page https://www.dtcc.com/repository-otc-data; text 2500; links 'tiw|section|stock|volume|xls|csv|report' 50
+          page https://www.dtcc.com/terms-of-use; grepterms 20
+          # ISDA SwapsInfo
+          page https://swapsinfo.org/; text 1500; links 'credit|cds|index|data|api|download|term' 50
+          page https://swapsinfo.org/terms-of-use/; grepterms 20
+          page https://www.isda.org/terms-of-use/; grepterms 15
+          # OFR (US Treasury) financial stress index
+          page https://www.financialresearch.gov/financial-stress-index/; text 1500; links 'csv|xls|data|download' 20
+          page https://www.financialresearch.gov/about/terms/ ; grepterms 12
+          echo; echo DONE
