@@ -1,42 +1,30 @@
-# TEMPORARY (Dec 2026): maps the BIS CDS statistics (codes, breakdowns, dates). Prints only. Delete after.
+# TEMPORARY (Dec 2026): runs scripts/build-cds.mjs on the real BIS file and prints what it extracts. Delete after.
 name: CDS source check (temporary)
 on:
   push:
     branches: [claude/loving-volta-itm6nr]
-    paths: [.github/workflows/cds-probe.yml]
+    paths: [.github/workflows/cds-probe.yml, scripts/build-cds.mjs]
   workflow_dispatch: {}
 permissions: { contents: read }
 jobs:
   probe:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 10
     steps:
-      - name: Probe
-        shell: python3 {0}
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with: { node-version: 22 }
+      - name: Build cds.json from the BIS
         run: |
-          import urllib.request, zipfile, io, csv, collections
-          b = urllib.request.urlopen(urllib.request.Request("https://data.bis.org/static/bulk/WS_OTC_DERIV2_csv_flat.zip", headers={'User-Agent': 'Mozilla/5.0'}), timeout=60).read()
-          z = zipfile.ZipFile(io.BytesIO(b)); txt = z.read(z.namelist()[0]).decode('utf-8', 'replace')
-          rows = list(csv.DictReader(io.StringIO(txt)))
-          cols = list(rows[0].keys())
-          cds = [r for r in rows if r['DER_INSTR:Instrument'].startswith('U:') or 'redit' in r['DER_RISK:Risk category']]
-          print('all rows', len(rows), 'credit rows', len(cds))
-          for c in cols:
-              if c in ('TIME_PERIOD:Time period or range', 'OBS_VALUE:Observation Value'): continue
-              cnt = collections.Counter(r[c] for r in cds)
-              print(f"\n[{c}] {len(cnt)} distinct"); [print('   ', n, v) for v, n in cnt.most_common(30)]
-          per = sorted(set(r['TIME_PERIOD:Time period or range'] for r in cds)); print('\nperiods', per[:3], '...', per[-6:])
-          # the headline cut: all reporting countries, all counterparties, all currencies, maturities, ratings
-          key = lambda r: (r['DER_REP_CTY:Reporting country'].split(':')[0], r['DER_SECTOR_CPY:Counterparty sector'].split(':')[0], r['DER_CPC:Counterparty country'].split(':')[0], r['DER_CURR_LEG1:Currency leg 1'].split(':')[0], r['DER_ISSUE_MAT:Maturity'].split(':')[0], r['DER_RATING:Rating (outstanding) or settlement (FX turnover)'].split(':')[0], r['DER_EX_METHOD:Execution method'].split(':')[0])
-          head = [r for r in cds if key(r) == ('5J', 'A', '5J', 'TO1', 'A', 'A', '3')]
-          print('\nheadline rows', len(head))
-          last = per[-1]
-          for r in head:
-              if r['TIME_PERIOD:Time period or range'] in (last, per[-2]):
-                  print('  ', r['TIME_PERIOD:Time period or range'], '|', r['DER_TYPE:Measure'], '|', r['DER_INSTR:Instrument'], '|', r['DER_SECTOR_UDL:Underlying risk sector'], '|', r['DER_BASIS:Basis'], '|', r['OBS_VALUE:Observation Value'], r['UNIT_MULT:Unit Multiplier'])
-          # counterparty-sector and rating cuts at the latest period (single-name vs multi-name, total sector)
-          print('\nlatest, by rating (all sectors):')
-          for r in cds:
-              k = key(r)
-              if r['TIME_PERIOD:Time period or range'] == last and k[0] == '5J' and k[1] == 'A' and k[2] == '5J' and k[3] == 'TO1' and k[4] == 'A' and k[6] == '3' and k[5] != 'A':
-                  print('  ', r['DER_TYPE:Measure'], '|', r['DER_INSTR:Instrument'], '|', r['DER_SECTOR_UDL:Underlying risk sector'], '|', r['DER_RATING:Rating (outstanding) or settlement (FX turnover)'], '|', r['OBS_VALUE:Observation Value'])
+          node scripts/build-cds.mjs cds.json
+          ls -l cds.json
+          node -e "
+            const d = require('./cds.json');
+            const tn = v => (v / 1e6).toFixed(2) + ' tn', bn = v => (v / 1e3).toFixed(0) + ' bn';
+            console.log('latest', d.latest, d.latestLabel, 'total points', d.total.notional.length, 'first', d.total.notional[0], 'last', d.total.notional.at(-1), 'gmv last', d.total.gmv.at(-1));
+            for (const g of d.groups) {
+              if (g.unavailable) { console.log(g.id, 'unavailable'); continue; }
+              console.log(g.id, 'points', g.notional.length, 'first', JSON.stringify(g.notional[0]), 'last3', JSON.stringify(g.notional.slice(-3)), 'gmv last', JSON.stringify(g.gmv.at(-1)));
+              for (const b of g.breakdowns) console.log('   ', b.id, b.measure, JSON.stringify(b.items));
+            }
+          "
