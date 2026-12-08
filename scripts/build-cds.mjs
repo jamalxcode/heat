@@ -1,6 +1,10 @@
 // Builds cds.json for the /cds/ page: the size of the credit default swap market, by the groups the page shows, from
-// the BIS OTC derivatives statistics (dataset WS_OTC_DERIV2, half-yearly, free to republish: "OBS_CONF: Free").
-//   node scripts/build-cds.mjs <out cds.json>        (PREV_URL: the last published cds.json, reused for a day)
+// the BIS OTC derivatives statistics (dataset WS_OTC_DERIV2, half-yearly, free to republish: "OBS_CONF: Free"), plus
+//  - weekly: credit swaps reported to US swap data repositories (index CDS and other credit swaps; single names go to
+//    the SEC instead), from the CFTC's Weekly Swaps Report (public domain);
+//  - stress: the daily credit part of the Office of Financial Research's Financial Stress Index (US Treasury).
+//   node scripts/build-cds.mjs <out cds.json>        (PREV_URL: the last published cds.json; each part is reused until
+//   it is due again, and a part whose source fails keeps its last copy)
 //
 // Why the BIS and not prices: live CDS prices are paid data, and the public trade tapes (DTCC, ICE Trade Vault) are
 // published under terms that forbid republishing or compiling them without written permission; CME's refuses cloud
@@ -12,7 +16,9 @@
 import { unzipEntries } from './build-rates.mjs';
 
 export const BIS_URL = 'https://data.bis.org/static/bulk/WS_OTC_DERIV2_csv_flat.zip';
-const DAY = 864e5, REFETCH = DAY;
+export const CFTC = 'https://www.cftc.gov/MarketReports/SwapsReports';
+export const OFR_URL = 'https://www.financialresearch.gov/financial-stress-index/data/fsi.csv';
+const DAY = 864e5, REFETCH = DAY, STRESS_REFETCH = 6 * 3600e3, UA = { headers: { 'User-Agent': 'Mozilla/5.0' } };
 
 export const GROUPS = [
   { id: 'sov', name: 'Sovereign single-name CDS', short: 'Sovereign', instr: 'V', udl: 'B', what: 'Protection against a single government defaulting (Brazil, Italy, Turkey…)' },
@@ -115,15 +121,159 @@ export function summarize(rows, now = Date.now()) {
     latest, latestEnd: periodEnd(latest), latestLabel: periodLabel(latest), units: 'US$ millions', total, groups };
 }
 
+/* ---------- weekly: the CFTC Weekly Swaps Report ---------- */
+const MONS = 'janfebmaraprmayjunjulaugsepoctnovdec';
+const iso = (y, m, d) => `${y}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+const nums = s => s.trim().split(/\s+/).map(x => +x.replace(/,/g, ''));
+export const htmlText = h => h.replace(/<(script|style)[\s\S]*?<\/\1>/gi, ' ').replace(/<[^>]+>/g, ' ').replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&')
+  .replace(/&#(\d+);/g, (m, n) => String.fromCharCode(+n)).replace(/\s+/g, ' ');
+// A "by Cleared Status" page (all asset classes, the last five weeks): the week dates and the credit row and its cleared part
+export function cftcWeeks(text) {
+  const rep = text.match(/- (\d{2})\/(\d{2})\/(\d{4})/), head = text.match(/by Cleared Status((?:\s+[A-Z][a-z]+ \d{1,2}){3,6})\s+Total/);
+  const row = text.match(/Total Credit((?:\s+[\d,]+){3,6})\s+Cleared((?:\s+[\d,]+){3,6})/);
+  if (!rep || !head || !row) return null;
+  const labels = head[1].trim().match(/[A-Z][a-z]+ \d{1,2}/g), dates = [];
+  let y = +rep[3], next = 13;
+  for (let i = labels.length - 1; i >= 0; i--) {
+    const [mn, dd] = labels[i].split(' '), m = MONS.indexOf(mn.slice(0, 3).toLowerCase()) / 3 + 1;
+    if (m > next) y--;
+    next = m; dates.unshift(iso(y, m, +dd));
+  }
+  const total = nums(row[1]), cleared = nums(row[2]);
+  return total.length === dates.length ? { dates, total, cleared } : null;
+}
+// The credit page for the latest week: by region (with cleared share) and by grade
+export function cftcCds(text) {
+  const rep = text.match(/- (\d{2})\/(\d{2})\/(\d{4})/);
+  const seg = (a, b) => { const i = text.indexOf(a); if (i < 0) return ''; const j = b ? text.indexOf(b, i + a.length) : -1; return text.slice(i, j < 0 ? undefined : j); };
+  const s1 = seg('CDS by Product & Cleared Status', 'CDS by Product & Grade'), s2 = seg('CDS by Product & Grade', 'CDS by Product, Participant');
+  const row = (s, l, n) => { const m = s.match(new RegExp(`${l}((?:\\s+[\\d,]+){${n}})(?![\\d,])`)); return m ? nums(m[1]) : null; };
+  const tot = row(s1, 'TOTAL', 3), gr = row(s2, 'TOTAL', 4);
+  if (!rep || !tot) return null;
+  const regions = ['North America', 'Europe', 'Asia', 'Other Regions'].map(l => [l === 'Other Regions' ? 'Other regions' : l, row(s1, l, 3)?.[2]]).filter(r => r[1] != null);
+  return { date: iso(+rep[3], +rep[1], +rep[2]), total: tot[2], cleared: tot[0], regions,
+    grades: gr ? [['Investment grade', gr[1]], ['High yield', gr[0]], ['Other', gr[2]]] : [] };
+}
+// The archive's Excel files (one per week, five weeks each): the same three tables, found by their notes
+const unxml = s => s.replace(/<[^>]+>/g, '').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&apos;/g, "'").replace(/&amp;/g, '&');
+function sheetRows(xml, strings) {
+  return xml.split('<row').slice(1).map(row => {
+    const cells = [];
+    for (const m of row.matchAll(/<c r="([A-Z]+)\d+"([^>]*?)(?:\/>|>([\s\S]*?)<\/c>)/g)) {
+      const col = [...m[1]].reduce((a, c) => a * 26 + c.charCodeAt(0) - 64, 0) - 1, t = (m[2].match(/t="(\w+)"/) || [])[1], inner = m[3] || '', v = (inner.match(/<v>([^<]*)<\/v>/) || [])[1];
+      cells[col] = t === 's' ? strings[+v] : t === 'inlineStr' ? unxml(inner) : t === 'str' ? v : v != null && v !== '' ? +v : undefined;
+    }
+    return cells;
+  });
+}
+const TABLES = { out: /gross notional amount outstanding by asset class and cleared status/i, vol: /dollar volumes by asset class and cleared status/i, trades: /ticket volumes by asset class and cleared status/i };
+export async function cftcXlsx(buf) {
+  const f = await unzipEntries(buf, n => n === 'xl/sharedStrings.xml' || /^xl\/worksheets\/sheet\d+\.xml$/.test(n));
+  const strings = (f['xl/sharedStrings.xml'] || '').split(/<si>/).slice(1).map(unxml);
+  const out = {};
+  for (const [n, xml] of Object.entries(f)) {
+    if (!n.includes('worksheets')) continue;
+    const rows = sheetRows(xml, strings), flat = rows.flat().filter(v => typeof v === 'string').join(' ');
+    const key = Object.keys(TABLES).find(k => TABLES[k].test(flat));
+    if (!key || out[key]) continue;
+    const head = rows.find(r => r.filter(v => typeof v === 'number' && v > 40000 && v < 80000).length >= 3);
+    const i = rows.findIndex(r => /^Total Credit/.test(r[0] || '')), cl = rows[i + 1];
+    if (!head || i < 0) continue;
+    const dates = [];
+    head.forEach((v, c) => { if (typeof v === 'number' && v > 40000 && v < 80000) dates.push([c, new Date(Math.round((v - 25569) * DAY)).toISOString().slice(0, 10)]); });
+    out[key] = dates.map(([c, d]) => [d, rows[i][c], /^Cleared/.test(cl?.[0] || '') ? cl[c] : undefined]).filter(r => typeof r[1] === 'number');
+  }
+  return out;
+}
+// history rows: [date, outstanding, cleared, traded in the week, trades in the week] (US$ millions; trades a count)
+function mergeHist(hist, add) {
+  const m = new Map((hist || []).map(r => [r[0], [...r]]));
+  for (const [d, k, v] of add) { if (typeof v !== 'number') continue; const r = m.get(d) || [d, null, null, null, null]; r[k] = v; m.set(d, r); }
+  return [...m.values()].sort((a, b) => a[0] < b[0] ? -1 : 1).slice(-520);
+}
+export async function buildWeekly({ prev = null, now = Date.now(), fetchImpl = fetch, log = console.log } = {}) {
+  const get = async u => { const r = await fetchImpl(`${CFTC}/${u}`, UA); if (!r.ok) throw new Error(`CFTC ${r.status}`); return htmlText(await r.text()); };
+  const [g, v, t, c] = await Promise.all(['L1GrossExpCS.html', 'L1TransDollarVolCS.html', 'L1ActVolCS.html', 'L2CDSGrossExp.html'].map(get));
+  const out = cftcWeeks(g), vol = cftcWeeks(v), tr = cftcWeeks(t), cds = cftcCds(c);
+  if (!out || !cds) throw new Error('CFTC pages not understood');
+  const add = [];
+  out.dates.forEach((d, i) => add.push([d, 1, out.total[i]], [d, 2, out.cleared[i]]));
+  vol?.dates.forEach((d, i) => add.push([d, 3, vol.total[i]]));
+  tr?.dates.forEach((d, i) => add.push([d, 4, tr.total[i]]));
+  let hist = mergeHist(prev?.hist, add), backfilled = prev?.backfilled || false;
+  if (!backfilled) {                                          // once: the archive's files from the last 13 months
+    try {
+      const r = await fetchImpl(`${CFTC}/Archive/index.htm`, UA);
+      if (!r.ok) throw new Error(`CFTC archive ${r.status}`);
+      const links = [...(await r.text()).matchAll(/href="(\/idc\/groups\/public\/@swapsreport\/documents\/file\/[^"]*?(\d{2})_(\d{2})_(\d{4})\.xlsx)"/g)]
+        .map(m => [m[1], iso(+m[4], +m[2], +m[3])]).filter(([, d]) => Date.parse(d) > now - 400 * DAY).sort((a, b) => a[1] < b[1] ? 1 : -1).slice(0, 20);
+      const old = [];
+      for (const [href] of links) {
+        try {
+          const x = await fetchImpl(`https://www.cftc.gov${href}`, UA);
+          if (!x.ok) continue;
+          const tb = await cftcXlsx(await x.arrayBuffer());
+          for (const [k, idx] of [['out', 1], ['vol', 3], ['trades', 4]]) for (const [d, a, b] of tb[k] || []) { if (!hist.some(h => h[0] === d && h[idx] != null)) old.push([d, idx, a]); if (k === 'out' && !hist.some(h => h[0] === d && h[2] != null)) old.push([d, 2, b]); }
+        } catch (e) { log(`cds: archive file skipped (${e.message})`); }
+      }
+      hist = mergeHist(hist, old); backfilled = true;
+      log(`cds: weekly history backfilled from ${links.length} archive files`);
+    } catch (e) { log(`cds: weekly backfill failed (${e.message}), trying again next time`); }
+  }
+  log(`cds: weekly ${cds.date} $${(cds.total / 1e6).toFixed(2)} tn, ${hist.length} weeks`);
+  return { fetched: now, source: 'CFTC Weekly Swaps Report', sourceUrl: `${CFTC}/index.htm`, latest: cds.date, total: cds.total, cleared: cds.cleared, regions: cds.regions, grades: cds.grades, hist, backfilled };
+}
+
+/* ---------- stress: the OFR Financial Stress Index, credit part ---------- */
+export function parseFSI(text, now = Date.now()) {
+  const [head, ...lines] = text.trim().split(/\r?\n/), h = head.split(',').map(x => x.trim()), at = k => h.indexOf(k);
+  const iD = at('Date'), iC = at('Credit'), iF = at('OFR FSI');
+  if (iD < 0 || iC < 0) throw new Error('OFR file not understood');
+  const rows = lines.map(l => l.split(',')).filter(r => /^\d{4}-\d{2}-\d{2}$/.test(r[iD]) && r[iC] !== '' && Number.isFinite(+r[iC]));
+  if (!rows.length) throw new Error('no OFR figures');
+  const last = rows.at(-1), round = v => Math.round(v * 1000) / 1000;
+  const monthly = new Map();
+  for (const r of rows) { const k = r[iD].slice(0, 7), m = monthly.get(k) || [0, 0]; m[0] += +r[iC]; m[1]++; monthly.set(k, m); }
+  const parts = Object.fromEntries(h.map((k, i) => [k, i]).filter(([k]) => k !== 'Date').map(([k, i]) => [k, round(+last[i])]));
+  return { fetched: now, source: 'OFR Financial Stress Index', sourceUrl: 'https://www.financialresearch.gov/financial-stress-index/',
+    latest: last[iD], credit: round(+last[iC]), fsi: iF >= 0 ? round(+last[iF]) : null, parts,
+    daily: rows.filter(r => Date.parse(r[iD]) > Date.parse(last[iD]) - 400 * DAY).map(r => [r[iD], round(+r[iC])]),
+    monthly: [...monthly].map(([k, [s, n]]) => [k, round(s / n)]) };
+}
+export async function buildStress({ now = Date.now(), fetchImpl = fetch, log = console.log } = {}) {
+  const r = await fetchImpl(OFR_URL, UA);
+  if (!r.ok) throw new Error(`OFR ${r.status}`);
+  const s = parseFSI(await r.text(), now);
+  log(`cds: credit stress ${s.credit} on ${s.latest}`);
+  return s;
+}
+
 export async function build({ prev = null, now = Date.now(), fetchImpl = fetch, log = console.log } = {}) {
-  if (prev?.v === 1 && prev.market === 'cds' && now - (prev.fetched || 0) < REFETCH) { log('cds: reusing the last file (fetched under a day ago)'); return { ...prev, generated: now }; }
-  const r = await fetchImpl(BIS_URL, { headers: { 'User-Agent': 'Mozilla/5.0' } });
-  if (!r.ok) throw new Error(`BIS ${r.status}`);
-  const files = await unzipEntries(await r.arrayBuffer(), n => /\.csv$/i.test(n));
-  const text = Object.values(files)[0];
-  if (!text) throw new Error('no CSV in the BIS zip');
-  const out = summarize(creditRows(text), now);
-  log(`cds: ${out.latestLabel}; all CDS $${(out.total.notional.at(-1)[1] / 1e6).toFixed(2)} tn; ` + out.groups.map(g => `${g.short} ${g.unavailable ? 'n/a' : g.notional.length ? '$' + (g.notional.at(-1)[1] / 1e3).toFixed(0) + ' bn' : 'none'}`).join(', '));
+  const ok = prev?.v === 1 && prev.market === 'cds';
+  let out;
+  if (ok && now - (prev.fetched || 0) < REFETCH) { log('cds: reusing the BIS figures (fetched under a day ago)'); out = { ...prev, generated: now }; }
+  else {
+    try {
+      const r = await fetchImpl(BIS_URL, UA);
+      if (!r.ok) throw new Error(`BIS ${r.status}`);
+      const files = await unzipEntries(await r.arrayBuffer(), n => /\.csv$/i.test(n));
+      const text = Object.values(files)[0];
+      if (!text) throw new Error('no CSV in the BIS zip');
+      out = summarize(creditRows(text), now);
+      log(`cds: ${out.latestLabel}; all CDS $${(out.total.notional.at(-1)[1] / 1e6).toFixed(2)} tn; ` + out.groups.map(g => `${g.short} ${g.unavailable ? 'n/a' : g.notional.length ? '$' + (g.notional.at(-1)[1] / 1e3).toFixed(0) + ' bn' : 'none'}`).join(', '));
+    } catch (e) {
+      if (!ok) throw e;                                       // nothing to fall back on: the deploy republishes the last file
+      log(`cds: BIS failed (${e.message}), keeping the last BIS figures`);
+      out = { ...prev, generated: now };
+    }
+  }
+  const part = async (key, due, fn) => {
+    const last = ok ? prev[key] : null;
+    if (last && now - (last.fetched || 0) < due) return last;
+    try { return await fn(last); } catch (e) { log(`cds: ${key} failed (${e.message})${last ? ', keeping the last copy' : ''}`); return last || null; }
+  };
+  out.weekly = await part('weekly', REFETCH, last => buildWeekly({ prev: last, now, fetchImpl, log }));
+  out.stress = await part('stress', STRESS_REFETCH, () => buildStress({ now, fetchImpl, log }));
   return out;
 }
 
