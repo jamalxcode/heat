@@ -1,6 +1,6 @@
 # The conversation, 12 Nov – 8 Dec 2026
 
-A plain record of the Claude Code session that started this round of improvements: what was asked, what was done, and where it's written up. The prompts to rebuild it all are in [`rebuild-prompts.md`](rebuild-prompts.md) (26–33); the reasons in [`DECISIONS.md`](DECISIONS.md) (27–59).
+A plain record of the Claude Code session that started this round of improvements: what was asked, what was done, and where it's written up. The prompts to rebuild it all are in [`rebuild-prompts.md`](rebuild-prompts.md) (26–34); the reasons in [`DECISIONS.md`](DECISIONS.md) (27–60).
 
 ## 1. Getting started (12 Nov)
 
@@ -47,6 +47,10 @@ Then **"show the question asked followed by the link, not just a url, so it's cl
 ## 10. Fresher CDS figures (8 Dec)
 
 **"Any alternative sources for CDS data?"** Listed the candidates. **"We don't need real time, even if updated daily, let's use what's available."** Checked from a runner: the CFTC's weekly swaps report is public domain (weekly index CDS outstanding, traded, by region and grade); the OFR's financial stress index is a daily CSV with a credit part; ISDA's SwapsInfo forbids automated access; DTCC's weekly reports are gone. Added "This week" cards for daily credit stress and weekly index CDS above the half-yearly groups. Decision 59, prompt 33.
+
+## 11. The CDS tab shows the credit stress (8 Dec)
+
+**"Make the CDS tab show the daily credit stress."** The tab now shows the level (−0.81, blue for calm) instead of the half-yearly change. Decision 60, prompt 34.
 
 ## How the session worked
 

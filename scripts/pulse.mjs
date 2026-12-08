@@ -24,7 +24,7 @@ const chg24 = m => {
 export const XM = [
   ['crypto', 'bitcoin', 'BTC', 'USD'], ['forex', 'dxy', 'DXY', ''], ['metals', 'xau', 'Gold', 'USD/oz'],
   ['energy', 'brent', 'Brent', 'USD/bbl'], ['etfs', 'spy', 'S&P 500', 'USD'], ['rates', 'us10y', 'US 10y', '%'],
-  ['cds', 'cds', 'All CDS', 'USD tn'],
+  ['cds', 'cds', 'Credit stress', 'stress'],
 ];
 function headline(key, id, f) {
   if (key === 'forex') {                     // the dollar index, from the six ECB rates in forex.json (as the forex page does)
@@ -33,10 +33,15 @@ function headline(key, id, f) {
     const [a, b] = s.slice(-2).map(p => p[1]);
     return { price: +b.toFixed(2), chg: +((b / a - 1) * 100).toFixed(2) };
   }
-  if (key === 'cds') {                       // the whole CDS market outstanding (BIS, half-yearly) and its six-month change
-    const s = f?.total?.notional, n = s?.length;
+  if (key === 'cds') {                       // the daily credit stress (OFR): its level is the figure; red above 0, blue below
+    const s = f?.stress;
+    if (s?.credit != null) {
+      const d = s.latest ? new Date(s.latest + 'T00:00:00Z') : null, day = d ? `${d.getUTCDate()} ${d.toLocaleString('en-US', { month: 'short', timeZone: 'UTC' })}` : '';
+      return { price: s.credit, level: s.credit, when: `on ${day}, 0 is normal` };
+    }
+    const t = f?.total?.notional, n = t?.length;   // no stress copy yet: the whole market's six-month change (BIS)
     if (!(n > 1)) return null;
-    return { price: +(s[n - 1][1] / 1e6).toFixed(2), chg: +((s[n - 1][1] / s[n - 2][1] - 1) * 100).toFixed(1), when: 'in six months' };
+    return { price: +(t[n - 1][1] / 1e6).toFixed(2), chg: +((t[n - 1][1] / t[n - 2][1] - 1) * 100).toFixed(1), when: 'in six months', unit: 'USD tn', label: 'All CDS' };
   }
   if (key === 'rates') {                     // the US 10-year and its move since the previous close, in basis points
     const c = f?.countries?.find(x => x.id === 'us'), y = c?.series?.y10, n = y?.length;
@@ -55,7 +60,7 @@ export function pulse(files, now = Date.now()) {
     items.push({ id, label, price: +m.current_price.toPrecision(6), chg: chg24(m), unit, href: 'https://heat.sala.company' + path });
   }
   const xm = {};
-  for (const [key, id, label, unit] of XM) { const h = headline(key, id, files[key]); if (h) xm[key] = { label, ...h, unit }; }
+  for (const [key, id, label, unit] of XM) { const h = headline(key, id, files[key]); if (h) xm[key] = { label, unit, ...h }; }
   return { v: 1, generated: now, items, xm };
 }
 

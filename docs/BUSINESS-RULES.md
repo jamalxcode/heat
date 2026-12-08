@@ -103,5 +103,6 @@ Defaults live in `signals.mjs`; the weekly tuner may change some of them in `par
 | Weekly colour | Weekly change in %: steps at 1, 2, 5 and 10% |
 | Stress | OFR Financial Stress Index, "Credit" column (US Treasury), daily, two business days behind; monthly average since 2000 and the last 400 days daily; words: below −0.5 calm, to +0.5 normal, to +2 above normal, to +5 high, above severe; colour steps at 0.25, 0.5, 1 and 2 (red above 0, blue below) [59] |
 | Refetch | BIS and CFTC once a day, OFR every 6 hours; each part keeps its last copy if its source fails |
+| Tab figure | The credit stress level, coloured in the stress steps (red above 0); without a stress copy, the whole market's six-month change [60] |
 | Freshness alarm (more) | CFTC fetched within 3 days, latest CFTC week under 24 days old, latest stress day under 7 days old |
 | Not used | DTCC, ICE Trade Vault and CME trade reports: their terms forbid republishing without permission, or the site refuses cloud servers [57]; ISDA SwapsInfo: no automated access or republishing [59] |

@@ -1718,10 +1718,12 @@ test.describe('cds', () => {
     expect(external).toEqual([]);
   });
 
-  test('the CDS tab shows the whole market’s six-month change, on every page', async ({ page }) => {
-    await expect(page.locator('#market a[data-m="cds"] .mk-x')).toHaveText('+8.0%');
-    await expect(page.locator('#market a[data-m="cds"] .mk-x')).toHaveAttribute('title', /All CDS \$12\.85 tn, \+8\.0% in six months/);
+  test('the CDS tab shows the daily credit stress, on every page: calm is the blue side', async ({ page }) => {
+    const x = page.locator('#market a[data-m="cds"] .mk-x');
+    await expect(x).toHaveText('−0.81');
+    await expect(x).toHaveAttribute('title', 'Credit stress −0.81 on 3 Dec, 0 is normal');
+    await expect(x).toHaveClass(/\bh\d\b/);
     await page.goto('/');
-    await expect(page.locator('#market a[data-m="cds"] .mk-x')).toHaveText('+8.0%');
+    await expect(page.locator('#market a[data-m="cds"] .mk-x')).toHaveText('−0.81');
   });
 });

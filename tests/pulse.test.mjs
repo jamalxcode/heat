@@ -63,3 +63,10 @@ test('pulse xm: each market’s headline figure for the market switch (items unc
   assert.ok(JSON.stringify(p).length < 1024, 'still tiny');
   assert.deepEqual(Object.keys(pulse({ crypto }).xm), ['crypto']);
 });
+
+test('pulse xm: the CDS tab shows the daily credit stress level, or the whole market’s six-month change before there is one', () => {
+  const stress = pulse({ cds: { stress: { credit: -0.815, latest: '2026-12-03' }, total: { notional: [['2025-S2', 11.9e6], ['2026-S1', 12.85e6]] } } }).xm.cds;
+  assert.deepEqual(stress, { label: 'Credit stress', unit: 'stress', price: -0.815, level: -0.815, when: 'on 3 Dec, 0 is normal' });
+  const bis = pulse({ cds: { total: { notional: [['2025-S2', 11.9e6], ['2026-S1', 12.85e6]] } } }).xm.cds;
+  assert.deepEqual(bis, { label: 'All CDS', unit: 'USD tn', price: 12.85, chg: 8, when: 'in six months' });
+});

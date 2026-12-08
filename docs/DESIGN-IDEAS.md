@@ -15,7 +15,6 @@ Ideas raised but **not built** (or built differently), so they aren't lost. Noth
 
 ## Noticed, not yet done
 
-- **CDS tab figure from the daily credit stress.** The tab shows the whole market's six-month change, which moves twice a year; the daily credit stress would make the tab change every day. S
 - **Longer weekly CDS history.** The CFTC archive has weekly files for 2019–2022 too (2023–2025 are missing); reading them would give a longer weekly line with a marked gap. S
 - **A credit mood link to the ETFs tab.** Credit bond ETFs (HYG, LQD, JNK, EMB) move every day and are allowed data; the CDS page could show or link them as a market price stand-in. S
 

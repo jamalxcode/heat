@@ -1,6 +1,6 @@
 # Rebuild transcript: heat.sala.company
 
-These 34 prompts cover everything we built, up to 8 Dec 2026. Paste them in order, and wait for each step to be live and verified before sending the next. The fixes we found along the way are folded in, so a rebuild skips those detours.
+These 35 prompts cover everything we built, up to 8 Dec 2026. Paste them in order, and wait for each step to be live and verified before sending the next. The fixes we found along the way are folded in, so a rebuild skips those detours.
 
 ---
 
@@ -197,7 +197,10 @@ These 34 prompts cover everything we built, up to 8 Dec 2026. Paste them in orde
 ### 33. Fresher CDS figures
 > We don't need real time, even daily is fine: use what's available. Check the other free sources' data and terms from a runner (CFTC Weekly Swaps Report, DTCC, ISDA SwapsInfo, the OFR stress index). Add what may be republished above the half-yearly groups: daily credit stress from the OFR (history since 2000, the whole index by part and region) and weekly index CDS from the CFTC (outstanding, traded, trades, cleared share, by region and grade, a weekly history kept in the file and first filled from the archive). Each source refetches on its own and keeps its last copy if it fails.
 
-### 34. Status checks (repeat as needed)
+### 34. The CDS tab shows the credit stress
+> Make the CDS tab show the daily credit stress: the level itself, red above 0 and blue below in the card's steps, with a title saying what it is and when. Fall back to the six-month change when there's no stress figure yet.
+
+### 35. Status checks (repeat as needed)
 > Status check on heat.sala.company: scheduled and manual runs over the last 24 hours, refresh gaps, data age, the latest scorecard and tuner decision, failures, and anything to sync to GitHub.
 
 ---
