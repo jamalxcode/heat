@@ -292,5 +292,27 @@ export function makeCdsFixture(now = Date.now()) {
   periods.forEach((p, i) => rows.push(bisRow({ type: 'D', instr: 'U', udl: 'A', period: p, value: 200e3 + i * 2500 })));   // market value, whole market
   [['D', 0.18], ['F', 0.42], ['H', 0.28], ['Z', 0.12]].forEach(([rating, f]) => rows.push(bisRow({ instr: 'U', udl: 'A', period: '2026-S1', value: 12.85e6 * f, rating })));
   [['U', 0.15], ['D', 0.7], ['F', 0.15]].forEach(([mat, f]) => rows.push(bisRow({ instr: 'U', udl: 'A', period: '2026-S1', value: 12.85e6 * f, mat })));
-  return cdsSummary(rows, now);
+  const out = cdsSummary(rows, now);
+  // weekly (CFTC): 24 weeks to 20 Nov 2026, ending on the real latest figures
+  const hist = [];
+  for (let i = 23; i >= 0; i--) {
+    const d = new Date(Date.UTC(2026, 10, 20) - i * 7 * 864e5).toISOString().slice(0, 10);
+    const o = i === 0 ? 7433242 : i === 1 ? 8134695 : Math.round(7.0e6 + (23 - i) * 50e3 + (i % 3) * 40e3);
+    hist.push([d, o, Math.round(o * 0.68), i === 0 ? 863743 : 600e3 + (i % 4) * 90e3, i === 0 ? 11046 : 8000 + (i % 5) * 900]);
+  }
+  out.weekly = { fetched: now, source: 'CFTC Weekly Swaps Report', sourceUrl: 'https://www.cftc.gov/MarketReports/SwapsReports/index.htm', latest: '2026-11-20',
+    total: 7433242, cleared: 5060974, regions: [['North America', 3301972], ['Europe', 3718551], ['Asia', 115545], ['Other regions', 297175]],
+    grades: [['Investment grade', 5899830], ['High yield', 1244430], ['Other', 288982]], hist, backfilled: true };
+  // stress (OFR): daily for the last year, monthly since 2000, peaking in October 2008
+  const daily = [], monthly = [];
+  for (let i = 285; i >= 0; i--) { const t = Date.UTC(2026, 11, 3) - Math.round(i * 1.4) * 864e5; daily.push([new Date(t).toISOString().slice(0, 10), Math.round((-0.6 - 0.25 * Math.sin(i / 20)) * 1000) / 1000]); }
+  daily[daily.length - 1][1] = -0.815;
+  for (let y = 2000; y <= 2026; y++) for (let m = 1; m <= 12 && (y < 2026 || m <= 12); m++) {
+    const k = `${y}-${String(m).padStart(2, '0')}`, t = y + (m - 1) / 12;
+    monthly.push([k, Math.round((k === '2008-10' ? 7.612 : 6 * Math.exp(-((t - 2008.8) ** 2) / 0.3) + 1.5 * Math.exp(-((t - 2020.25) ** 2) / 0.02) - 0.5 + 0.3 * Math.sin(t)) * 1000) / 1000]);
+  }
+  out.stress = { fetched: now, source: 'OFR Financial Stress Index', sourceUrl: 'https://www.financialresearch.gov/financial-stress-index/', latest: '2026-12-03', credit: -0.815, fsi: -2.227,
+    parts: { 'OFR FSI': -2.227, Credit: -0.815, 'Equity valuation': -0.414, 'Safe assets': -0.299, Funding: -0.205, Volatility: -0.494, 'United States': -1.039, 'Other advanced economies': -0.725, 'Emerging markets': -0.464 },
+    daily, monthly };
+  return out;
 }

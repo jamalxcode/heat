@@ -63,11 +63,13 @@ test('freshness check: each limit catches stale data and passes fresh data', () 
   const fresh = { generated: now - 5 * 60e3, hist: { a: { t: now - H } }, rateDate: new Date(now - 864e5).toISOString().slice(0, 10),
     metalsDate: new Date(now - 864e5).toISOString().slice(0, 10), sources: { at: now - 20 * 60e3 }, countries: [{ date: new Date(now - 864e5).toISOString().slice(0, 10) }], pump: [{ id: 'us', date: new Date(now - 864e5).toISOString().slice(0, 10) }],
     venues: { polymarket: { state: 'ok', at: now - 5 * 60e3 }, betfair: { state: 'off', at: null } },
-    fetched: now - H, latestEnd: new Date(now - 180 * 864e5).toISOString().slice(0, 10) };   // cds.json: fetched today, the BIS half-year six months back
+    fetched: now - H, latestEnd: new Date(now - 180 * 864e5).toISOString().slice(0, 10),
+    weekly: { fetched: now - H, latest: new Date(now - 14 * 864e5).toISOString().slice(0, 10) }, stress: { latest: new Date(now - 2 * 864e5).toISOString().slice(0, 10) } };   // cds.json: fetched today, the BIS half-year six months back
   const stale = { generated: now - 5 * H, hist: { a: { t: now - 10 * H } }, rateDate: new Date(now - 9 * 864e5).toISOString().slice(0, 10),
     metalsDate: new Date(now - 9 * 864e5).toISOString().slice(0, 10), sources: { at: now - 5 * 864e5 }, countries: [{ date: new Date(now - 9 * 864e5).toISOString().slice(0, 10), failedSince: now - 2 * 864e5 }], pump: [{ id: 'us', date: new Date(now - 20 * 864e5).toISOString().slice(0, 10) }],
     venues: { polymarket: { state: 'ok', at: now }, kalshi: { state: 'stale', at: now - 2 * 864e5 } },
-    fetched: now - 5 * 864e5, latestEnd: new Date(now - 500 * 864e5).toISOString().slice(0, 10) };
+    fetched: now - 5 * 864e5, latestEnd: new Date(now - 500 * 864e5).toISOString().slice(0, 10),
+    weekly: { fetched: now - 5 * 864e5, latest: new Date(now - 40 * 864e5).toISOString().slice(0, 10) }, stress: { latest: new Date(now - 10 * 864e5).toISOString().slice(0, 10) } };
   for (const [file, age, limit, what] of CHECKS) {
     if (what.includes('scorecard')) continue;              // generated a day apart: covered by the 'generated' rule
     assert.ok(age(fresh) <= limit, `${file}: fresh data passes "${what}"`);

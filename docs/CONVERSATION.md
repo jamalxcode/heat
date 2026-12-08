@@ -44,6 +44,10 @@ Then **"show the question asked followed by the link, not just a url, so it's cl
 
 **"A new tab for credit default swaps, arranged by sovereign; corporate financials, non-financial, AI and tech; index CDS; index options. Before coding, is the data available?"** Answered: the professional prices are paid; the regulators' public trade tapes are free to read. A check from a GitHub runner found DTCC's tape rich (index trades by the hundred, single names often named) but its terms forbid republishing. **"Check the other repositories; if OK build it, if not use the BIS."** ICE Trade Vault's terms allow only personal use and CME refuses cloud servers, so the tab was built from the BIS's free half-yearly statistics: market size, not prices, with AI and tech shown as unavailable with the reason. Building it also fixed the phone tabs so the open one is always in view. Decisions 57–58, prompt 32.
 
+## 10. Fresher CDS figures (8 Dec)
+
+**"Any alternative sources for CDS data?"** Listed the candidates. **"We don't need real time, even if updated daily, let's use what's available."** Checked from a runner: the CFTC's weekly swaps report is public domain (weekly index CDS outstanding, traded, by region and grade); the OFR's financial stress index is a daily CSV with a credit part; ISDA's SwapsInfo forbids automated access; DTCC's weekly reports are gone. Added "This week" cards for daily credit stress and weekly index CDS above the half-yearly groups. Decision 59, prompt 33.
+
 ## How the session worked
 
 - Every change went to the session's `claude/...` branch, through unit and browser tests on GitHub, then to `main` (which deploys live).

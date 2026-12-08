@@ -165,7 +165,7 @@ jobs:
           BASE_URL: ${{ steps.pages.outputs.base_url }}
         run: |
           node scripts/market-page.mjs cds _site/cds/index.html
-          timeout 120 node scripts/build-cds.mjs _site/cds.json \
+          timeout 300 node scripts/build-cds.mjs _site/cds.json \
             || { echo "::warning::CDS build failed, republishing the last cds.json"; curl -sf "$BASE_URL/cds.json" -o _site/cds.json || true; }
 
       - name: Collect prediction markets

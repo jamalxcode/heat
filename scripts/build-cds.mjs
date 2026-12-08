@@ -207,7 +207,7 @@ export async function buildWeekly({ prev = null, now = Date.now(), fetchImpl = f
       if (!r.ok) throw new Error(`CFTC archive ${r.status}`);
       const seen = new Set(), links = [...(await r.text()).matchAll(/href="([^"]*?(\d{2})_(\d{2})_(\d{4})(?:%20\(\d\))?\.xlsx)"/gi)]
         .map(m => [new URL(m[1], 'https://www.cftc.gov/').href, iso(+m[4], +m[2], +m[3])])
-        .filter(([u, d]) => Date.parse(d) > now - 400 * DAY && !seen.has(d) && seen.add(d)).sort((a, b) => a[1] < b[1] ? 1 : -1).slice(0, 20);
+        .filter(([u, d]) => Date.parse(d) > now - 400 * DAY && !seen.has(d) && seen.add(d)).sort((a, b) => a[1] < b[1] ? 1 : -1).slice(0, 60);
       const old = [];
       for (const [href] of links) {
         try {

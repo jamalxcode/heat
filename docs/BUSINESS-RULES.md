@@ -99,4 +99,9 @@ Defaults live in `signals.mjs`; the weekly tuner may change some of them in `par
 | Timing | Half-yearly (end-June, end-December), published about five months later; refetched once a day, the last file reused in between; a failed build republishes the last good file |
 | Colour | Six-month change in %: steps at 2, 5, 10 and 20% (blue grew, red shrank) |
 | Freshness alarm | File built within the hour, BIS figures fetched within 3 days, latest half-year under 400 days old |
-| Not used | DTCC, ICE Trade Vault and CME trade reports: their terms forbid republishing without permission, or the site refuses cloud servers [57] |
+| Weekly | CFTC Weekly Swaps Report (public domain): credit swaps reported to US swap data repositories (index CDS, tranches, credit swaptions, total return swaps; single names go to the SEC); gross notional outstanding counted once per cleared trade, cleared part, weekly dollar volume and trade count, by region and grade for the latest week; history kept in `cds.json` (up to 520 weeks), first filled from the archive's files of the last 13 months [59] |
+| Weekly colour | Weekly change in %: steps at 1, 2, 5 and 10% |
+| Stress | OFR Financial Stress Index, "Credit" column (US Treasury), daily, two business days behind; monthly average since 2000 and the last 400 days daily; words: below −0.5 calm, to +0.5 normal, to +2 above normal, to +5 high, above severe; colour steps at 0.25, 0.5, 1 and 2 (red above 0, blue below) [59] |
+| Refetch | BIS and CFTC once a day, OFR every 6 hours; each part keeps its last copy if its source fails |
+| Freshness alarm (more) | CFTC fetched within 3 days, latest CFTC week under 24 days old, latest stress day under 7 days old |
+| Not used | DTCC, ICE Trade Vault and CME trade reports: their terms forbid republishing without permission, or the site refuses cloud servers [57]; ISDA SwapsInfo: no automated access or republishing [59] |

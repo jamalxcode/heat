@@ -17,7 +17,7 @@ Pick a folder tab at the top of any page. Each tab carries its market's move of 
 | 🥇 **[Metals](https://heat.sala.company/metals/)** | Gold, silver, platinum and palladium, each cross-checked against a second source every day, next to tokenized gold and Bitcoin |
 | 🛢️ **[Energy](https://heat.sala.company/energy/)** | Oil, diesel, gasoline and gas futures, and weekly pump prices for the US, UK and all 27 EU countries |
 | 📊 **[ETFs](https://heat.sala.company/etfs/)** | 112 US stock ETFs, one fund per index, grouped into the market, sectors, themes and countries |
-| 🛡️ **[CDS](https://heat.sala.company/cds/)** | How big each corner of the credit default swap market is: sovereign, financial and non-financial single names, index CDS and index options, from the BIS's free half-yearly figures. Market size, not prices (those are paid data) |
+| 🛡️ **[CDS](https://heat.sala.company/cds/)** | Daily credit stress and the weekly index CDS count on top, then how big each corner of the credit default swap market is: sovereign, financial and non-financial single names, index CDS and index options, from the BIS's free half-yearly figures. Not CDS prices (those are paid data) |
 | 📈 **[Rates](https://heat.sala.company/rates/)** | Official government bond yield curves for 14 markets: which are inverted, which pay more than inflation, which look risky against their own history |
 | 🎯 **[Predictions](https://heat.sala.company/predictions/)** | The most traded questions on Polymarket, Kalshi, PredictIt, Manifold and Betfair, with the same question matched across venues |
 
@@ -34,7 +34,7 @@ Pick a folder tab at the top of any page. Each tab carries its market's move of 
 
 Three rounds of polish, each started from a critique of the live pages:
 
-- **A CDS tab**: the credit default swap market by group (sovereign, financials, non-financial, AI and tech, index CDS, index options), sized from the BIS's free half-yearly statistics, with each group's history since 2004.
+- **A CDS tab**: daily credit stress (US Treasury's OFR) and index CDS reported to US regulators each week (CFTC), then the credit default swap market by group (sovereign, financials, non-financial, AI and tech, index CDS, index options), sized from the BIS's free half-yearly statistics, with each group's history since 2004.
 - **Folder tabs** for the eight markets, each tinted with its move of the day; the open one joins the panel below like a real folder.
 - **A headline** above every price page, and a **week's trend line** on every heatmap tile.
 - **Map view**, **search**, a **☆ watchlist** and **instant repeat visits** (your last view is drawn at once, then refreshed).
@@ -48,7 +48,7 @@ Three rounds of polish, each started from a critique of the live pages:
 
 | File | Read it when you want… |
 |---|---|
-| [`docs/DECISIONS.md`](docs/DECISIONS.md) | the *why* behind everything, numbered (58 so far) |
+| [`docs/DECISIONS.md`](docs/DECISIONS.md) | the *why* behind everything, numbered (59 so far) |
 | [`docs/BUSINESS-RULES.md`](docs/BUSINESS-RULES.md) | every data rule and threshold: sources, timing, signals, stops, scoring, predictions |
 | [`docs/INTERFACE-RULES.md`](docs/INTERFACE-RULES.md) | how the site looks, reads and behaves, and how a visual change is made |
 | [`docs/LESSONS.md`](docs/LESSONS.md) | the mistakes that taught us something |
@@ -300,7 +300,14 @@ Government bond **yield curves** for the **United States, euro area, Germany, Un
 
 ## CDS: heat.sala.company/cds/
 
-How big each part of the **credit default swap** market is: how much protection against defaults is outstanding, in the groups the page was asked for, from the **Bank for International Settlements' OTC derivatives statistics** (free to republish).
+How big each part of the **credit default swap** market is, and how stressed credit is right now, from three free official sources.
+
+**This week** (two cards on top):
+
+- **Credit stress, daily**: the credit part of the **US Treasury Office of Financial Research's Financial Stress Index**: how far credit spreads are from normal, weighted by how they move together. 0 is normal, below 0 calm (blue), above 0 stressed (red); it reached +7.6 in October 2008. Each US trading day, two business days behind. The popup has the monthly history since 2000, the last year day by day, and the whole index today by part (credit, equity valuation, funding, safe assets, volatility) and by region.
+- **Index CDS, weekly**: index CDS and other credit swaps (tranches, credit swaptions, total return swaps) reported to US swap data repositories, from the **CFTC's Weekly Swaps Report** (public domain, about two weeks behind): the amount outstanding and its weekly change (the colour), what was traded that week and how many trades, the share cleared. The popup has the weekly history, the last six weeks, and splits by region and by grade (investment grade, high yield). Single-name CDS go to the SEC instead and aren't in it. The CFTC's pages show only the last five weeks, so the history is kept in `cds.json` itself and grows each week; the first run read the CFTC's archive files from the last 13 months.
+
+**By group**, from the **Bank for International Settlements' OTC derivatives statistics** (free to republish):
 
 | Card | BIS figure |
 |---|---|
@@ -313,8 +320,8 @@ How big each part of the **credit default swap** market is: how much protection 
 
 - **Each card:** the notional amount outstanding at the latest half-year (net of double counting between dealers), its six-month change (the colour: blue grew, red shrank), its share of all CDS, its change in a year and a line of its history. A **headline** above gives the whole market ($12.85 tn at end-June 2026), its changes and its market value.
 - **A card opens** its history since 2004 (index CDS since 2010), the last six half-years and who is on the other side (clearing houses, dealers, banks, hedge funds…). **The whole market ›** adds the breakdown by rating and by time left to run, and the market value. `?g=sov` links to a card; ↗ Share works as everywhere.
-- **Market size, not prices.** Live CDS prices (spreads) are paid data. The public trade reports US regulators require were checked first (Dec 2026, from a GitHub runner): DTCC's carry every index CDS and option trade and most single names in plain words, but DTCC's terms forbid republishing or compiling them without written permission; ICE Trade Vault's licence covers only personal, non-commercial use; CME's refuses cloud servers. So they aren't used (decision 57).
-- **Freshness:** the BIS publishes about five months after each half-year (end-June figures in November, end-December in May). `scripts/build-cds.mjs` refetches the 3 MB file once a day and reuses the last file in between; a failure republishes the last good one. The hourly freshness check alerts when the file stops being fetched for three days or the latest half-year is over 13 months old. The CDS tab shows the whole market's six-month change.
+- **Not CDS prices.** Live CDS prices (spreads) are paid data. ISDA's SwapsInfo summaries are off limits too (no automated access or republishing). The public trade reports US regulators require were checked first (Dec 2026, from a GitHub runner): DTCC's carry every index CDS and option trade and most single names in plain words, but DTCC's terms forbid republishing or compiling them without written permission; ICE Trade Vault's licence covers only personal, non-commercial use; CME's refuses cloud servers. So they aren't used (decision 57).
+- **Freshness:** the BIS publishes about five months after each half-year (end-June figures in November, end-December in May). `scripts/build-cds.mjs` refetches the 3 MB BIS file and the CFTC pages once a day and the OFR file every 6 hours, reusing the last copy in between; a source that fails keeps its last copy (with no copy at all, the deploy republishes the last file). The hourly freshness check alerts when the BIS or CFTC figures stop being fetched for three days, the latest half-year is over 13 months old, the latest CFTC week is over 24 days old, or the latest stress day is over a week old. The CDS tab shows the whole market's six-month change.
 
 ## TradingView chart links
 
@@ -351,7 +358,7 @@ GitHub Actions: daily 00:20 UTC (via cron-job.org)
 | `scripts/build-energy.mjs` | Builds `energy.json` in the deploy job: six front-month energy futures from Yahoo Finance (full history hourly, the latest days every build) |
 | `scripts/build-etfs.mjs` | Builds `etfs.json` in the deploy job: 112 US stock ETFs from Yahoo Finance (latest prices every build in 6 bulk requests, full history with volume hourly) |
 | `scripts/build-rates.mjs`, `app/rates.mjs` | Builds `rates.json` (official yield curves, refetched every 3 hours) and draws the rates page |
-| `scripts/build-cds.mjs`, `app/cds.mjs` | Builds `cds.json` (the CDS market by group from the BIS's half-yearly statistics, refetched daily) and draws the CDS page |
+| `scripts/build-cds.mjs`, `app/cds.mjs` | Builds `cds.json` (BIS half-yearly groups and CFTC weekly figures, refetched daily; OFR credit stress every 6 hours) and draws the CDS page |
 | `scripts/build-predictions.mjs`, `app/predictions.mjs`, `scripts/question-pages.mjs` | Builds `predictions.json` every 10 minutes (Polymarket, Kalshi, PredictIt, Manifold, Betfair; Kalshi's full list hourly), draws the predictions page, and writes the static question pages. Fetch cadence and why: [`docs/DECISIONS.md`](docs/DECISIONS.md) |
 | `scripts/health.mjs` | Builds `health.json`, the sources health line in every page's footer |
 | `scripts/build-fuel.mjs` | Builds `fuel.json`: weekly pump prices (US, UK, EU) and US refined-product spot prices, refetched every 6 hours |
@@ -391,7 +398,7 @@ GitHub Actions: daily 00:20 UTC (via cron-job.org)
 
 - **Design decisions:** [`docs/DECISIONS.md`](docs/DECISIONS.md) explains why things work as they do: prediction-market fetching and tiles, the reasons behind the rest of the site (data built in Actions, fallbacks, timers, the shared signal engine, the honest scorecard, colour, deploy safety) and how the repo is worked on.
 - **Rules, lessons, ideas and the session log:** [`docs/BUSINESS-RULES.md`](docs/BUSINESS-RULES.md), [`docs/INTERFACE-RULES.md`](docs/INTERFACE-RULES.md), [`docs/LESSONS.md`](docs/LESSONS.md), [`docs/DESIGN-IDEAS.md`](docs/DESIGN-IDEAS.md), [`docs/CONVERSATION.md`](docs/CONVERSATION.md).
-- **Rebuild from scratch:** [`docs/rebuild-prompts.md`](docs/rebuild-prompts.md) has the 33 prompts, in order, that built this project with Claude, up to 8 Dec 2026.
+- **Rebuild from scratch:** [`docs/rebuild-prompts.md`](docs/rebuild-prompts.md) has the 34 prompts, in order, that built this project with Claude, up to 8 Dec 2026.
 - **Manual runs:** go to **Actions → Update heatmap data → Run workflow**, or **Actions → Score signals → Run workflow**. Tick *"Run the tuner now"* to tune immediately.
 - **Locally:** `node scripts/build-data.mjs data.json`, then serve the folder (for example `npx serve .`). Scoring: `node scripts/score.mjs --tune` (needs the live `data.json`, via `SITE_URL`). Tests: `npm test` (unit) and `npm run test:e2e` (browser). Preview with test data: `npm run dev`.
 - **Checking a UI change from a Claude cloud session:** the live site and the deploy's files can't be reached from there, so check the change in the local preview (`npm run dev`, test data) with screenshots at laptop (1440×900) and phone (iPhone) sizes, in light and dark mode, before merging. Install the browser test runner at the version of the Playwright already on the machine (`npm install --no-save @playwright/test@<that version>`), so it finds the preinstalled browser.

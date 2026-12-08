@@ -39,3 +39,5 @@ Things that went wrong, or nearly did, and what we do now because of them. Newes
 - **When the session can't reach a site, a GitHub runner usually can.** Data sites (DTCC, the BIS, ICE) were blocked from the session but open to Actions; a short workflow that only prints, removed afterwards, answered "is it there, and what's in it?".
 - **A scroller's end padding isn't scroll room.** The last tab overhung the edge by 2px until an empty spacer was added after it.
 - **Content that arrives later moves things.** The tab figures load after the page, widen the tabs and push the open one out of view; centre it again once they're in.
+- **When a source only shows the latest few weeks, keep the history yourself.** The CFTC's pages show five weeks; the published file carries the rest forward each week, filled once from the archive.
+- **Give each source its own schedule and its own fallback.** One page with three sources shouldn't go stale because one of them is down.

@@ -33,7 +33,7 @@ How the site **looks, reads and behaves**. Data rules are in [`BUSINESS-RULES.md
 - **Map view** (crypto, ETFs): area by the square root of the size, a note under the map says so [32].
 - **The coin card:** words first, then the numbers; two columns that fit a **13-inch** screen (720px); a bottom sheet on phones; ☆ Watch in its header [24, 42].
 - **Chart labels never overprint:** stop labels 11px apart; a price-scale number near one is dropped [45].
-- **CDS cards** lead with the amount outstanding and the six-month change; a group the data can't show (AI and tech) stays on the page as a greyed card that says why, never silently missing [57].
+- **CDS page**: "This week" (credit stress, daily; index CDS, weekly) above "By group" (BIS, half-yearly), so the freshest figures come first [59]. Credit stress is red when above normal, blue when calm. **CDS cards** lead with the amount outstanding and the six-month change; a group the data can't show (AI and tech) stays on the page as a greyed card that says why, never silently missing [57].
 - **Rates cards** lead with the 10-year yield and its move; only the unusual (High risk, yield below inflation) on the card; a column chart of every yield above them [37].
 - **Prediction tiles:** answer and chance stacked under the question; 2×2 tiles only with something to fill them; money bet today in the header chip [9–11]. The news (Today, since your visit, just decided) is **one row** of small cards [38].
 

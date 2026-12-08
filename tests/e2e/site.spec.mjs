@@ -1638,7 +1638,7 @@ test.describe('cds', () => {
     await expect(page).toHaveTitle(/Credit Default Swap/);
     await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', 'https://heat.sala.company/cds/');
     for (const sel of ['.controls', '#legend', '#refresh']) await expect(page.locator(sel)).toBeHidden();
-    await expect(page.locator('.cds-note')).toContainText('Market size, not prices');
+    await expect(page.locator('.cds-note')).toContainText('Market size and credit stress, not CDS prices');
     await expect(page.locator('#cdsSum')).toContainText('All credit default swaps, end-June 2026');
     await expect(page.locator('#cdsSum')).toContainText('$12.85 tn');
     await expect(page.locator('#cdsSum')).toContainText('+8.0% in six months');
@@ -1683,6 +1683,39 @@ test.describe('cds', () => {
     await expect(pop).toContainText('Market value');
     await page.goto('/cds/?g=index');
     await expect(pop.locator('h2')).toHaveText('Index CDS');
+  });
+
+  test('this week: daily credit stress and weekly index CDS above the groups, each opening its history; links and sharing', async ({ page }) => {
+    const st = page.locator('#cdsPulse [data-id="stress"]'), wk = page.locator('#cdsPulse [data-id="weekly"]');
+    await expect(st.locator('.rt-y')).toHaveText('−0.81');
+    await expect(st).toContainText('calm');
+    await expect(st).toHaveClass(/\bh\d\b/);                                   // calm: the blue side
+    await expect(wk.locator('.rt-y')).toHaveText('$7.43 tn');
+    await expect(wk.locator('.rt-chg')).toHaveText('−8.6%');
+    await expect(wk).toHaveClass(/\bh-\d\b/);
+    await expect(wk).toContainText('traded $864 bn · 11,046 trades');
+    await expect(wk).toContainText('68% cleared');
+    await expect(page.locator('#fresh')).toContainText('credit stress to 3 Dec · weekly swaps to 20 Nov');
+    const pop = page.locator('#detail');
+    await st.click();
+    await expect(pop.locator('h2')).toHaveText('Credit stress, daily');
+    await expect(pop.locator('.r-chart')).toHaveCount(2);
+    await expect(pop).toContainText('highest +7.61 in Oct 2008');
+    await expect(pop).toContainText('Emerging markets');
+    await expect(page).toHaveURL(/\/cds\/\?g=stress$/);
+    await pop.locator('[data-share]').click();
+    expect(decodeURIComponent(await pop.locator('.sh-whatsapp').getAttribute('href'))).toContain('Credit stress, daily\nCredit stress −0.81 (calm) on 3 Dec 2026');
+    await page.keyboard.press('Escape');
+    await wk.click();
+    await expect(pop.locator('h2')).toHaveText('Index CDS, weekly (US reports)');
+    await expect(pop.locator('.cds-wk tbody tr')).toHaveCount(6);
+    await expect(pop).toContainText('By region of what’s insured');
+    await expect(pop).toContainText('Investment grade');
+    await page.keyboard.press('Escape');
+    await page.goto('/cds/?g=index');                                          // the half-yearly index card points to the weekly figures
+    await pop.locator('[data-open="weekly"]').click();
+    await expect(pop.locator('h2')).toHaveText('Index CDS, weekly (US reports)');
+    expect(external).toEqual([]);
   });
 
   test('the CDS tab shows the whole market’s six-month change, on every page', async ({ page }) => {
