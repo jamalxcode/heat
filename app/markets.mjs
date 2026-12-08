@@ -172,6 +172,14 @@ MARKETS.predictions = {
   bins: { '1d': [1, 3, 6, 10], '1w': [2, 5, 10, 20], '1m': [3, 8, 15, 25] },
 };
 
-export const MARKET = ['forex', 'metals', 'energy', 'etfs', 'rates', 'predictions'].find(m => location.pathname.startsWith('/' + m)) || 'crypto';
+// Credit default swaps: the size of each part of the CDS market, half-yearly, from the BIS (scripts/build-cds.mjs).
+// Not prices, so the page draws its own view (app/cds.mjs); the bins are the six-month change in %.
+MARKETS.cds = {
+  ...MARKETS.metals,
+  key: 'cds', data: '/cds.json', custom: true, noun: 'groups', one: 'group', nameCol: 'Group', xm: { id: 'cds', label: 'CDS' },
+  bins: { '6m': [2, 5, 10, 20] },
+};
+
+export const MARKET = ['forex', 'metals', 'energy', 'etfs', 'rates', 'cds', 'predictions'].find(m => location.pathname.startsWith('/' + m)) || 'crypto';
 export const M = MARKETS[MARKET];
 export const TF = tf => M.label[tf];                       // what a timeframe is called on this market (24h / 1d …)

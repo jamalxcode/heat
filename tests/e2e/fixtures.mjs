@@ -6,6 +6,7 @@ import { metalSeries, toSnapshot as metalsSnapshot } from '../../scripts/build-m
 import { ENERGY, toHist as energyHist, toSnapshot as energySnapshot } from '../../scripts/build-energy.mjs';
 import { ETFS, toHist as etfHist, toSnapshot as etfSnapshot } from '../../scripts/build-etfs.mjs';
 import { COUNTRIES as RATE_MARKETS, summarize as rateSummary, EU_MONTHLY, summarizeMonthly, dailyRisk } from '../../scripts/build-rates.mjs';
+import { summarize as cdsSummary } from '../../scripts/build-cds.mjs';
 
 const DAY = 864e5, N = 260;
 
@@ -262,4 +263,34 @@ export function makePredictionsFixture(now = Date.now()) {
     results: [{ id: 'pm:old', t: 'An old question', v: 'polymarket', d: today - 3, w: 'Yes', pairs: Array.from({ length: 40 }, (_, i) => [i < 20 ? 0.8 : 0.05, i < 15 ? 1 : 0]) }],
     markets, hist: { 'pm:mayor': { o: 'Alice', d: today - 3, p: [0.6, 0.64, 0.66, 0.71] } },
   };
+}
+
+// cds.json: BIS-style rows (the real file's layout) run through the real summarize(), so the page and its tests see what
+// the build makes. Half-years 2004-S2 … 2026-S1; latest values close to the real end-June 2026 figures (US$ millions).
+const BIS_NAMES = { cpy: { A: 'Total (all counterparties)', K: 'Central Counterparties', B: 'Reporting dealers', L: 'Banks and securities firms', O: 'Hedge funds', C: 'Other financial institutions' },
+  rating: { A: 'Total (all ratings)', D: 'AAA / AA', F: 'A / BBB', H: 'Below investment grade', Z: 'Non-rated' }, mat: { A: 'Total (all maturities)', U: 'Up to and including 1 year', D: 'Over 1 year and up to 5 years', F: 'Over 5 years' } };
+export function bisRow({ type = 'A', instr, udl = 'A', period, value, basis = 'C', cpy = 'A', rating = 'A', mat = 'A' }) {
+  return { DER_TYPE: `${type}: x`, DER_INSTR: `${instr}: x`, DER_RISK: 'T: Credit Derivatives', DER_REP_CTY: '5J: All countries', DER_SECTOR_CPY: `${cpy}: ${BIS_NAMES.cpy[cpy]}`,
+    DER_CPC: '5J: All countries', DER_SECTOR_UDL: `${udl}: x`, DER_CURR_LEG1: 'TO1: Total', DER_ISSUE_MAT: `${mat}: ${BIS_NAMES.mat[mat]}`, DER_RATING: `${rating}: ${BIS_NAMES.rating[rating]}`,
+    DER_EX_METHOD: '3: Total', DER_BASIS: `${basis}: x`, TIME_PERIOD: period, OBS_VALUE: String(value) };
+}
+export function makeCdsFixture(now = Date.now()) {
+  const periods = [];
+  for (let y = 2004; y <= 2026; y++) for (const h of [1, 2]) { const p = `${y}-S${h}`; if (p >= '2004-S2' && p <= '2026-S1') periods.push(p); }
+  const rows = [];
+  // [instr, udl, first period, value at the first period, value one half-year before the latest, latest value]
+  const SPEC = [['U', 'A', '2004-S2', 6.4e6, 11.9e6, 12.85e6], ['V', 'B', '2004-S2', 172e3, 941e3, 1134e3], ['V', 'F', '2004-S2', 482e3, 1040e3, 1248e3],
+    ['V', 'G', '2004-S2', 1197e3, 2197e3, 2043e3], ['X', 'A', '2010-S1', 7500e3, 5540e3, 7354e3], ['R', 'A', '2004-S2', 34e3, 64.5e3, 81e3]];
+  for (const [instr, udl, from, v0, vPrev, vLast] of SPEC) {
+    const ps = periods.filter(p => p >= from), n = ps.length;
+    ps.forEach((p, i) => rows.push(bisRow({ instr, udl, period: p, value: i === n - 1 ? vLast : i === n - 2 ? vPrev : +(v0 + (vPrev - v0) * i / (n - 2) + Math.sin(i) * v0 * 0.05).toFixed(1) })));
+    // the same series on a gross basis: the build must prefer net-net
+    rows.push(bisRow({ instr, udl, period: ps[n - 1], value: vLast * 1.6, basis: 'A' }));
+    // who is on the other side, at the latest half-year
+    [['K', 0.5], ['B', 0.22], ['L', 0.1], ['O', 0.06], ['C', 0.3]].forEach(([cpy, f]) => rows.push(bisRow({ instr, udl, period: ps[n - 1], value: vLast * f, cpy })));
+  }
+  periods.forEach((p, i) => rows.push(bisRow({ type: 'D', instr: 'U', udl: 'A', period: p, value: 200e3 + i * 2500 })));   // market value, whole market
+  [['D', 0.18], ['F', 0.42], ['H', 0.28], ['Z', 0.12]].forEach(([rating, f]) => rows.push(bisRow({ instr: 'U', udl: 'A', period: '2026-S1', value: 12.85e6 * f, rating })));
+  [['U', 0.15], ['D', 0.7], ['F', 0.15]].forEach(([mat, f]) => rows.push(bisRow({ instr: 'U', udl: 'A', period: '2026-S1', value: 12.85e6 * f, mat })));
+  return cdsSummary(rows, now);
 }

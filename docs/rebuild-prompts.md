@@ -1,6 +1,6 @@
 # Rebuild transcript: heat.sala.company
 
-These 32 prompts cover everything we built, up to 19 Nov 2026. Paste them in order, and wait for each step to be live and verified before sending the next. The fixes we found along the way are folded in, so a rebuild skips those detours.
+These 33 prompts cover everything we built, up to 8 Dec 2026. Paste them in order, and wait for each step to be live and verified before sending the next. The fixes we found along the way are folded in, so a rebuild skips those detours.
 
 ---
 
@@ -191,7 +191,10 @@ These 32 prompts cover everything we built, up to 19 Nov 2026. Paste them in ord
 ### 31. Share a card
 > Add a share function to every card (coin or price, prediction, bond market): the phone's share sheet with the card as a picture where possible, links for WhatsApp, Telegram, X and email with a message and a link that opens that card, Copy text and Save image (a 1200×630 picture in the card's colour). Send nothing from the page itself. Test each, including that saving the picture doesn't close the card. Every message (and each card's 🔗 Copy link) leads with the question or name, then what the card says, then "👉" with what the link opens and the link, then "Not financial advice."; the share sheet gets that as one text, with no separate link or picture, so WhatsApp keeps the question.
 
-### 32. Status checks (repeat as needed)
+### 32. A CDS tab
+> Add a tab for credit default swaps in these groups: sovereign single-name; corporate single-name financials, non-financial, and AI and tech; index CDS; index options. First check what free data exists and whether it may be republished (from a GitHub runner, with a temporary print-only workflow on the branch). If the trade reports' terms forbid republishing, build it from the BIS's free half-yearly CDS statistics instead: market size, not prices, with a greyed card explaining any group the data can't show. Six cards in that order, a headline for the whole market, a popup with the history, the last half-years and who holds it, links and sharing, a figure on the tab. Keep the open tab in view on phones.
+
+### 33. Status checks (repeat as needed)
 > Status check on heat.sala.company: scheduled and manual runs over the last 24 hours, refresh gaps, data age, the latest scorecard and tuner decision, failures, and anything to sync to GitHub.
 
 ---

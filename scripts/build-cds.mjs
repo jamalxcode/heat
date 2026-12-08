@@ -104,6 +104,7 @@ export function summarize(rows, now = Date.now()) {
   const total = { notional: series(rows, { type: 'A', instr: 'U', udl: 'A' }), gmv: series(rows, { type: 'D', instr: 'U', udl: 'A' }) };
   const latest = total.notional.at(-1)?.[0];
   if (!latest) throw new Error('no CDS figures found in the BIS file');
+  total.breakdowns = breakdowns(rows, { instr: 'U', udl: 'A' }, latest);   // rating, maturity and holders exist for the whole market
   const groups = GROUPS.map(g => {
     if (g.unavailable) return { ...g };
     const notional = series(rows, { type: 'A', instr: g.instr, udl: g.udl }), gmv = series(rows, { type: 'D', instr: g.instr, udl: g.udl });

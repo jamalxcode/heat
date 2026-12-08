@@ -40,6 +40,10 @@ Then **"show the question asked followed by the link, not just a url, so it's cl
 
 **"On a tile the percentage change is bigger than the price; show the price 2 points bigger, keep the change large."** On detailed tiles the price is now 18px bold against the change's 16px (16.5 and 14.5px on phones); heatmap tiles keep theirs. Decision 56.
 
+## 9. A CDS tab (8 Dec)
+
+**"A new tab for credit default swaps, arranged by sovereign; corporate financials, non-financial, AI and tech; index CDS; index options. Before coding, is the data available?"** Answered: the professional prices are paid; the regulators' public trade tapes are free to read. A check from a GitHub runner found DTCC's tape rich (index trades by the hundred, single names often named) but its terms forbid republishing. **"Check the other repositories; if OK build it, if not use the BIS."** ICE Trade Vault's terms allow only personal use and CME refuses cloud servers, so the tab was built from the BIS's free half-yearly statistics: market size, not prices, with AI and tech shown as unavailable with the reason. Building it also fixed the phone tabs so the open one is always in view. Decisions 57–58, prompt 32.
+
 ## How the session worked
 
 - Every change went to the session's `claude/...` branch, through unit and browser tests on GitHub, then to `main` (which deploys live).

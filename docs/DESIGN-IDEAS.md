@@ -9,6 +9,10 @@ Ideas raised but **not built** (or built differently), so they aren't lost. Noth
 - **Tint the open market tab too.** Declined so the open tab keeps matching the panel it belongs to (decision 51). S
 - **Linear sizes on the Map** (Bitcoin as half the map). The square root was chosen so the rest stay readable (decision 32).
 
+## Waiting on permission
+
+- **CDS prices and trades.** DTCC's public trade tape has index CDS levels, index option trades and last traded single-name spreads (often named), but its terms forbid republishing without written permission (decision 57). With DTCC's written permission the CDS tab could add daily index levels, option volumes and "last traded at X on date Y" for single names, including an AI and tech group. L
+
 ## Noticed, not yet done
 
 - **Topic icons that fit the question.** "Jensen Huang arrested by December 31, 2026?" shows a microscope (tech) icon; an arrest/legal question should get its own. S

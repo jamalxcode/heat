@@ -286,6 +286,14 @@ export function renderCtlSum() {
   $('#ctlSum').textContent = n ? String(n) : '';
 }
 
+// Phones: the tabs scroll sideways; bring the open page's tab into view (sideways only, the page itself doesn't move)
+export function centerTab() {
+  const tabs = $('#market'), cur = tabs?.querySelector('[aria-current="page"]');
+  if (!cur || tabs.scrollWidth <= tabs.clientWidth) return;
+  const r = tabs.getBoundingClientRect(), o = cur.getBoundingClientRect();
+  tabs.scrollLeft += (o.left + o.width / 2) - (r.left + r.width / 2);     // its middle to the row's middle (clamped by the browser)
+}
+
 /* ---------- each market's headline figure on the market switch (pulse.json, built at deploy) ---------- */
 export function renderXM(p) {
   for (const a of $$('#market a[data-m]')) {
@@ -297,10 +305,11 @@ export function renderXM(p) {
     const lvl = v == null ? 0 : [0, 1, 2, 3].filter(i => Math.abs(v) >= bins[i]).length;
     const cls = !lvl ? 'h0' : (v > 0 ? 'h' : 'h-') + lvl;
     const txt = h.bp != null ? `${h.bp > 0 ? '+' : h.bp < 0 ? '−' : '±'}${Math.abs(h.bp)}bp` : fmtPct(h.chg, 1);
-    const val = h.unit === '%' ? `${h.price.toFixed(2)}%` : h.unit.startsWith('USD') ? '$' + h.price.toLocaleString('en-US', { maximumFractionDigits: h.price >= 1000 ? 0 : 2 }) : h.price.toLocaleString('en-US', { maximumFractionDigits: 2 });
+    const val = h.unit === '%' ? `${h.price.toFixed(2)}%` : h.unit === 'USD tn' ? `$${h.price.toFixed(2)} tn` : h.unit.startsWith('USD') ? '$' + h.price.toLocaleString('en-US', { maximumFractionDigits: h.price >= 1000 ? 0 : 2 }) : h.price.toLocaleString('en-US', { maximumFractionDigits: 2 });
     a.classList.add('tinted', cls);            // the tab takes a lighter shade of its figure's colour (index.html)
-    a.insertAdjacentHTML('beforeend', `<span class="mk-x ${cls}" title="${esc(`${h.label} ${val}, ${txt} on the day`)}">${esc(txt)}</span>`);
+    a.insertAdjacentHTML('beforeend', `<span class="mk-x ${cls}" title="${esc(`${h.label} ${val}, ${txt} ${h.when || 'on the day'}`)}">${esc(txt)}</span>`);
   }
+  centerTab();                                // the figures widen the tabs: keep the open one in view
 }
 
 /* ---------- Map view: each tile's area follows its size ---------- */

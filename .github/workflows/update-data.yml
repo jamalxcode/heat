@@ -42,8 +42,8 @@ jobs:
         run: |
           V=${GITHUB_SHA::8}
           sed -i "s#src=\"/app/main.mjs\"#src=\"/app/main.mjs?v=$V\"#" index.html
-          sed -i "s#\(from '[^']*\.mjs\)'#\1?v=$V'#g; s#^\(import '[^']*\.mjs\)'#\1?v=$V'#; s#import('/scripts/build-data.mjs')#import('/scripts/build-data.mjs?v=$V')#; s#import('./rates.mjs')#import('./rates.mjs?v=$V')#; s#import('./fuel.mjs')#import('./fuel.mjs?v=$V')#; s#import('./predictions.mjs')#import('./predictions.mjs?v=$V')#" app/*.mjs
-          grep -q "rates.mjs?v=$V" app/main.mjs && grep -q "fuel.mjs?v=$V" app/main.mjs && grep -q "predictions.mjs?v=$V" app/main.mjs
+          sed -i "s#\(from '[^']*\.mjs\)'#\1?v=$V'#g; s#^\(import '[^']*\.mjs\)'#\1?v=$V'#; s#import('/scripts/build-data.mjs')#import('/scripts/build-data.mjs?v=$V')#; s#import('./rates.mjs')#import('./rates.mjs?v=$V')#; s#import('./fuel.mjs')#import('./fuel.mjs?v=$V')#; s#import('./predictions.mjs')#import('./predictions.mjs?v=$V')#; s#import('./cds.mjs')#import('./cds.mjs?v=$V')#" app/*.mjs
+          grep -q "rates.mjs?v=$V" app/main.mjs && grep -q "fuel.mjs?v=$V" app/main.mjs && grep -q "predictions.mjs?v=$V" app/main.mjs && grep -q "cds.mjs?v=$V" app/main.mjs
           grep -q "main.mjs?v=$V" index.html && ! grep -hE "from '|^import '" app/*.mjs | grep -v "?v=$V'" | grep -q .
 
       # Bond yield curves: official sources, some slow (Sweden's request limit, ChinaBond from abroad, a weekly ten-year
@@ -85,7 +85,7 @@ jobs:
           cp -r app _site/   # the page script, in modules (app/main.mjs starts it)
           cp -r fonts _site/   # Inter, self-hosted (no calls to Google)
           # sitemap for search engines: the crypto, forex, metals, energy, ETF and rates pages, whose data changes every day
-          printf '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n  <url><loc>https://heat.sala.company/</loc><lastmod>%s</lastmod><changefreq>hourly</changefreq></url>\n  <url><loc>https://heat.sala.company/forex/</loc><lastmod>%s</lastmod><changefreq>daily</changefreq></url>\n  <url><loc>https://heat.sala.company/metals/</loc><lastmod>%s</lastmod><changefreq>daily</changefreq></url>\n  <url><loc>https://heat.sala.company/energy/</loc><lastmod>%s</lastmod><changefreq>daily</changefreq></url>\n  <url><loc>https://heat.sala.company/etfs/</loc><lastmod>%s</lastmod><changefreq>daily</changefreq></url>\n  <url><loc>https://heat.sala.company/rates/</loc><lastmod>%s</lastmod><changefreq>daily</changefreq></url>\n  <url><loc>https://heat.sala.company/predictions/</loc><lastmod>%s</lastmod><changefreq>hourly</changefreq></url>\n</urlset>\n' "$(date -u +%F)" "$(date -u +%F)" "$(date -u +%F)" "$(date -u +%F)" "$(date -u +%F)" "$(date -u +%F)" "$(date -u +%F)" > _site/sitemap.xml
+          printf '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n  <url><loc>https://heat.sala.company/</loc><lastmod>%s</lastmod><changefreq>hourly</changefreq></url>\n  <url><loc>https://heat.sala.company/forex/</loc><lastmod>%s</lastmod><changefreq>daily</changefreq></url>\n  <url><loc>https://heat.sala.company/metals/</loc><lastmod>%s</lastmod><changefreq>daily</changefreq></url>\n  <url><loc>https://heat.sala.company/energy/</loc><lastmod>%s</lastmod><changefreq>daily</changefreq></url>\n  <url><loc>https://heat.sala.company/etfs/</loc><lastmod>%s</lastmod><changefreq>daily</changefreq></url>\n  <url><loc>https://heat.sala.company/rates/</loc><lastmod>%s</lastmod><changefreq>daily</changefreq></url>\n  <url><loc>https://heat.sala.company/cds/</loc><lastmod>%s</lastmod><changefreq>weekly</changefreq></url>\n  <url><loc>https://heat.sala.company/predictions/</loc><lastmod>%s</lastmod><changefreq>hourly</changefreq></url>\n</urlset>\n' "$(date -u +%F)" "$(date -u +%F)" "$(date -u +%F)" "$(date -u +%F)" "$(date -u +%F)" "$(date -u +%F)" "$(date -u +%F)" "$(date -u +%F)" > _site/sitemap.xml
           cp scripts/build-data.mjs _site/scripts/   # the page runs it itself if data.json ever goes stale
           cp scripts/build-forex.mjs _site/scripts/  # the page imports it for the US Dollar Index bar (app/dxy.mjs); every page loads it
           [ -f data/scorecard.json ] && cp data/scorecard.json _site/ || true
@@ -156,6 +156,18 @@ jobs:
           [ -f rates.done ] || echo "::warning::rates build still running after the wait: republishing the last rates.json"
           [ -s _site/rates.json ] || curl -sf "${{ steps.pages.outputs.base_url }}/rates.json" -o _site/rates.json || true
 
+      # CDS: /cds/ (same page, its own view in app/cds.mjs) and cds.json, the size of the credit default swap market from
+      # the BIS's half-yearly statistics (refetched once a day; the file in between is the last one). A failure republishes
+      # the last good file and never blocks the rest of the deploy.
+      - name: CDS market size
+        env:
+          PREV_URL: ${{ steps.pages.outputs.base_url }}/cds.json
+          BASE_URL: ${{ steps.pages.outputs.base_url }}
+        run: |
+          node scripts/market-page.mjs cds _site/cds/index.html
+          timeout 120 node scripts/build-cds.mjs _site/cds.json \
+            || { echo "::warning::CDS build failed, republishing the last cds.json"; curl -sf "$BASE_URL/cds.json" -o _site/cds.json || true; }
+
       - name: Collect prediction markets
         run: |
           node scripts/market-page.mjs predictions _site/predictions/index.html
@@ -185,7 +197,7 @@ jobs:
       # plus each market's headline figure (xm) for the market switch on every page.
       # A failure leaves it out of this deploy and never blocks the rest.
       - name: Pulse for other pages
-        run: node scripts/pulse.mjs _site/pulse.json _site/data.json _site/metals.json _site/energy.json _site/forex.json _site/etfs.json _site/rates.json || echo "::warning::pulse.json not built"
+        run: node scripts/pulse.mjs _site/pulse.json _site/data.json _site/metals.json _site/energy.json _site/forex.json _site/etfs.json _site/rates.json _site/cds.json || echo "::warning::pulse.json not built"
 
       - uses: actions/upload-pages-artifact@v5
         with:

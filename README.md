@@ -2,7 +2,7 @@
 
 **Live: https://heat.sala.company** · free · no sign-up · updated every 10 minutes · not financial advice
 
-Seven markets, one glance. Heat paints every market it can find a free, honest price for as a wall of colour, **blue when things rise and red when they fall**, and then does something most heatmaps don't: it **checks its own homework**. Every night a scorecard asks whether yesterday's 🚀 and 😢 on the crypto and forex pages were actually right, and it says so in plain words, even when the answer is "not really".
+Eight markets, one glance. Heat paints every market it can find free, honest numbers for as a wall of colour, **blue when things rise and red when they fall**, and then does something most heatmaps don't: it **checks its own homework**. Every night a scorecard asks whether yesterday's 🚀 and 😢 on the crypto and forex pages were actually right, and it says so in plain words, even when the answer is "not really".
 
 > ⚠️ **Work in progress. Use at your own risk.** Data can be late, wrong or missing, and nothing here is financial advice. Prices are **not real-time**: they refresh every 10 minutes.
 
@@ -17,6 +17,7 @@ Pick a folder tab at the top of any page. Each tab carries its market's move of 
 | 🥇 **[Metals](https://heat.sala.company/metals/)** | Gold, silver, platinum and palladium, each cross-checked against a second source every day, next to tokenized gold and Bitcoin |
 | 🛢️ **[Energy](https://heat.sala.company/energy/)** | Oil, diesel, gasoline and gas futures, and weekly pump prices for the US, UK and all 27 EU countries |
 | 📊 **[ETFs](https://heat.sala.company/etfs/)** | 112 US stock ETFs, one fund per index, grouped into the market, sectors, themes and countries |
+| 🛡️ **[CDS](https://heat.sala.company/cds/)** | How big each corner of the credit default swap market is: sovereign, financial and non-financial single names, index CDS and index options, from the BIS's free half-yearly figures. Market size, not prices (those are paid data) |
 | 📈 **[Rates](https://heat.sala.company/rates/)** | Official government bond yield curves for 14 markets: which are inverted, which pay more than inflation, which look risky against their own history |
 | 🎯 **[Predictions](https://heat.sala.company/predictions/)** | The most traded questions on Polymarket, Kalshi, PredictIt, Manifold and Betfair, with the same question matched across venues |
 
@@ -33,7 +34,8 @@ Pick a folder tab at the top of any page. Each tab carries its market's move of 
 
 Three rounds of polish, each started from a critique of the live pages:
 
-- **Folder tabs** for the seven markets, each tinted with its move of the day; the open one joins the panel below like a real folder.
+- **A CDS tab**: the credit default swap market by group (sovereign, financials, non-financial, AI and tech, index CDS, index options), sized from the BIS's free half-yearly statistics, with each group's history since 2004.
+- **Folder tabs** for the eight markets, each tinted with its move of the day; the open one joins the panel below like a real folder.
 - **A headline** above every price page, and a **week's trend line** on every heatmap tile.
 - **Map view**, **search**, a **☆ watchlist** and **instant repeat visits** (your last view is drawn at once, then refreshed).
 - **Coin cards that talk:** a first line in plain words, a year-range bar, and chart labels that no longer trip over each other.
@@ -46,7 +48,7 @@ Three rounds of polish, each started from a critique of the live pages:
 
 | File | Read it when you want… |
 |---|---|
-| [`docs/DECISIONS.md`](docs/DECISIONS.md) | the *why* behind everything, numbered (56 so far) |
+| [`docs/DECISIONS.md`](docs/DECISIONS.md) | the *why* behind everything, numbered (58 so far) |
 | [`docs/BUSINESS-RULES.md`](docs/BUSINESS-RULES.md) | every data rule and threshold: sources, timing, signals, stops, scoring, predictions |
 | [`docs/INTERFACE-RULES.md`](docs/INTERFACE-RULES.md) | how the site looks, reads and behaves, and how a visual change is made |
 | [`docs/LESSONS.md`](docs/LESSONS.md) | the mistakes that taught us something |
@@ -237,7 +239,7 @@ Statistics cap moves at ±30% a day (wider for 3 and 7 days), so a bad price pri
 
 ## Forex: heat.sala.company/forex/
 
-The same heatmap for **48 currencies against the US dollar**. The **🪙 Crypto | 💱 Forex | 🥇 Metals | 🛢️ Energy | 📊 ETFs | 📈 Rates | 🎯 Predictions** switch at the start of the controls row moves between the pages.
+The same heatmap for **48 currencies against the US dollar**. The **🪙 Crypto | 💱 Forex | 🥇 Metals | 🛢️ Energy | 📊 ETFs | 📈 Rates | 🛡️ CDS | 🎯 Predictions** switch at the start of the controls row moves between the pages.
 
 - **It's the same page.** `/forex/` (and `/metals/`, `/energy/`, `/etfs/`, `/rates/`) is made from `index.html` at deploy (`scripts/market-page.mjs`), with only the search tags, the About/FAQ text and the source credits swapped in (`seo/forex-*.html`, `seo/metals-*.html`, `seo/energy-*.html`, `seo/etfs-*.html`, `seo/rates-*.html`). The page picks its market from its address, and everything market-specific sits in one `MARKETS` settings block at the top of the page script. So any change to tiles, popups, filters, the scorecard or the engine shows on every page.
 - **Rates:** official **ECB euro reference rates** (via the Frankfurter API) for 29 currencies, set once per business day around 14:15 Frankfurt time, with history back to 1999. Currencies the ECB doesn't publish (the ruble, the Gulf and other Arab currencies, the rial, the Syrian pound) come from the public-domain **exchange-api** feed and get the **?** mark. ECB rates get **✓**. Weekends have no rates, so charts and indicators use business days.
@@ -296,6 +298,24 @@ Government bond **yield curves** for the **United States, euro area, Germany, Un
 - **Its own view:** this page isn't a price heatmap, so `app/rates.mjs` draws it (tiles, plain-SVG charts sized to the popup, each market's curve in the shared popup at about two cards' size beside its card, a `?c=` address that opens it); `main.mjs` starts it instead of the price pipeline. Tile colors use the shared scale, in basis points: blue = yields rose.
 - `scripts/build-rates.mjs` runs in the deploy job, **in the background** while the prices are fetched (a slow source can't delay them), and refetches only every 3 hours (the sources change once a day); once a week each fetch reaches back ten years for the weekly history, carried over in between. A market whose source keeps failing for a day trips the hourly freshness check, so a changed file format is caught the same day. A source that fails keeps its last curve, marked late; the sources health line has a **Bond yields** entry.
 
+## CDS: heat.sala.company/cds/
+
+How big each part of the **credit default swap** market is: how much protection against defaults is outstanding, in the groups the page was asked for, from the **Bank for International Settlements' OTC derivatives statistics** (free to republish).
+
+| Card | BIS figure |
+|---|---|
+| Sovereign | Single-name CDS on sovereigns |
+| Financials | Single-name CDS on financial firms |
+| Non-financial | Single-name CDS on non-financial firms |
+| AI and tech | **None**: the BIS doesn't split CDS by industry, so the card stays greyed with the reason |
+| Index CDS | Index products (CDX, iTraxx and other indices) |
+| Index options | All credit options (≈: the BIS doesn't split out index options; most credit options are on indices) |
+
+- **Each card:** the notional amount outstanding at the latest half-year (net of double counting between dealers), its six-month change (the colour: blue grew, red shrank), its share of all CDS, its change in a year and a line of its history. A **headline** above gives the whole market ($12.85 tn at end-June 2026), its changes and its market value.
+- **A card opens** its history since 2004 (index CDS since 2010), the last six half-years and who is on the other side (clearing houses, dealers, banks, hedge funds…). **The whole market ›** adds the breakdown by rating and by time left to run, and the market value. `?g=sov` links to a card; ↗ Share works as everywhere.
+- **Market size, not prices.** Live CDS prices (spreads) are paid data. The public trade reports US regulators require were checked first (Dec 2026, from a GitHub runner): DTCC's carry every index CDS and option trade and most single names in plain words, but DTCC's terms forbid republishing or compiling them without written permission; ICE Trade Vault's licence covers only personal, non-commercial use; CME's refuses cloud servers. So they aren't used (decision 57).
+- **Freshness:** the BIS publishes about five months after each half-year (end-June figures in November, end-December in May). `scripts/build-cds.mjs` refetches the 3 MB file once a day and reuses the last file in between; a failure republishes the last good one. The hourly freshness check alerts when the file stops being fetched for three days or the latest half-year is over 13 months old. The CDS tab shows the whole market's six-month change.
+
 ## TradingView chart links
 
 In the popup, the logo and name (and a small **TradingView ↗**) open that asset's TradingView chart in a new tab: the exchange pair its candles came from for coins (e.g. `BINANCE:ETHUSDT`), `FX_IDC:USDJPY` or `FX_IDC:JPYUSD` for currencies (following the quote switch), `TVC:GOLD`, `SILVER`, `PLATINUM`, `PALLADIUM` for metals, and the continuous front-month contract for energy (`NYMEX:CL1!`, `ICEEUR:BRN1!`, `NYMEX:HO1!`, `NYMEX:RB1!`, `NYMEX:NG1!`, `ICEENDEX:TFM1!`).
@@ -331,6 +351,7 @@ GitHub Actions: daily 00:20 UTC (via cron-job.org)
 | `scripts/build-energy.mjs` | Builds `energy.json` in the deploy job: six front-month energy futures from Yahoo Finance (full history hourly, the latest days every build) |
 | `scripts/build-etfs.mjs` | Builds `etfs.json` in the deploy job: 112 US stock ETFs from Yahoo Finance (latest prices every build in 6 bulk requests, full history with volume hourly) |
 | `scripts/build-rates.mjs`, `app/rates.mjs` | Builds `rates.json` (official yield curves, refetched every 3 hours) and draws the rates page |
+| `scripts/build-cds.mjs`, `app/cds.mjs` | Builds `cds.json` (the CDS market by group from the BIS's half-yearly statistics, refetched daily) and draws the CDS page |
 | `scripts/build-predictions.mjs`, `app/predictions.mjs`, `scripts/question-pages.mjs` | Builds `predictions.json` every 10 minutes (Polymarket, Kalshi, PredictIt, Manifold, Betfair; Kalshi's full list hourly), draws the predictions page, and writes the static question pages. Fetch cadence and why: [`docs/DECISIONS.md`](docs/DECISIONS.md) |
 | `scripts/health.mjs` | Builds `health.json`, the sources health line in every page's footer |
 | `scripts/build-fuel.mjs` | Builds `fuel.json`: weekly pump prices (US, UK, EU) and US refined-product spot prices, refetched every 6 hours |
@@ -354,7 +375,7 @@ GitHub Actions: daily 00:20 UTC (via cron-job.org)
 | `.github/workflows/test.yml` | Runs the unit tests on every push to any branch |
 | `.github/workflows/freshness.yml`, `scripts/check-fresh.mjs` | **Hourly freshness check** of the live site: fails (and GitHub emails you) if `data.json`, `forex.json`, `metals.json`, `energy.json`, `etfs.json`, `rates.json`, `predictions.json` (or a prediction venue keeps failing for a day) or a scorecard stops updating, even when every other job "succeeds" |
 | `data/universe-history.json` | Each day's top-100 list, for the point-in-time scorecard |
-| `.github/workflows/e2e.yml` | **Browser tests** (Playwright, headless Chrome) on every push to any branch: no outside API calls, filters, both stop states, the popup (fits a 13-inch screen, opens only on a resting mouse, closes when moving away, stays put when moving onto it, pins and closes), the phone bottom sheet, the Scorecard view, and the at-a-glance parts: the warning line, the summary line (counts match the tiles), the market-switch figures, the Map view, the week lines, the phone header (first tiles in the top third, ⚙ View), the rates column chart and the predictions news strip, and yes/no tiles (statement, labelled chance, the two-sided bar), and the market tabs (raised open tab joined to the panel, tabs in their figure's colour with a 2px outline) |
+| `.github/workflows/e2e.yml` | **Browser tests** (Playwright, headless Chrome) on every push to any branch: no outside API calls, filters, both stop states, the popup (fits a 13-inch screen, opens only on a resting mouse, closes when moving away, stays put when moving onto it, pins and closes), the phone bottom sheet, the Scorecard view, and the at-a-glance parts: the warning line, the summary line (counts match the tiles), the market-switch figures, the Map view, the week lines, the phone header (first tiles in the top third, ⚙ View), the rates column chart and the predictions news strip, and yes/no tiles (statement, labelled chance, the two-sided bar), and the market tabs (raised open tab joined to the panel, tabs in their figure's colour with a 2px outline), the CDS page (six cards in order, AI and tech explained, history, holders, links, sharing) |
 | `tests/e2e/` | The browser tests, deterministic test data (`fixtures.mjs`) and a local server (`serve.mjs`, also `npm run dev`) |
 
 **How the data stays safe and fresh:**
@@ -370,7 +391,7 @@ GitHub Actions: daily 00:20 UTC (via cron-job.org)
 
 - **Design decisions:** [`docs/DECISIONS.md`](docs/DECISIONS.md) explains why things work as they do: prediction-market fetching and tiles, the reasons behind the rest of the site (data built in Actions, fallbacks, timers, the shared signal engine, the honest scorecard, colour, deploy safety) and how the repo is worked on.
 - **Rules, lessons, ideas and the session log:** [`docs/BUSINESS-RULES.md`](docs/BUSINESS-RULES.md), [`docs/INTERFACE-RULES.md`](docs/INTERFACE-RULES.md), [`docs/LESSONS.md`](docs/LESSONS.md), [`docs/DESIGN-IDEAS.md`](docs/DESIGN-IDEAS.md), [`docs/CONVERSATION.md`](docs/CONVERSATION.md).
-- **Rebuild from scratch:** [`docs/rebuild-prompts.md`](docs/rebuild-prompts.md) has the 32 prompts, in order, that built this project with Claude, up to 19 Nov 2026.
+- **Rebuild from scratch:** [`docs/rebuild-prompts.md`](docs/rebuild-prompts.md) has the 33 prompts, in order, that built this project with Claude, up to 8 Dec 2026.
 - **Manual runs:** go to **Actions → Update heatmap data → Run workflow**, or **Actions → Score signals → Run workflow**. Tick *"Run the tuner now"* to tune immediately.
 - **Locally:** `node scripts/build-data.mjs data.json`, then serve the folder (for example `npx serve .`). Scoring: `node scripts/score.mjs --tune` (needs the live `data.json`, via `SITE_URL`). Tests: `npm test` (unit) and `npm run test:e2e` (browser). Preview with test data: `npm run dev`.
 - **Checking a UI change from a Claude cloud session:** the live site and the deploy's files can't be reached from there, so check the change in the local preview (`npm run dev`, test data) with screenshots at laptop (1440×900) and phone (iPhone) sizes, in light and dark mode, before merging. Install the browser test runner at the version of the Playwright already on the machine (`npm install --no-save @playwright/test@<that version>`), so it finds the preinstalled browser.

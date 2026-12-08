@@ -35,3 +35,7 @@ Things that went wrong, or nearly did, and what we do now because of them. Newes
 - **Pull before pushing:** the scorer commits to `main` every day.
 - **A hidden click still bubbles.** The "Save image" download was a click on a hidden link; it bubbled to the page's "click outside closes the card" handler and closed the card. Dispatch such clicks without bubbling, and test that the card stays open.
 - **Share sheets keep what they like best.** Given a `url` or a file along with the text, WhatsApp (and others) sent only the link or the picture, without the question. Put the whole message in `text`, the link included, and give nothing else.
+- **Read the terms before building on a source.** DTCC's trade tape had everything the CDS tab needed, and its terms forbid republishing it; ICE's too. Checking first (a temporary, print-only workflow on the branch) saved building a page that couldn't go live.
+- **When the session can't reach a site, a GitHub runner usually can.** Data sites (DTCC, the BIS, ICE) were blocked from the session but open to Actions; a short workflow that only prints, removed afterwards, answered "is it there, and what's in it?".
+- **A scroller's end padding isn't scroll room.** The last tab overhung the edge by 2px until an empty spacer was added after it.
+- **Content that arrives later moves things.** The tab figures load after the page, widen the tabs and push the open one out of view; centre it again once they're in.

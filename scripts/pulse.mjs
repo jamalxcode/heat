@@ -24,6 +24,7 @@ const chg24 = m => {
 export const XM = [
   ['crypto', 'bitcoin', 'BTC', 'USD'], ['forex', 'dxy', 'DXY', ''], ['metals', 'xau', 'Gold', 'USD/oz'],
   ['energy', 'brent', 'Brent', 'USD/bbl'], ['etfs', 'spy', 'S&P 500', 'USD'], ['rates', 'us10y', 'US 10y', '%'],
+  ['cds', 'cds', 'All CDS', 'USD tn'],
 ];
 function headline(key, id, f) {
   if (key === 'forex') {                     // the dollar index, from the six ECB rates in forex.json (as the forex page does)
@@ -31,6 +32,11 @@ function headline(key, id, f) {
     if (!s || s.length < 2) return null;
     const [a, b] = s.slice(-2).map(p => p[1]);
     return { price: +b.toFixed(2), chg: +((b / a - 1) * 100).toFixed(2) };
+  }
+  if (key === 'cds') {                       // the whole CDS market outstanding (BIS, half-yearly) and its six-month change
+    const s = f?.total?.notional, n = s?.length;
+    if (!(n > 1)) return null;
+    return { price: +(s[n - 1][1] / 1e6).toFixed(2), chg: +((s[n - 1][1] / s[n - 2][1] - 1) * 100).toFixed(1), when: 'in six months' };
   }
   if (key === 'rates') {                     // the US 10-year and its move since the previous close, in basis points
     const c = f?.countries?.find(x => x.id === 'us'), y = c?.series?.y10, n = y?.length;
@@ -56,10 +62,10 @@ export function pulse(files, now = Date.now()) {
 /* ---------- CLI (Node only) ---------- */
 if (typeof process !== 'undefined' && process.argv[1] && import.meta.url.endsWith(process.argv[1].replace(/\\/g, '/').split('/').pop())) {
   const { readFile, writeFile } = await import('node:fs/promises');
-  const [out = 'pulse.json', cryptoFile, metalsFile, energyFile, forexFile, etfsFile, ratesFile] = process.argv.slice(2);
+  const [out = 'pulse.json', cryptoFile, metalsFile, energyFile, forexFile, etfsFile, ratesFile, cdsFile] = process.argv.slice(2);
   const load = async f => { if (!f) return null; try { return JSON.parse(await readFile(f, 'utf8')); } catch { return null; } };
   const data = pulse({ crypto: await load(cryptoFile), metals: await load(metalsFile), energy: await load(energyFile),
-    forex: await load(forexFile), etfs: await load(etfsFile), rates: await load(ratesFile) });
+    forex: await load(forexFile), etfs: await load(etfsFile), rates: await load(ratesFile), cds: await load(cdsFile) });
   if (!data.items.length) { console.error('pulse: no prices found'); process.exit(1); }
   await writeFile(out, JSON.stringify(data));
   console.log(`Wrote ${out}: ${data.items.map(i => `${i.label} ${i.price} (${i.chg ?? '?'}%)`).join(', ')}`);

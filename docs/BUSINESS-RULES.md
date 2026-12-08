@@ -88,3 +88,15 @@ Defaults live in `signals.mjs`; the weekly tuner may change some of them in `par
 | Question pages | The **80** most traded open questions, one per question, no single games or called races |
 | Show more | 24 questions, then 24 more |
 | Yes/no wording | The likelier side as a statement ("✗ No, it won't happen · 92% chance"); under 60% "Too close to call · leaning"; decided ones as results ("✓ Yes" / "✗ No") [47, 48] |
+
+## 9. CDS (credit default swaps)
+
+| Rule | Value |
+|---|---|
+| Source | BIS OTC derivatives statistics, dataset WS_OTC_DERIV2 (bulk CSV, ~3 MB zip), marked free to republish; no trade-level or price data [57] |
+| Groups | Sovereign = single-name CDS on sovereigns (BIS instrument V, sector B); Financials = V on financial firms (F); Non-financial = V on non-financial firms (G); AI and tech = **none** (no industry breakdown, shown greyed with the reason); Index CDS = index products (X); Index options = all credit options (R), marked ≈ |
+| Figure | Notional amount outstanding, all reporting countries, all counterparties, currencies, maturities and ratings; net-net basis where given, else gross. The whole market also gets gross market value and breakdowns by rating and maturity; every group by counterparty (sub-totals left out) |
+| Timing | Half-yearly (end-June, end-December), published about five months later; refetched once a day, the last file reused in between; a failed build republishes the last good file |
+| Colour | Six-month change in %: steps at 2, 5, 10 and 20% (blue grew, red shrank) |
+| Freshness alarm | File built within the hour, BIS figures fetched within 3 days, latest half-year under 400 days old |
+| Not used | DTCC, ICE Trade Vault and CME trade reports: their terms forbid republishing without permission, or the site refuses cloud servers [57] |

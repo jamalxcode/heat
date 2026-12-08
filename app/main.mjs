@@ -170,6 +170,7 @@ if (M.custom) {
   // the rates and prediction-market pages have their own views (app/rates.mjs, app/predictions.mjs): none of the price
   // pipeline below runs there
   if (M.key === 'predictions') import('./predictions.mjs').then(p => p.start());
+  else if (M.key === 'cds') import('./cds.mjs').then(c => c.start());
   else import('./rates.mjs').then(r => r.start());
 } else {
   run();

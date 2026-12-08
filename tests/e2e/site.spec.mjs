@@ -627,12 +627,13 @@ test.describe('metals', () => {
     await expect(page.locator('#status')).toContainText(`${N}/${N} assets with indicators`);
   });
 
-  test('loads its own data and search tags; no scorecard, no pegged checkbox; the switch links all seven pages', async ({ page }) => {
+  test('loads its own data and search tags; no scorecard, no pegged checkbox; the switch links all eight pages', async ({ page }) => {
     await expect(tiles(page)).toHaveCount(N);
     await expect(page).toHaveTitle(/Precious Metals Heatmap/);
     await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', 'https://heat.sala.company/metals/');
     await expect(page.locator('#market a[aria-current="page"]')).toHaveText(/Metals/);
-    await expect(page.locator('#market a')).toHaveCount(7);
+    await expect(page.locator('#market a')).toHaveCount(8);
+    await expect(page.locator('#market a[data-m="cds"]')).toHaveAttribute('href', '/cds/');
     await expect(page.locator('#market a[data-m="predictions"]')).toHaveAttribute('href', '/predictions/');
     await expect(page.locator('#market a[data-m="forex"]')).toHaveAttribute('href', '/forex/');
     await expect(page.locator('#view [data-v="score"]')).toBeHidden();
@@ -1041,10 +1042,12 @@ test.describe('phone', () => {
     await expect(popup).not.toHaveClass(/show/);
   });
 
-  test('every page fits the screen with the seven-way market switch', async ({ page }) => {
-    for (const url of ['/', '/forex/', '/metals/', '/energy/', '/etfs/', '/rates/', '/predictions/']) {
+  test('every page fits the screen with the eight market tabs, and the open tab is scrolled into view', async ({ page }) => {
+    for (const url of ['/', '/forex/', '/metals/', '/energy/', '/etfs/', '/rates/', '/cds/', '/predictions/']) {
       await page.goto(url);
       await expect(page.locator('#grid .tile, #grid .rtile, #grid .ptile').first()).toBeVisible();
+      const [tb, ob] = [await page.locator('#market').boundingBox(), await page.locator('#market a[aria-current="page"]').boundingBox()];
+      expect(ob.x >= tb.x - 1 && ob.x + ob.width <= tb.x + tb.width + 1, `${url}: the open tab is in view`).toBe(true);
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), url).toBe(true);
     }
   });
@@ -1052,7 +1055,7 @@ test.describe('phone', () => {
 
 test('the market switch is a row of folder tabs: the open page’s tab is raised and joined to the panel below', async ({ page }) => {
   const tabs = page.locator('#market a'), open = page.locator('#market a[aria-current="page"]');
-  await expect(tabs).toHaveCount(7);
+  await expect(tabs).toHaveCount(8);
   expect(parseFloat(await tabs.first().evaluate(e => getComputedStyle(e).fontSize))).toBeGreaterThanOrEqual(15);
   const [ob, other, panel] = [await open.boundingBox(), await tabs.nth(1).boundingBox(), await page.locator('.controls').boundingBox()];
   expect(ob.y).toBeLessThan(other.y);                                          // raised above the others
@@ -1619,4 +1622,73 @@ test('🔗 Copy link in a card copies what it is about on the first line and the
   await tile(page, 'moon-coin').click();
   await page.locator('#detail [data-copy-link]').click();
   expect(await page.evaluate(() => navigator.clipboard.readText())).toMatch(/^Moon Coin \(MOON\) \$2,015\n👉 Live price, chart, signals and suggested stops: http:\/\/localhost:4173\/\?(.*&)?coin=moon-coin$/);
+});
+
+// The CDS page (/cds/): market size from the BIS, in the groups asked for; not prices (docs/DECISIONS.md 57)
+test.describe('cds', () => {
+  test.beforeEach(async ({ page }) => {
+    await page.goto('/cds/');
+    await expect(page.locator('#status')).toContainText('5 groups · end-June 2026');
+  });
+
+  test('its own view: six cards in the order asked for, the market as a whole above, its own search tags, nothing from outside', async ({ page }) => {
+    await expect(page.locator('#grid .cds-card')).toHaveCount(6);
+    expect(await page.locator('#grid .cds-card').evaluateAll(els => els.map(e => e.dataset.id))).toEqual(['sov', 'fin', 'nonfin', 'ai', 'index', 'options']);
+    await expect(page.locator('#market a[aria-current="page"]')).toHaveText(/CDS/);
+    await expect(page).toHaveTitle(/Credit Default Swap/);
+    await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', 'https://heat.sala.company/cds/');
+    for (const sel of ['.controls', '#legend', '#refresh']) await expect(page.locator(sel)).toBeHidden();
+    await expect(page.locator('.cds-note')).toContainText('Market size, not prices');
+    await expect(page.locator('#cdsSum')).toContainText('All credit default swaps, end-June 2026');
+    await expect(page.locator('#cdsSum')).toContainText('$12.85 tn');
+    await expect(page.locator('#cdsSum')).toContainText('+8.0% in six months');
+    const ld = JSON.parse(await page.locator('script[type="application/ld+json"]').textContent());
+    expect(await page.locator('footer .about h3').allTextContents()).toEqual(ld['@graph'].find(x => x['@type'] === 'FAQPage').mainEntity.map(q => q.name));
+    expect(external).toEqual([]);
+  });
+
+  test('cards: amount outstanding, six-month change in colour, share of all CDS, a year’s change; AI and tech says why it has no figure', async ({ page }) => {
+    const sov = page.locator('.cds-card[data-id="sov"]');
+    await expect(sov.locator('.rt-y')).toHaveText('$1.13 tn');
+    await expect(sov.locator('.rt-chg')).toHaveText('+21%');
+    await expect(sov).toHaveClass(/\bh\d\b/);                                  // grew: the blue side
+    await expect(sov).toContainText('9% of all CDS');
+    await expect(page.locator('.cds-card[data-id="nonfin"]')).toHaveClass(/\bh-\d\b/);   // shrank: the red side
+    await expect(page.locator('.cds-card[data-id="index"] .rt-y')).toHaveText('$7.35 tn');
+    await expect(page.locator('.cds-card[data-id="options"]')).toContainText('The BIS counts all credit options together');
+    const ai = page.locator('.cds-card[data-id="ai"]');
+    await expect(ai).toContainText('n/a');
+    await expect(ai).toContainText('doesn’t split CDS by industry');
+    await ai.click();
+    await expect(page.locator('#detail')).not.toHaveClass(/pinned/);           // nothing to open
+  });
+
+  test('a card opens its history, the last half-years and who holds it; a link opens it; it shares; the whole market has rating and maturity', async ({ page }) => {
+    await page.locator('.cds-card[data-id="sov"]').click();
+    const pop = page.locator('#detail');
+    await expect(pop).toHaveClass(/pinned/);
+    await expect(pop.locator('h2')).toHaveText('Sovereign single-name CDS');
+    await expect(pop.locator('.r-chart')).toHaveCount(1);
+    await expect(pop.locator('.cds-hist tbody tr')).toHaveCount(6);
+    await expect(pop).toContainText('Central Counterparties');
+    await expect(page).toHaveURL(/\/cds\/\?g=sov$/);
+    await pop.locator('[data-share]').click();
+    expect(decodeURIComponent(await pop.locator('.sh-whatsapp').getAttribute('href'))).toContain('Sovereign single-name CDS\n$1.13 tn outstanding at end-June 2026 · +21% in six months');
+    await page.keyboard.press('Escape');
+    await expect(page).toHaveURL(/\/cds\/$/);
+    await page.locator('#cdsSum [data-id="all"]').click();
+    await expect(pop.locator('h2')).toHaveText('All credit default swaps');
+    await expect(pop).toContainText('By rating of what’s insured');
+    await expect(pop).toContainText('By time left to run');
+    await expect(pop).toContainText('Market value');
+    await page.goto('/cds/?g=index');
+    await expect(pop.locator('h2')).toHaveText('Index CDS');
+  });
+
+  test('the CDS tab shows the whole market’s six-month change, on every page', async ({ page }) => {
+    await expect(page.locator('#market a[data-m="cds"] .mk-x')).toHaveText('+8.0%');
+    await expect(page.locator('#market a[data-m="cds"] .mk-x')).toHaveAttribute('title', /All CDS \$12\.85 tn, \+8\.0% in six months/);
+    await page.goto('/');
+    await expect(page.locator('#market a[data-m="cds"] .mk-x')).toHaveText('+8.0%');
+  });
 });

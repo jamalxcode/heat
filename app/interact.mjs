@@ -4,7 +4,7 @@ import { applyHist, match, P, pickCoins } from './data.mjs';
 import { renderScorecard } from './scorecard.mjs';
 import { $, $$, chgOf, DAY, esc, fmtBig, fmtPct, fmtPrice, heatClass, linkedCoin, logo, M, MARKET, prefs, S, savePrefs, store, syncURL, TF, WATCH_KEY } from './core.mjs';
 import { done, run, show } from './main.mjs';
-import { renderAll, renderTable, rsWindow, signals } from './render.mjs';
+import { centerTab, renderAll, renderTable, rsWindow, signals } from './render.mjs';
 import { chartUrl, pick } from '/scripts/tradingview.mjs';
 import { copyMessage, shareButton, toggleMenu } from './share.mjs';
 const LINK_NOTE = 'Live price, chart, signals and suggested stops';   // what a shared link opens
@@ -463,6 +463,7 @@ document.addEventListener('click', e => {
 });
 // This market's names on the shared controls
 $$('#market a').forEach(a => { if (a.dataset.m === MARKET) a.setAttribute('aria-current', 'page'); });
+centerTab();   // phones: bring the open page's tab into view (again once the tabs' figures arrive: renderXM)
 $$('#colorBy button').forEach(b => { b.textContent = TF(b.dataset.v); b.title = `Color by ${TF(b.dataset.v)} change`; });
 $('#filters .chip[data-f="all"]').textContent = `All ${M.noun}`;
 $('#filters .chip[data-f="rs"] .bl').textContent = M.benchLabel;

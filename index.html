@@ -1059,6 +1059,7 @@ body.view-score .q, body.view-score #colorBy, body.view-score .controls .ctl, bo
    on top and no line underneath, so it joins the controls below like a folder; the others sit behind it and lift on hover */
 .tabs { display: flex; align-items: flex-end; gap: 4px; padding: 0 10px; margin: 2px 0 -1px; position: relative; z-index: 2; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; }
 .tabs::-webkit-scrollbar { display: none; }
+.tabs::after { content: ''; flex: 0 0 10px; }   /* scroll room after the last tab (a scroller's end padding doesn't count) */
 .tabs a { position: relative; flex: none; display: inline-flex; align-items: center; gap: 7px; padding: 7px 16px 8px; font-size: 15px; font-weight: 600; letter-spacing: -.005em; color: var(--ink-2); text-decoration: none; white-space: nowrap;
   background: var(--neutral); border: 1px solid var(--border); border-bottom: 0; border-radius: 12px 12px 0 0; margin-top: 5px; transition: background .15s, color .15s, margin .15s, padding .15s; }
 .tabs a:hover { background: color-mix(in oklab, var(--neutral) 45%, var(--surface)); color: var(--ink); margin-top: 2px; padding-bottom: 11px; }
@@ -1105,6 +1106,25 @@ body.view-score .q, body.view-score #colorBy, body.view-score .controls .ctl, bo
 .share-menu .sh-native { background: var(--ink); color: var(--surface); border-color: var(--ink); }
 .share-menu .sh-note { font-size: 12px; color: var(--ink-2); }
 @media (max-width: 640px) { .share-menu .sh { padding: 7px 12px; font-size: 13.5px; } .p-pophead { flex-wrap: wrap; } .p-pophead .btn, .p-pophead .d-share { white-space: nowrap; } }
+/* CDS page (app/cds.mjs): six cards in the order the page asks about, the market as a whole above them */
+.cds-note { margin: 0; flex: 1 1 520px; }
+.cds-grid { grid-template-columns: repeat(auto-fill, minmax(min(100%, 270px), 1fr)); }
+.cds-card .rt-y { font-size: 26px; }
+.cds-card .rt-bot.cds-what { padding-top: 0; font-size: 12px; color: var(--ink-2); line-height: 1.4; }
+.cds-spark { flex: none; color: var(--ink-2); }
+.cds-na { opacity: .85; cursor: default; background: var(--surface); box-shadow: inset 0 0 0 2px var(--axis); }
+.cds-na .rt-top { background: repeating-linear-gradient(135deg, var(--neutral) 0 8px, transparent 8px 16px); }
+.cds-na .rt-bot.cds-why { padding-top: 0; font-size: 12px; color: var(--ink); line-height: 1.45; }
+.cds-na:hover { transform: none; }
+.cds-approx { font-weight: 700; opacity: .8; cursor: help; }
+.cds-sum { margin: 2px 2px 12px; }
+.cds-pop .cds-big { margin: 6px 0 8px; font-size: 14px; }
+.cds-pop .cds-big b { font-size: 22px; }
+.cds-pop .cds-big .cell-heat { padding: 1px 6px; border-radius: 4px; background: var(--tint); color: var(--tint-ink); font-weight: 700; }
+.cds-pop .cds-hist { min-width: 0; max-width: 360px; margin: 10px 0; }
+.cds-pop .cds-bars { min-width: 0; }
+.cds-pop h3 { margin-top: 14px; }
+#detail.r-compact .cds-pop .r-chart { margin-top: 4px; }
 </style>
 </head>
 <body>
@@ -1140,6 +1160,7 @@ body.view-score .q, body.view-score #colorBy, body.view-score .controls .ctl, bo
     <a href="/energy/" data-m="energy">🛢️ Energy</a>
     <a href="/etfs/" data-m="etfs">📊 ETFs</a>
     <a href="/rates/" data-m="rates">📈 Rates</a>
+    <a href="/cds/" data-m="cds">🛡️ CDS</a>
     <a href="/predictions/" data-m="predictions">🎯 Predictions</a>
   </nav>
 

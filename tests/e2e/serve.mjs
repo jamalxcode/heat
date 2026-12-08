@@ -5,7 +5,7 @@ import http from 'node:http';
 import { readFile } from 'node:fs/promises';
 import { extname, join, normalize } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { makeFixtures, makeForexFixtures, makeMetalsFixtures, makeEnergyFixtures, makeEtfsFixture, makeRatesFixture, makeFuelFixture, makeTvFixture, makeHealthFixture, makePredictionsFixture } from './fixtures.mjs';
+import { makeFixtures, makeForexFixtures, makeMetalsFixtures, makeEnergyFixtures, makeEtfsFixture, makeRatesFixture, makeFuelFixture, makeTvFixture, makeHealthFixture, makePredictionsFixture, makeCdsFixture } from './fixtures.mjs';
 import { marketPage, PAGES } from '../../scripts/market-page.mjs';
 import { pulse } from '../../scripts/pulse.mjs';
 
@@ -15,10 +15,10 @@ const TYPES = { '.png': 'image/png', '.txt': 'text/plain', '.html': 'text/html; 
 
 let cache = { at: 0 };
 const fixtures = () => {
-  if (Date.now() - cache.at > 60e3) { const fx = makeForexFixtures(), base = makeFixtures(); cache = { at: Date.now(), ...base, fxData: fx.data, fxScorecard: fx.scorecard, metals: makeMetalsFixtures(base.data), energy: makeEnergyFixtures(base.data), etfs: makeEtfsFixture(base.data), rates: makeRatesFixture(), fuel: makeFuelFixture(), tv: makeTvFixture(), health: makeHealthFixture(), predictions: makePredictionsFixture() }; }
+  if (Date.now() - cache.at > 60e3) { const fx = makeForexFixtures(), base = makeFixtures(); cache = { at: Date.now(), ...base, fxData: fx.data, fxScorecard: fx.scorecard, metals: makeMetalsFixtures(base.data), energy: makeEnergyFixtures(base.data), etfs: makeEtfsFixture(base.data), rates: makeRatesFixture(), fuel: makeFuelFixture(), tv: makeTvFixture(), health: makeHealthFixture(), predictions: makePredictionsFixture(), cds: makeCdsFixture() }; }
   return cache;
 };
-const JSON_ROUTES = { '/data.json': 'data', '/scorecard.json': 'scorecard', '/forex.json': 'fxData', '/forex-scorecard.json': 'fxScorecard', '/metals.json': 'metals', '/energy.json': 'energy', '/etfs.json': 'etfs', '/rates.json': 'rates', '/fuel.json': 'fuel', '/tv.json': 'tv', '/health.json': 'health', '/predictions.json': 'predictions' };
+const JSON_ROUTES = { '/cds.json': 'cds', '/data.json': 'data', '/scorecard.json': 'scorecard', '/forex.json': 'fxData', '/forex-scorecard.json': 'fxScorecard', '/metals.json': 'metals', '/energy.json': 'energy', '/etfs.json': 'etfs', '/rates.json': 'rates', '/fuel.json': 'fuel', '/tv.json': 'tv', '/health.json': 'health', '/predictions.json': 'predictions' };
 
 http.createServer(async (req, res) => {
   const path = decodeURIComponent(new URL(req.url, 'http://localhost').pathname);
@@ -30,7 +30,7 @@ http.createServer(async (req, res) => {
   if (path === '/pulse.json') {             // each market's headline figure for the market switch, made from the fixtures like the deploy job
     const f = fixtures();
     res.writeHead(200, { 'content-type': 'application/json', 'cache-control': 'no-store' });
-    return res.end(JSON.stringify(pulse({ crypto: f.data, forex: f.fxData, metals: f.metals, energy: f.energy, etfs: f.etfs, rates: f.rates })));
+    return res.end(JSON.stringify(pulse({ crypto: f.data, forex: f.fxData, metals: f.metals, energy: f.energy, etfs: f.etfs, rates: f.rates, cds: f.cds })));
   }
   if (JSON_ROUTES[path]) {
     res.writeHead(200, { 'content-type': 'application/json', 'cache-control': 'no-store' });
