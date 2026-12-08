@@ -205,12 +205,13 @@ export async function buildWeekly({ prev = null, now = Date.now(), fetchImpl = f
     try {
       const r = await fetchImpl(`${CFTC}/Archive/index.htm`, UA);
       if (!r.ok) throw new Error(`CFTC archive ${r.status}`);
-      const links = [...(await r.text()).matchAll(/href="(\/idc\/groups\/public\/@swapsreport\/documents\/file\/[^"]*?(\d{2})_(\d{2})_(\d{4})\.xlsx)"/g)]
-        .map(m => [m[1], iso(+m[4], +m[2], +m[3])]).filter(([, d]) => Date.parse(d) > now - 400 * DAY).sort((a, b) => a[1] < b[1] ? 1 : -1).slice(0, 20);
+      const seen = new Set(), links = [...(await r.text()).matchAll(/href="([^"]*?(\d{2})_(\d{2})_(\d{4})(?:%20\(\d\))?\.xlsx)"/gi)]
+        .map(m => [new URL(m[1], 'https://www.cftc.gov/').href, iso(+m[4], +m[2], +m[3])])
+        .filter(([u, d]) => Date.parse(d) > now - 400 * DAY && !seen.has(d) && seen.add(d)).sort((a, b) => a[1] < b[1] ? 1 : -1).slice(0, 20);
       const old = [];
       for (const [href] of links) {
         try {
-          const x = await fetchImpl(`https://www.cftc.gov${href}`, UA);
+          const x = await fetchImpl(href, UA);
           if (!x.ok) continue;
           const tb = await cftcXlsx(await x.arrayBuffer());
           for (const [k, idx] of [['out', 1], ['vol', 3], ['trades', 4]]) for (const [d, a, b] of tb[k] || []) { if (!hist.some(h => h[0] === d && h[idx] != null)) old.push([d, idx, a]); if (k === 'out' && !hist.some(h => h[0] === d && h[2] != null)) old.push([d, 2, b]); }
