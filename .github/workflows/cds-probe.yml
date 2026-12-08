@@ -13,20 +13,8 @@ jobs:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5
         with: { node-version: 22 }
-      - name: Build cds.json
+      - name: Archive names
         run: |
-          node scripts/build-cds.mjs cds.json
-          ls -l cds.json
-          node -e "
-            const d = require('./cds.json'), w = d.weekly, s = d.stress;
-            console.log('BIS', d.latest, d.total.notional.at(-1));
-            if (w) { console.log('weekly', w.latest, w.total, w.cleared, JSON.stringify(w.regions), JSON.stringify(w.grades), 'backfilled', w.backfilled, 'weeks', w.hist.length);
-              console.log('first', JSON.stringify(w.hist.slice(0, 4))); console.log('last', JSON.stringify(w.hist.slice(-7)));
-              const gaps = w.hist.slice(1).map((h, i) => [h[0], (Date.parse(h[0]) - Date.parse(w.hist[i][0])) / 864e5]).filter(g => g[1] !== 7); console.log('gaps', JSON.stringify(gaps)); }
-            else console.log('weekly MISSING');
-            if (s) console.log('stress', s.latest, s.credit, s.fsi, JSON.stringify(s.parts), 'daily', s.daily.length, 'monthly', s.monthly.length, JSON.stringify(s.monthly.slice(-3)), 'max', JSON.stringify(s.monthly.reduce((a, b) => b[1] > a[1] ? b : a)));
-            else console.log('stress MISSING');
-          "
-          echo "--- second run reusing it"
-          python3 -m http.server 8765 >/dev/null 2>&1 & sleep 1
-          PREV_URL=http://localhost:8765/cds.json node scripts/build-cds.mjs cds2.json
+          curl -sL -m 30 -A "Mozilla/5.0" https://www.cftc.gov/MarketReports/SwapsReports/Archive/index.htm -o a.html
+          grep -oE 'file/[^"]+' a.html | grep -E '2026|2025|_2022|_2021' | head -40
+          grep -oE 'file/[^"]+' a.html | tail -25
