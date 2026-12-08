@@ -1,25 +1,32 @@
-# TEMPORARY (Dec 2026): checks other CDS data sources and their terms from a runner. Prints only. Delete after.
+# TEMPORARY (Dec 2026): runs scripts/build-cds.mjs on the real sources and prints what it extracts. Delete after.
 name: CDS source check (temporary)
 on:
   push:
     branches: [claude/loving-volta-itm6nr]
-    paths: [.github/workflows/cds-probe.yml]
+    paths: [.github/workflows/cds-probe.yml, scripts/build-cds.mjs]
 permissions: { contents: read }
 jobs:
   probe:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 10
     steps:
-      - name: Fetch pages
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with: { node-version: 22 }
+      - name: Build cds.json
         run: |
-          UA="Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 Chrome/131 Safari/537.36"
-          page() { echo; echo "=================== $1"; curl -sL -m 30 -A "$UA" -o p.html -w 'HTTP %{http_code} %{size_download}B %{url_effective}\n' "$1"; }
-          links() { grep -oiE 'href="[^"]+"' p.html | sed 's/href="//;s/"$//' | grep -iE "$1" | sort -u | head -${2:-40}; }
-          text() { python3 -c "import re,html,sys;t=open('p.html',errors='ignore').read();t=re.sub(r'(?is)<(script|style).*?</\1>','',t);t=html.unescape(re.sub(r'<[^>]+>',' ',t));t=re.sub(r'\s+',' ',t);print(t[:int(sys.argv[1])])" ${1:-3000}; }
-          grepterms() { python3 -c "import re,html,sys;t=open('p.html',errors='ignore').read();t=re.sub(r'(?is)<(script|style).*?</\1>','',t);t=html.unescape(re.sub(r'<[^>]+>',' ',t));t=re.sub(r'\s+',' ',t)
-          for m in re.finditer(r'(?i)(public domain|copyright|reproduc|redistribut|republish|permission|commercial|attribution|may be (used|copied)|without (the )?(prior )?written|automated|scrap|robot|license)',t): print('...',t[max(0,m.start()-220):m.end()+220])" | head -${1:-25}; }
-          C=https://www.cftc.gov/MarketReports/SwapsReports
-          for u in L1GrossExpCS.html L1TransDollarVolCS.html L1ActVolCS.html NotionalOutstanding/index.htm; do page $C/$u; text 6000 | sed 's/.*Carousel Rotation On On//' | cut -c1-1800; done
-          curl -sL -m 30 -A "$UA" $C/Archive/index.htm -o arch.html; grep -oE 'file/[^"]+xlsx' arch.html | sed 's#file/##' | grep -oE '20[0-9]{2}' | sort | uniq -c
-          page $C/L2CDSGrossExp.html; grep -oiE '<table|<th[^>]*>[^<]*|<td[^>]*>[^<]*' p.html | head -30
-          echo; echo DONE
+          node scripts/build-cds.mjs cds.json
+          ls -l cds.json
+          node -e "
+            const d = require('./cds.json'), w = d.weekly, s = d.stress;
+            console.log('BIS', d.latest, d.total.notional.at(-1));
+            if (w) { console.log('weekly', w.latest, w.total, w.cleared, JSON.stringify(w.regions), JSON.stringify(w.grades), 'backfilled', w.backfilled, 'weeks', w.hist.length);
+              console.log('first', JSON.stringify(w.hist.slice(0, 4))); console.log('last', JSON.stringify(w.hist.slice(-7)));
+              const gaps = w.hist.slice(1).map((h, i) => [h[0], (Date.parse(h[0]) - Date.parse(w.hist[i][0])) / 864e5]).filter(g => g[1] !== 7); console.log('gaps', JSON.stringify(gaps)); }
+            else console.log('weekly MISSING');
+            if (s) console.log('stress', s.latest, s.credit, s.fsi, JSON.stringify(s.parts), 'daily', s.daily.length, 'monthly', s.monthly.length, JSON.stringify(s.monthly.slice(-3)), 'max', JSON.stringify(s.monthly.reduce((a, b) => b[1] > a[1] ? b : a)));
+            else console.log('stress MISSING');
+          "
+          echo "--- second run reusing it"
+          python3 -m http.server 8765 >/dev/null 2>&1 & sleep 1
+          PREV_URL=http://localhost:8765/cds.json node scripts/build-cds.mjs cds2.json
