@@ -19,28 +19,7 @@ jobs:
           grepterms() { python3 -c "import re,html,sys;t=open('p.html',errors='ignore').read();t=re.sub(r'(?is)<(script|style).*?</\1>','',t);t=html.unescape(re.sub(r'<[^>]+>',' ',t));t=re.sub(r'\s+',' ',t)
           for m in re.finditer(r'(?i)(public domain|copyright|reproduc|redistribut|republish|permission|commercial|attribution|may be (used|copied)|without (the )?(prior )?written|automated|scrap|robot|license)',t): print('...',t[max(0,m.start()-220):m.end()+220])" | head -${1:-25}; }
           C=https://www.cftc.gov/MarketReports/SwapsReports
-          pip install -q openpyxl
-          curl -sL -m 30 -A "$UA" $C/Archive/index.htm -o arch.html
-          python3 - <<'PYX'
-          import re,collections
-          t=open('arch.html',errors='ignore').read()
-          L=re.findall(r'href="(/idc/groups/public/@swapsreport/documents/file/[^"]+)"[^>]*>([^<]*)',t)
-          print('links',len(L)); print(L[:3]); print(L[-3:])
-          i=t.find('cftc_040959'); print(re.sub(r'\s+',' ',re.sub(r'<[^>]+>',' | ',t[i-1500:i+300]))[-900:])
-          PYX
-          for f in $(grep -oE '/idc/groups/public/@swapsreport/documents/file/[^"]+' arch.html | grep -E '040959|_01_04_2017|_01_02_2013' ); do
-            echo "------ $f"; curl -sL -m 60 -A "$UA" "https://www.cftc.gov$f" -o x.xlsx; ls -l x.xlsx
-            python3 - <<'PYX'
-          import openpyxl
-          wb=openpyxl.load_workbook('x.xlsx',read_only=True,data_only=True)
-          print('sheets',wb.sheetnames)
-          for n in wb.sheetnames:
-            ws=wb[n]; rows=[[c for c in r if c is not None] for r in ws.iter_rows(values_only=True)]; rows=[r for r in rows if r]
-            txt=' '.join(str(x) for r in rows[:3] for x in r)
-            if 'redit' in txt or 'CDS' in txt or n in wb.sheetnames[:2]:
-              print('== sheet',n,len(rows)); [print('  ',r) for r in rows[:14]]
-          PYX
-          done
-          page https://www.financialresearch.gov/about/policies/; text 6000 | cut -c1500-6000
-          page https://www.financialresearch.gov/financial-stress-index/files/indicators/index.html; text 3500 | cut -c1-3500
+          for u in L1GrossExpCS.html L1TransDollarVolCS.html L1ActVolCS.html NotionalOutstanding/index.htm; do page $C/$u; text 6000 | sed 's/.*Carousel Rotation On On//' | cut -c1-1800; done
+          curl -sL -m 30 -A "$UA" $C/Archive/index.htm -o arch.html; grep -oE 'file/[^"]+xlsx' arch.html | sed 's#file/##' | grep -oE '20[0-9]{2}' | sort | uniq -c
+          page $C/L2CDSGrossExp.html; grep -oiE '<table|<th[^>]*>[^<]*|<td[^>]*>[^<]*' p.html | head -30
           echo; echo DONE
