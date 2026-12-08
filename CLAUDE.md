@@ -4,7 +4,7 @@ This file guides Claude Code when working in this repository.
 
 ## Overview
 
-heat.sala.company (live at https://heat.sala.company) is a set of market heatmaps: crypto top 100 (home page) with RSI, MA trend, point & figure, momentum, relative strength, volume and suggested stop-losses, plus `/forex/`, `/metals/`, `/energy/`, `/etfs/`, `/rates/` (official bond yield curves) and `/predictions/` (Polymarket, Kalshi, PredictIt, Manifold, Betfair). A daily scorecard checks the signals against what happened next, and a weekly tuner adjusts settings. Front end is vanilla JS ES modules (`app/*.mjs`) with no bundler; data is built by Node 22 scripts in GitHub Actions and published as JSON alongside the page. Beta, not financial advice.
+heat.sala.company (live at https://heat.sala.company) is a set of market heatmaps: crypto top 100 (home page) with RSI, MA trend, point & figure, momentum, relative strength, volume and suggested stop-losses, plus `/forex/`, `/metals/`, `/energy/`, `/etfs/`, `/rates/` (official bond yield curves), `/cds/` (credit default swaps: daily credit stress, weekly index CDS, half-yearly market size by group; no prices) and `/predictions/` (Polymarket, Kalshi, PredictIt, Manifold, Betfair). A daily scorecard checks the signals against what happened next, and a weekly tuner adjusts settings. Front end is vanilla JS ES modules (`app/*.mjs`) with no bundler; data is built by Node 22 scripts in GitHub Actions and published as JSON alongside the page. Beta, not financial advice.
 
 ## Commands
 
@@ -33,7 +33,7 @@ No lint script. `package-lock.json` is gitignored.
 - Built JSON files (`data.json`, `forex.json`, ... and generated market dirs) are gitignored and exist only in the deployed site.
 - In-browser fallback: if `data.json` is missing or older than 45 min, the page runs `scripts/build-data.mjs` itself (at most once per 10 min per browser).
 - `tests/`: unit tests (`signals`, `scoring`, per-market, `deploy.test.mjs`); `tests/e2e/` Playwright spec, fixtures and local server.
-- `docs/rebuild-prompts.md`: the prompts that built the project, in order (one per feature). `docs/DECISIONS.md`: why things work as they do (prediction-market fetching and tiles, the site-wide rules such as fallbacks, timers, the shared engine, the honest scorecard, colour and deploy safety, and how the repo is worked on). Read it before changing behaviour. `docs/BUSINESS-RULES.md` (every data rule and threshold) and `docs/INTERFACE-RULES.md` (how the site looks and behaves, and how a visual change is made): keep them in step with the code. `docs/LESSONS.md`, `docs/DESIGN-IDEAS.md` (not built yet), `docs/CONVERSATION.md` (the Nov 2026 session).
+- `docs/rebuild-prompts.md`: the prompts that built the project, in order (one per feature). `docs/DECISIONS.md`: why things work as they do (prediction-market fetching and tiles, the site-wide rules such as fallbacks, timers, the shared engine, the honest scorecard, colour and deploy safety, and how the repo is worked on). Read it before changing behaviour. `docs/BUSINESS-RULES.md` (every data rule and threshold) and `docs/INTERFACE-RULES.md` (how the site looks and behaves, and how a visual change is made): keep them in step with the code. `docs/LESSONS.md`, `docs/DESIGN-IDEAS.md` (not built yet), `docs/CONVERSATION.md` (the Nov–Dec 2026 session).
 
 ## Deployment
 
@@ -54,7 +54,7 @@ No lint script. `package-lock.json` is gitignored.
 - Browser tests must make no outside API calls (fixtures only). Phone layout (bottom sheet, sideways-scrolling tabs) and 13-inch popup fit are tested; check both when changing UI.
 - Keep FAQ JSON-LD in sync with the visible About text. Line endings are LF (`.gitattributes`).
 - Docs move with the code: a behaviour change updates `README.md` (and the business or interface rules it touches), adds a decision to `docs/DECISIONS.md` (append, numbered) when the reason is worth keeping, and adds a prompt to `docs/rebuild-prompts.md` for a new feature.
-- The market switch (`#market`) is a row of folder tabs outside `.controls` (decision 50), each filled with its figure's colour by `renderXM` (decision 51); rates and predictions hide `.controls`.
+- The market switch (`#market`) is a row of folder tabs outside `.controls` (decision 50), each filled with its figure's colour by `renderXM` (decision 51); rates, CDS and predictions hide `.controls` and draw their own view.
 - For visual changes the user often asks for options or a yes/no confirmation before coding: give them and wait (decision 52).
 - Sources: check a new data source's terms before building on it (decision 21; DTCC and ICE trade reports and ISDA SwapsInfo may not be republished, decisions 57 and 59). This session's network can't reach most data sites; a temporary print-only workflow on the branch (deleted after) can.
 - Plain words in page text, code and docs (see decision 27 in `docs/DECISIONS.md`).

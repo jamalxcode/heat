@@ -53,7 +53,7 @@ Three rounds of polish, each started from a critique of the live pages:
 | [`docs/INTERFACE-RULES.md`](docs/INTERFACE-RULES.md) | how the site looks, reads and behaves, and how a visual change is made |
 | [`docs/LESSONS.md`](docs/LESSONS.md) | the mistakes that taught us something |
 | [`docs/DESIGN-IDEAS.md`](docs/DESIGN-IDEAS.md) | ideas raised but not built (yet) |
-| [`docs/CONVERSATION.md`](docs/CONVERSATION.md) | the Nov 2026 Claude Code session, step by step |
+| [`docs/CONVERSATION.md`](docs/CONVERSATION.md) | the Nov–Dec 2026 Claude Code session, step by step |
 | [`docs/rebuild-prompts.md`](docs/rebuild-prompts.md) | the prompts, in order, that rebuild the whole project with Claude |
 | [`CLAUDE.md`](CLAUDE.md) | the short guide Claude Code reads before touching anything |
 
@@ -382,7 +382,7 @@ GitHub Actions: daily 00:20 UTC (via cron-job.org)
 | `.github/workflows/test.yml` | Runs the unit tests on every push to any branch |
 | `.github/workflows/freshness.yml`, `scripts/check-fresh.mjs` | **Hourly freshness check** of the live site: fails (and GitHub emails you) if `data.json`, `forex.json`, `metals.json`, `energy.json`, `etfs.json`, `rates.json`, `predictions.json` (or a prediction venue keeps failing for a day) or a scorecard stops updating, even when every other job "succeeds" |
 | `data/universe-history.json` | Each day's top-100 list, for the point-in-time scorecard |
-| `.github/workflows/e2e.yml` | **Browser tests** (Playwright, headless Chrome) on every push to any branch: no outside API calls, filters, both stop states, the popup (fits a 13-inch screen, opens only on a resting mouse, closes when moving away, stays put when moving onto it, pins and closes), the phone bottom sheet, the Scorecard view, and the at-a-glance parts: the warning line, the summary line (counts match the tiles), the market-switch figures, the Map view, the week lines, the phone header (first tiles in the top third, ⚙ View), the rates column chart and the predictions news strip, and yes/no tiles (statement, labelled chance, the two-sided bar), and the market tabs (raised open tab joined to the panel, tabs in their figure's colour with a 2px outline), the CDS page (six cards in order, AI and tech explained, history, holders, links, sharing) |
+| `.github/workflows/e2e.yml` | **Browser tests** (Playwright, headless Chrome) on every push to any branch: no outside API calls, filters, both stop states, the popup (fits a 13-inch screen, opens only on a resting mouse, closes when moving away, stays put when moving onto it, pins and closes), the phone bottom sheet, the Scorecard view, and the at-a-glance parts: the warning line, the summary line (counts match the tiles), the market-switch figures, the Map view, the week lines, the phone header (first tiles in the top third, ⚙ View), the rates column chart and the predictions news strip, and yes/no tiles (statement, labelled chance, the two-sided bar), and the market tabs (raised open tab joined to the panel, tabs in their figure's colour with a 2px outline), the CDS page (six cards in order, AI and tech explained, history, holders, the daily credit stress and weekly index CDS cards, links, sharing) |
 | `tests/e2e/` | The browser tests, deterministic test data (`fixtures.mjs`) and a local server (`serve.mjs`, also `npm run dev`) |
 
 **How the data stays safe and fresh:**

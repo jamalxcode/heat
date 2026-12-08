@@ -1,6 +1,6 @@
-# The conversation, 12–16 Nov 2026
+# The conversation, 12 Nov – 8 Dec 2026
 
-A plain record of the Claude Code session that started this round of improvements: what was asked, what was done, and where it's written up. The prompts to rebuild it all are in [`rebuild-prompts.md`](rebuild-prompts.md) (26–29); the reasons in [`DECISIONS.md`](DECISIONS.md) (27–52).
+A plain record of the Claude Code session that started this round of improvements: what was asked, what was done, and where it's written up. The prompts to rebuild it all are in [`rebuild-prompts.md`](rebuild-prompts.md) (26–33); the reasons in [`DECISIONS.md`](DECISIONS.md) (27–59).
 
 ## 1. Getting started (12 Nov)
 
