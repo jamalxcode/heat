@@ -18,18 +18,20 @@ jobs:
           text() { python3 -c "import re,html,sys;t=open('p.html',errors='ignore').read();t=re.sub(r'(?is)<(script|style).*?</\1>','',t);t=html.unescape(re.sub(r'<[^>]+>',' ',t));t=re.sub(r'\s+',' ',t);print(t[:int(sys.argv[1])])" ${1:-3000}; }
           grepterms() { python3 -c "import re,html,sys;t=open('p.html',errors='ignore').read();t=re.sub(r'(?is)<(script|style).*?</\1>','',t);t=html.unescape(re.sub(r'<[^>]+>',' ',t));t=re.sub(r'\s+',' ',t)
           for m in re.finditer(r'(?i)(public domain|copyright|reproduc|redistribut|republish|permission|commercial|attribution|may be (used|copied)|without (the )?(prior )?written|automated|scrap|robot|license)',t): print('...',t[max(0,m.start()-220):m.end()+220])" | head -${1:-25}; }
-          # CFTC weekly swaps report
-          page https://www.cftc.gov/MarketReports/SwapsReports/index.htm; text 2500; links 'swap|xls|csv|pdf|archive' 60
-          page https://www.cftc.gov/WebPolicy/index.htm; grepterms 12
-          page https://www.cftc.gov/MarketReports/SwapsReports/DataPage; text 1500; links 'xls|csv|zip|data' 40
-          # DTCC TIW weekly
-          page https://www.dtcc.com/repository-otc-data; text 2500; links 'tiw|section|stock|volume|xls|csv|report' 50
-          page https://www.dtcc.com/terms-of-use; grepterms 20
-          # ISDA SwapsInfo
-          page https://swapsinfo.org/; text 1500; links 'credit|cds|index|data|api|download|term' 50
-          page https://swapsinfo.org/terms-of-use/; grepterms 20
-          page https://www.isda.org/terms-of-use/; grepterms 15
-          # OFR (US Treasury) financial stress index
-          page https://www.financialresearch.gov/financial-stress-index/; text 1500; links 'csv|xls|data|download' 20
-          page https://www.financialresearch.gov/about/terms/ ; grepterms 12
+          C=https://www.cftc.gov/MarketReports/SwapsReports
+          page $C/L2CDSGrossExp.html; text 4000
+          page $C/L2CDSAct.html; text 2500
+          page $C/Archive/index.htm; text 1200; links 'xls|csv|zip|txt|htm' 40
+          page $C/DataDictionary/index.htm; text 2500
+          page $C/ExplanatoryNotes/index.htm; text 3000
+          page $C/ReleaseSchedule/index.htm; text 1200
+          page $C/PrintableVersions/index.htm; links 'xls|csv|pdf|zip' 20
+          page https://www.swapsinfo.org/derivatives-transaction-data/; text 2000; links 'term|legal|privacy|use|api|csv|download' 30
+          page https://www.isda.org/; links 'term|legal|copyright|disclaimer' 20
+          page https://www.isda.org/legal-notice/; grepterms 15
+          page https://www.dtcc.com/terms; text 200; python3 -c "import re,html;t=open('p.html',errors='ignore').read();t=re.sub(r'(?is)<(script|style).*?</\1>','',t);t=html.unescape(re.sub(r'<[^>]+>',' ',t));t=re.sub(r'\s+',' ',t);i=t.find('Terms');print(len(t));print(t[t.find('Terms of Use'):][:3000])"
+          page https://www.dtcc.com/market-index-data/emir-public-reports; text 1500; links 'xls|csv|zip|credit|report' 20
+          page https://www.financialresearch.gov/financial-stress-index/; python3 -c "import re,html;t=open('p.html',errors='ignore').read();t=re.sub(r'(?is)<(script|style).*?</\1>','',t);t=html.unescape(re.sub(r'<[^>]+>',' ',t));t=re.sub(r'\s+',' ',t);i=t.find('The OFR Financial Stress Index (OFR FSI) is');print(t[i:i+3500])"; grep -oiE '"[^"]*\.(csv|json|xlsx)[^"]*"' p.html | sort -u | head
+          page https://www.financialresearch.gov/financial-stress-index/data/fsi.csv; head -c 600 p.html; echo; tail -3 p.html
+          page https://www.financialresearch.gov/policies/; grepterms 10
           echo; echo DONE
