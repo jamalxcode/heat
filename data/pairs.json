@@ -690,6 +690,10 @@
    "MEXC": "OZO"
   },
   "super-cat": {},
-  "btse-token": {}
+  "btse-token": {},
+  "beam-2": {
+   "Binance": "BEAMX",
+   "MEXC": "BEAMX"
+  }
  }
 }
