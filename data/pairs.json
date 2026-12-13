@@ -1,45 +1,45 @@
 {
- "t": 1796543794890,
+ "t": 1797121723930,
  "pairs": {
   "bitcoin": {
    "Binance": "BTC",
-   "OKX": "BTC",
    "Gate.io": "BTC",
+   "OKX": "BTC",
    "KuCoin": "BTC",
    "MEXC": "BTC"
   },
   "ethereum": {
    "Binance": "ETH",
-   "MEXC": "ETH",
    "Gate.io": "ETH",
+   "MEXC": "ETH",
    "OKX": "ETH",
    "KuCoin": "ETH"
   },
   "binancecoin": {
    "Binance": "BNB",
-   "Gate.io": "BNB",
+   "KuCoin": "BNB",
    "MEXC": "BNB",
-   "OKX": "BNB",
-   "KuCoin": "BNB"
+   "Gate.io": "BNB",
+   "OKX": "BNB"
   },
   "ripple": {
    "Binance": "XRP",
    "KuCoin": "XRP",
-   "MEXC": "XRP",
    "Gate.io": "XRP",
+   "MEXC": "XRP",
    "OKX": "XRP"
   },
   "solana": {
    "Binance": "SOL",
-   "MEXC": "SOL",
    "Gate.io": "SOL",
-   "KuCoin": "SOL",
-   "OKX": "SOL"
+   "MEXC": "SOL",
+   "OKX": "SOL",
+   "KuCoin": "SOL"
   },
   "zcash": {
    "Binance": "ZEC",
-   "KuCoin": "ZEC",
    "OKX": "ZEC",
+   "KuCoin": "ZEC",
    "Gate.io": "ZEC"
   },
   "hyperliquid": {
@@ -52,28 +52,28 @@
   "dogecoin": {
    "Binance": "DOGE",
    "Gate.io": "DOGE",
-   "OKX": "DOGE",
-   "KuCoin": "DOGE"
+   "KuCoin": "DOGE",
+   "OKX": "DOGE"
   },
   "chainlink": {
    "Binance": "LINK",
-   "MEXC": "LINK",
    "KuCoin": "LINK",
    "Gate.io": "LINK",
-   "OKX": "LINK"
+   "OKX": "LINK",
+   "MEXC": "LINK"
   },
   "monero": {},
   "cardano": {
    "Binance": "ADA",
    "MEXC": "ADA",
-   "Gate.io": "ADA",
    "OKX": "ADA",
+   "Gate.io": "ADA",
    "KuCoin": "ADA"
   },
   "rain": {
-   "MEXC": "RAIN",
    "Gate.io": "RAIN",
-   "KuCoin": "RAIN"
+   "KuCoin": "RAIN",
+   "MEXC": "RAIN"
   },
   "leo-token": {
    "OKX": "LEO",
@@ -81,17 +81,17 @@
   },
   "stellar": {
    "Binance": "XLM",
-   "MEXC": "XLM",
    "OKX": "XLM",
    "Gate.io": "XLM",
+   "MEXC": "XLM",
    "KuCoin": "XLM"
   },
   "near": {
    "Binance": "NEAR",
-   "MEXC": "NEAR",
    "Gate.io": "NEAR",
-   "OKX": "NEAR",
-   "KuCoin": "NEAR"
+   "KuCoin": "NEAR",
+   "MEXC": "NEAR",
+   "OKX": "NEAR"
   },
   "bitcoin-cash": {
    "Binance": "BCH",
@@ -102,9 +102,9 @@
   },
   "uniswap": {
    "Binance": "UNI",
-   "MEXC": "UNI",
    "KuCoin": "UNI",
    "OKX": "UNI",
+   "MEXC": "UNI",
    "Gate.io": "UNI"
   },
   "canton-network": {
@@ -115,9 +115,9 @@
   "litecoin": {
    "Binance": "LTC",
    "KuCoin": "LTC",
+   "MEXC": "LTC",
    "Gate.io": "LTC",
-   "OKX": "LTC",
-   "MEXC": "LTC"
+   "OKX": "LTC"
   },
   "avalanche-2": {
    "Binance": "AVAX",
@@ -141,8 +141,8 @@
   },
   "hedera-hashgraph": {
    "Binance": "HBAR",
-   "MEXC": "HBAR",
    "Gate.io": "HBAR",
+   "MEXC": "HBAR",
    "OKX": "HBAR",
    "KuCoin": "HBAR"
   },
@@ -153,20 +153,19 @@
    "MEXC": "QNT"
   },
   "bitway": {
-   "Gate.io": "BTW",
-   "MEXC": "BTW"
+   "Gate.io": "BTW"
   },
   "bittensor": {
-   "Binance": "TAO",
    "MEXC": "TAO",
    "KuCoin": "TAO",
-   "OKX": "TAO",
-   "Gate.io": "TAO"
+   "Binance": "TAO",
+   "Gate.io": "TAO",
+   "OKX": "TAO"
   },
   "shiba-inu": {
    "KuCoin": "SHIB",
-   "OKX": "SHIB",
    "Binance": "SHIB",
+   "OKX": "SHIB",
    "Gate.io": "SHIB"
   },
   "ethena": {
@@ -177,19 +176,20 @@
    "OKX": "ENA"
   },
   "memecore": {
-   "Gate.io": "M",
-   "MEXC": "M"
+   "MEXC": "M",
+   "Gate.io": "M"
   },
   "ondo-finance": {
    "Binance": "ONDO",
-   "Gate.io": "ONDO",
    "OKX": "ONDO",
    "KuCoin": "ONDO",
+   "Gate.io": "ONDO",
    "MEXC": "ONDO"
   },
   "okb": {
    "OKX": "OKB",
-   "Gate.io": "OKB"
+   "Gate.io": "OKB",
+   "MEXC": "OKB"
   },
   "aave": {
    "Binance": "AAVE",
@@ -207,35 +207,35 @@
   },
   "mantle": {
    "Gate.io": "MNT",
-   "KuCoin": "MNT",
-   "MEXC": "MNT"
+   "MEXC": "MNT",
+   "KuCoin": "MNT"
   },
   "polkadot": {
    "KuCoin": "DOT",
    "Binance": "DOT",
-   "MEXC": "DOT",
    "OKX": "DOT",
+   "MEXC": "DOT",
    "Gate.io": "DOT"
   },
   "worldcoin-wld": {
    "Binance": "WLD",
-   "MEXC": "WLD",
    "OKX": "WLD",
+   "MEXC": "WLD",
    "Gate.io": "WLD",
    "KuCoin": "WLD"
   },
   "aster-2": {
-   "Binance": "ASTER",
    "KuCoin": "ASTER",
+   "Binance": "ASTER",
    "MEXC": "ASTER",
-   "Gate.io": "ASTER",
-   "OKX": "ASTER"
+   "OKX": "ASTER",
+   "Gate.io": "ASTER"
   },
   "sky": {
    "Binance": "SKY",
    "OKX": "SKY",
-   "KuCoin": "SKY",
    "Gate.io": "SKY",
+   "KuCoin": "SKY",
    "MEXC": "SKY"
   },
   "world-liberty-financial": {
@@ -248,21 +248,21 @@
   "morpho": {
    "Binance": "MORPHO",
    "OKX": "MORPHO",
-   "KuCoin": "MORPHO",
-   "MEXC": "MORPHO"
+   "MEXC": "MORPHO",
+   "KuCoin": "MORPHO"
   },
   "pepe": {
    "Binance": "PEPE",
-   "MEXC": "PEPE",
    "KuCoin": "PEPE",
    "OKX": "PEPE",
+   "MEXC": "PEPE",
    "Gate.io": "PEPE"
   },
   "internet-computer": {
    "Binance": "ICP",
    "OKX": "ICP",
-   "Gate.io": "ICP",
    "KuCoin": "ICP",
+   "Gate.io": "ICP",
    "MEXC": "ICP"
   },
   "htx-dao": {
@@ -273,9 +273,9 @@
   "ethereum-classic": {
    "Binance": "ETC",
    "OKX": "ETC",
-   "KuCoin": "ETC",
    "Gate.io": "ETC",
-   "MEXC": "ETC"
+   "MEXC": "ETC",
+   "KuCoin": "ETC"
   },
   "bitget-token": {
    "MEXC": "BGB"
@@ -296,9 +296,9 @@
   "whitebit": {},
   "crypto-com-chain": {
    "OKX": "CRO",
-   "Gate.io": "CRO",
    "KuCoin": "CRO",
-   "MEXC": "CRO"
+   "MEXC": "CRO",
+   "Gate.io": "CRO"
   },
   "arbitrum": {
    "Binance": "ARB",
@@ -309,19 +309,19 @@
   },
   "just": {
    "Binance": "JST",
-   "Gate.io": "JST",
-   "KuCoin": "JST"
+   "MEXC": "JST",
+   "Gate.io": "JST"
   },
   "kaspa": {
-   "Gate.io": "KAS",
    "KuCoin": "KAS",
+   "Gate.io": "KAS",
    "MEXC": "KAS"
   },
   "algorand": {
    "Binance": "ALGO",
    "OKX": "ALGO",
-   "KuCoin": "ALGO",
    "Gate.io": "ALGO",
+   "KuCoin": "ALGO",
    "MEXC": "ALGO"
   },
   "render-token": {
@@ -339,8 +339,8 @@
   },
   "vechain": {
    "Binance": "VET",
-   "KuCoin": "VET",
    "MEXC": "VET",
+   "KuCoin": "VET",
    "Gate.io": "VET"
   },
   "polygon-ecosystem-token": {
@@ -355,6 +355,7 @@
   },
   "lighter": {
    "OKX": "LIT",
+   "Gate.io": "LIT",
    "MEXC": "LIT",
    "KuCoin": "LIT"
   },
@@ -378,13 +379,13 @@
   "cosmos": {
    "Binance": "ATOM",
    "KuCoin": "ATOM",
-   "MEXC": "ATOM",
    "OKX": "ATOM",
+   "MEXC": "ATOM",
    "Gate.io": "ATOM"
   },
   "filecoin": {
-   "Binance": "FIL",
    "OKX": "FIL",
+   "Binance": "FIL",
    "MEXC": "FIL",
    "Gate.io": "FIL",
    "KuCoin": "FIL"
@@ -414,16 +415,16 @@
   "injective-protocol": {
    "Binance": "INJ",
    "Gate.io": "INJ",
-   "OKX": "INJ",
    "MEXC": "INJ",
-   "KuCoin": "INJ"
+   "KuCoin": "INJ",
+   "OKX": "INJ"
   },
   "ether-fi": {
    "Binance": "ETHFI",
    "MEXC": "ETHFI",
    "OKX": "ETHFI",
-   "Gate.io": "ETHFI",
-   "KuCoin": "ETHFI"
+   "KuCoin": "ETHFI",
+   "Gate.io": "ETHFI"
   },
   "aptos": {
    "Binance": "APT",
@@ -445,8 +446,8 @@
   "flare-networks": {
    "OKX": "FLR",
    "Gate.io": "FLR",
-   "KuCoin": "FLR",
-   "MEXC": "FLR"
+   "MEXC": "FLR",
+   "KuCoin": "FLR"
   },
   "pudgy-penguins": {
    "Binance": "PENGU",
@@ -473,12 +474,11 @@
    "Binance": "STX",
    "OKX": "STX",
    "KuCoin": "STX",
-   "Gate.io": "STX",
-   "MEXC": "STX"
+   "MEXC": "STX",
+   "Gate.io": "STX"
   },
   "beldex": {
-   "KuCoin": "BDX",
-   "Gate.io": "BDX"
+   "KuCoin": "BDX"
   },
   "official-trump": {
    "Binance": "TRUMP",
@@ -489,9 +489,9 @@
   },
   "layerzero": {
    "Binance": "ZRO",
+   "OKX": "ZRO",
    "Gate.io": "ZRO",
    "MEXC": "ZRO",
-   "OKX": "ZRO",
    "KuCoin": "ZRO"
   },
   "virtual-protocol": {
@@ -517,8 +517,8 @@
   },
   "midnight-3": {
    "Binance": "NIGHT",
-   "KuCoin": "NIGHT",
    "OKX": "NIGHT",
+   "KuCoin": "NIGHT",
    "Gate.io": "NIGHT",
    "MEXC": "NIGHT"
   },
@@ -603,8 +603,8 @@
    "MEXC": "BP"
   },
   "bittorrent": {
-   "Gate.io": "BTT",
    "Binance": "BTTC",
+   "Gate.io": "BTT",
    "MEXC": "BTT",
    "KuCoin": "BTT"
   },
