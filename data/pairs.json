@@ -693,6 +693,14 @@
   "beam-2": {
    "Binance": "BEAMX",
    "MEXC": "BEAMX"
+  },
+  "adi-token": {
+   "KuCoin": "ADI",
+   "MEXC": "ADI"
+  },
+  "cap-4": {
+   "KuCoin": "CAP",
+   "MEXC": "CAP"
   }
  }
 }
