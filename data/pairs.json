@@ -701,6 +701,11 @@
   "cap-4": {
    "KuCoin": "CAP",
    "MEXC": "CAP"
+  },
+  "o1-exchange": {
+   "Gate.io": "O",
+   "KuCoin": "O",
+   "MEXC": "O"
   }
  }
 }
