@@ -1,5 +1,5 @@
 {
- "t": 1797726531292,
+ "t": 1797744351487,
  "pairs": {
   "bitcoin": {
    "Binance": "BTC",
@@ -104,8 +104,8 @@
    "Binance": "UNI",
    "KuCoin": "UNI",
    "MEXC": "UNI",
-   "OKX": "UNI",
-   "Gate.io": "UNI"
+   "Gate.io": "UNI",
+   "OKX": "UNI"
   },
   "canton-network": {
    "OKX": "CC",
@@ -158,8 +158,8 @@
   "bittensor": {
    "KuCoin": "TAO",
    "Binance": "TAO",
-   "OKX": "TAO",
    "MEXC": "TAO",
+   "OKX": "TAO",
    "Gate.io": "TAO"
   },
   "shiba-inu": {
@@ -191,9 +191,9 @@
    "Gate.io": "OKB"
   },
   "aave": {
-   "Binance": "AAVE",
    "Gate.io": "AAVE",
    "KuCoin": "AAVE",
+   "Binance": "AAVE",
    "OKX": "AAVE",
    "MEXC": "AAVE"
   },
@@ -234,8 +234,7 @@
    "Binance": "SKY",
    "OKX": "SKY",
    "Gate.io": "SKY",
-   "MEXC": "SKY",
-   "KuCoin": "SKY"
+   "MEXC": "SKY"
   },
   "world-liberty-financial": {
    "Binance": "WLFI",
@@ -248,7 +247,8 @@
    "Binance": "MORPHO",
    "OKX": "MORPHO",
    "Gate.io": "MORPHO",
-   "MEXC": "MORPHO"
+   "MEXC": "MORPHO",
+   "KuCoin": "MORPHO"
   },
   "pepe": {
    "Binance": "PEPE",
@@ -272,8 +272,7 @@
    "Binance": "ETC",
    "OKX": "ETC",
    "Gate.io": "ETC",
-   "MEXC": "ETC",
-   "KuCoin": "ETC"
+   "MEXC": "ETC"
   },
   "bitget-token": {
    "MEXC": "BGB"
@@ -308,7 +307,6 @@
   "just": {
    "Binance": "JST",
    "MEXC": "JST",
-   "Gate.io": "JST",
    "KuCoin": "JST"
   },
   "kaspa": {
@@ -346,8 +344,8 @@
    "Binance": "POL",
    "OKX": "POL",
    "Gate.io": "POL",
-   "MEXC": "POL",
-   "KuCoin": "POL"
+   "KuCoin": "POL",
+   "MEXC": "POL"
   },
   "gatechain-token": {
    "Gate.io": "GT"
@@ -376,9 +374,9 @@
   "blockchain-capital": {},
   "cosmos": {
    "Binance": "ATOM",
-   "OKX": "ATOM",
-   "MEXC": "ATOM",
    "KuCoin": "ATOM",
+   "MEXC": "ATOM",
+   "OKX": "ATOM",
    "Gate.io": "ATOM"
   },
   "filecoin": {
@@ -432,9 +430,9 @@
    "MEXC": "APT"
   },
   "xdce-crowd-sale": {
-   "Gate.io": "XDC",
    "KuCoin": "XDC",
-   "MEXC": "XDC"
+   "MEXC": "XDC",
+   "Gate.io": "XDC"
   },
   "akedo": {
    "Gate.io": "AKE",
@@ -476,7 +474,8 @@
    "KuCoin": "STX"
   },
   "beldex": {
-   "KuCoin": "BDX"
+   "KuCoin": "BDX",
+   "Gate.io": "BDX"
   },
   "official-trump": {
    "Binance": "TRUMP",
@@ -488,8 +487,8 @@
   "layerzero": {
    "Binance": "ZRO",
    "Gate.io": "ZRO",
-   "MEXC": "ZRO",
    "OKX": "ZRO",
+   "MEXC": "ZRO",
    "KuCoin": "ZRO"
   },
   "virtual-protocol": {
@@ -610,8 +609,7 @@
    "Binance": "STRK",
    "OKX": "STRK",
    "Gate.io": "STRK",
-   "MEXC": "STRK",
-   "KuCoin": "STRK"
+   "MEXC": "STRK"
   },
   "tezos": {
    "Binance": "XTZ",
