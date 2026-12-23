@@ -14,8 +14,11 @@ permissions:
   pages: write
   id-token: write
 
+# One deploy at a time. Renamed from "pages" on 23 Dec 2026: a run from 19 Dec got stuck waiting at the github-pages
+# environment gate (no reviewers, no timer, and it can't be cancelled or deleted), and every later run queued behind it
+# and was cancelled, so nothing deployed for four days (docs/DECISIONS.md 61). A new name leaves that run behind.
 concurrency:
-  group: pages
+  group: heat-deploy
   cancel-in-progress: false
 
 jobs:

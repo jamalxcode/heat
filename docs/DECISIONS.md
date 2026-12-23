@@ -16,7 +16,7 @@ Why the project works the way it does. Add new decisions at the end, and keep ea
 ### 2. cron-job.org starts the runs; GitHub's schedule is the backup
 **Decision:** cron-job.org dispatches the workflow every 10 minutes. GitHub's own schedule (`7-59/10 * * * *`) stays on as a backup.
 - GitHub's schedules proved unreliable (about 1 run in 15 actually ran).
-- The workflow's concurrency group (`pages`, `cancel-in-progress: false`) queues runs that overlap instead of running them in parallel, so the extra timer doesn't double the fetches.
+- The workflow's concurrency group (`pages`, renamed `heat-deploy` in decision 61; `cancel-in-progress: false`) queues runs that overlap instead of running them in parallel, so the extra timer doesn't double the fetches.
 - Pushes to `main` and manual runs also fetch once each.
 
 ### 3. What each venue fetches per run
@@ -242,3 +242,10 @@ Why the project works the way it does. Add new decisions at the end, and keep ea
 *8 Dec 2026: "make the CDS tab show the daily credit stress."*
 
 **Decision:** the tab's figure was the whole CDS market's six-month change, which moves twice a year, so the tab sat on the same colour for months. It now shows the credit stress level itself (e.g. −0.81), with no % sign because it is a level, not a change. Its colour uses the CDS card's steps (0.25, 0.5, 1, 2) with the sign turned round: above 0 (stressed) is the red side, below 0 (calm) the blue side. The hover title says "Credit stress −0.81 on 3 Dec, 0 is normal". `pulse.json` carries it as `level`; if `cds.json` has no stress copy yet, the tab falls back to the six-month change.
+
+### 61. A deploy stuck at the Pages gate: rename the concurrency group
+*23 Dec 2026: "prices have been stuck since 19 Dec, fix it."*
+
+**What happened:** the 07:01 UTC run on 19 Dec reached the `github-pages` environment gate and stayed there as "waiting", with no reviewers and no wait timer: a GitHub-side glitch. Because the workflow allows one run at a time in its concurrency group and keeps only the newest waiting run, every run after it was queued and then cancelled by the next one, so nothing built or deployed for four days. The live JSON files stopped at 19 Dec (the in-browser fallback kept crypto prices fresh only for visitors whose browser rebuilt `data.json` itself).
+
+**Decision:** the stuck run can't be cancelled, force-cancelled, rejected or deleted with the session's access ("Cannot cancel a workflow run that has not been queued yet"), so the group was renamed from `pages` to `heat-deploy`. New runs no longer queue behind the dead one; one-at-a-time deploys are kept. If it happens again, rename the group again (or cancel the stuck run from GitHub's Actions page when it allows it). The hourly freshness check is what shows it: a run of cancelled "Update heatmap data" runs with one "waiting" run means this.

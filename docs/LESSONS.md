@@ -41,3 +41,4 @@ Things that went wrong, or nearly did, and what we do now because of them. Newes
 - **Content that arrives later moves things.** The tab figures load after the page, widen the tabs and push the open one out of view; centre it again once they're in.
 - **When a source only shows the latest few weeks, keep the history yourself.** The CFTC's pages show five weeks; the published file carries the rest forward each week, filled once from the archive.
 - **Give each source its own schedule and its own fallback.** One page with three sources shouldn't go stale because one of them is down.
+- **A queue is only as healthy as its oldest member.** One deploy stuck at the Pages gate held the concurrency slot, and every newer run was cancelled behind it for four days. When every run reads "cancelled", look for a "waiting" or "in progress" one; renaming the concurrency group frees the queue when the stuck run can't be cancelled.
