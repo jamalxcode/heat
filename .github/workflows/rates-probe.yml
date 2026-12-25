@@ -1,0 +1,22 @@
+# TEMPORARY (Dec 2026): prints the Bank of England and ChinaBond answers from a runner. Prints only. Delete after.
+name: Rates source check (temporary)
+on:
+  push:
+    branches: [claude/loving-volta-itm6nr]
+    paths: [.github/workflows/rates-probe.yml]
+permissions: { contents: read }
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Bank of England
+        run: |
+          U='https://www.bankofengland.co.uk/boeapps/database/_iadb-fromshowcolumns.asp?csv.x=yes&Datefrom=01/Dec/2026&Dateto=now&SeriesCodes=IUDBEDR,IUDSNPY,IUDMNPY,IUDLNPY&CSVF=TN&UsingCodes=Y'
+          curl -sL -m 40 -A "Mozilla/5.0" -o boe.csv -w 'HTTP %{http_code} %{size_download}B\n' "$U"
+          head -3 boe.csv; echo ...; tail -12 boe.csv
+          for s in IUDBEDR IUDSNPY IUDMNPY IUDLNPY; do U2="https://www.bankofengland.co.uk/boeapps/database/_iadb-fromshowcolumns.asp?csv.x=yes&Datefrom=10/Dec/2026&Dateto=now&SeriesCodes=$s&CSVF=TN&UsingCodes=Y"; echo "== $s"; curl -sL -m 40 -A "Mozilla/5.0" "$U2" | tail -4; done
+      - name: ChinaBond
+        run: |
+          curl -sL -m 40 -A "Mozilla/5.0" -o cb.html -w 'HTTP %{http_code} %{size_download}B %{time_total}s\n' 'https://yield.chinabond.com.cn/cbweb-mn/yield_main?locale=en_US' || echo "curl exit $?"
+          head -c 300 cb.html; echo
