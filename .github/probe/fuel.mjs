@@ -1,11 +1,10 @@
-// TEMPORARY: how the EU Weekly Oil Bulletin page links its latest files, and the date cell. Prints only.
-import { unzipEntries } from '../../scripts/build-rates.mjs';
+// TEMPORARY: the EU Weekly Oil Bulletin page's spreadsheet links and dates. Prints only.
 const page = await (await fetch('https://energy.ec.europa.eu/data-and-analysis/weekly-oil-bulletin_en')).text();
-console.log('page bytes', page.length);
-const links = [...page.matchAll(/<a[^>]+href="([^"]+)"[^>]*>([\s\S]{0,300}?)<\/a>/g)].map(([, h, t]) => [h, t.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim()]).filter(([h, t]) => /download|xlsx|\.xls|document/i.test(h) || /price|history|bulletin/i.test(t));
-for (const [h, t] of links.slice(0, 40)) console.log(' ', h, '|', t.slice(0, 160));
-for (const [h] of links.filter(([h]) => /document\/download/.test(h)).slice(0, 4)) {
-  const u = new URL(h, 'https://energy.ec.europa.eu/').href, r = await fetch(u), buf = await r.arrayBuffer();
-  console.log('\n#', u, r.status, r.headers.get('content-disposition'), buf.byteLength);
-  try { const f = await unzipEntries(buf, n => n === 'xl/sharedStrings.xml'); const s = (f['xl/sharedStrings.xml'] || '').split('<si>').slice(1).map(x => x.replace(/<[^>]*>/g, '').trim()); console.log('  string 38..40:', JSON.stringify(s.slice(36, 41))); } catch (e) { console.log('  not xlsx', e.message); }
+const links = [...page.matchAll(/<a[^>]+href="([^"]+)"[^>]*>([\s\S]{0,400}?)<\/a>/g)].map(([, h, t]) => [h, t.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim()]);
+for (const [h, t] of links.filter(([h, t]) => !/notes|\.pdf|METHOD|Method/i.test(h) && (/download|xlsx|xls/i.test(h) || /price|histor|taxes/i.test(t)))) console.log(' ', h, '|', t.slice(0, 200));
+for (const m of page.matchAll(/(last update|updated|Prices in force|published)[^<]{0,120}/gi)) console.log('text:', m[0].replace(/\s+/g, ' '));
+for (const m of page.matchAll(/20\d\d-\d\d-\d\d|\d{1,2} (January|February|March|April|May|June|July|August|September|October|November|December) 20\d\d/g)) console.log('date:', m[0]);
+for (const [h] of links.filter(([h]) => /264c2d0f|xlsx/i.test(h)).slice(0, 6)) {
+  const u = new URL(h, 'https://energy.ec.europa.eu/').href, r = await fetch(u);
+  console.log('#', u, r.status, r.headers.get('content-disposition'), r.headers.get('last-modified'));
 }
