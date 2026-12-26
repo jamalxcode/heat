@@ -263,3 +263,10 @@ Why the project works the way it does. Add new decisions at the end, and keep ea
 **What happened:** ChinaBond's data address stopped answering GitHub's servers (its web page still loads; requests time out after 45 s), so China dropped off the rates page. Checked from a runner: chinamoney.com.cn (CFETS) answers quickly with the full daily curve, but its legal statement and market-data rules forbid copying, storing, publishing or scraping its data without written permission; Eastmoney resells data and has no reuse grant; the OECD's monthly long-term interest rate for China works and may be reused with credit.
 
 **Decision:** while China's daily curve is missing, the OECD's monthly figure (the 10-year yield, monthly average, about two months behind) goes in the monthly row, labelled as OECD, with no curve, Germany gap or risk tag. If the OECD fails, the last figures stay, marked. If ChinaBond answers again, the daily card comes back and the monthly one goes. Written permission from CFETS or ChinaBond (dataservice@chinabond.com.cn) would allow a daily source again (decision 21).
+
+### 64. EU fuel: the bulletin's date became text; a failing source is retried after an hour
+*26 Dec 2026: "review all pulls, and see that they are up to date for all data."*
+
+**What happened:** the EU Weekly Oil Bulletin's "latest prices" file keeps its address (and an old file name, "2026-09-21"), but its date cell changed from an Excel day number to the text "2026-12-21". The reader found no date, called the file unreadable, and the 27 EU countries dropped off the fuel page; the UK and US rows carried on.
+
+**Decision:** the reader takes the date as a number or as text (2026-12-21 or 21/12/2026). And a fuel file with a source missing or failing is refetched after an hour instead of the usual six, so a fix or a source coming back shows sooner. The review of every other source that day found them current: crypto live; forex, energy and ETFs to 24 Dec and metals to 25 Dec (markets shut for Christmas); predictions live; CDS weekly and stress within their limits; rates as in decisions 62–63 (the UK, Australia and Switzerland late at their sources).

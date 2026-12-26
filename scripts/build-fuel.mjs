@@ -39,7 +39,7 @@ export function parseFred(text) {
   return String(text).trim().split(/\r?\n/).slice(1).map(l => l.split(',')).filter(([, v]) => v && v !== '.')
     .map(([d, v]) => [Math.floor(Date.parse(d + 'T00:00:00Z') / DAY), +v]).filter(([d, v]) => Number.isFinite(d) && v > 0);
 }
-// the EU bulletin's sheet: a date (Excel serial) in A2, then one row per country: name | Euro-super 95 | diesel | …
+// the EU bulletin's sheet: a date (an Excel serial, or since Dec 2026 text like 2026-12-21) in A2, then one row per country: name | Euro-super 95 | diesel | …
 export async function parseBulletin(buf) {
   const f = await unzipEntries(buf, n => n === 'xl/sharedStrings.xml' || n === 'xl/worksheets/sheet1.xml');
   const strings = (f['xl/sharedStrings.xml'] || '').split('<si>').slice(1).map(s => s.replace(/<[^>]*>/g, '').trim());
@@ -49,6 +49,11 @@ export async function parseBulletin(buf) {
   for (const row of (f['xl/worksheets/sheet1.xml'] || '').split('<row').slice(1)) {
     const c = cells(row);
     if (day == null && typeof c.A === 'number' && c.A > 40000) { day = Math.round(c.A) - 25569; continue; }   // Excel serial → day number
+    // since Dec 2026 the date is text, "2026-12-21" (an older file had "21/12/2026" style dates in places): read both
+    if (day == null && typeof c.A === 'string' && /^\d{4}-\d{2}-\d{2}$|^\d{2}\/\d{2}\/\d{4}$/.test(c.A)) {
+      const [y, m, d] = c.A.includes('-') ? c.A.split('-') : c.A.split('/').reverse();
+      day = Math.floor(Date.parse(`${y}-${m}-${d}T00:00:00Z`) / DAY); continue;
+    }
     const eu = typeof c.A === 'string' && EU[c.A];
     if (eu && c.B > 0 && c.C > 0) out[eu[0]] = { name: c.A, flag: eu[1], petrol: c.B / 1000, diesel: c.C / 1000 };
   }
@@ -82,7 +87,9 @@ function row(id, name, flag, region, cur, unit, src, srcUrl, hist, fx) {
 
 export async function build({ prev = null, forex = null, log = console.log, now = Date.now(), fetchFn = fetch, force = false } = {}) {
   const same = prev?.v === 1 && prev?.fmt === FMT;
-  if (same && !force && now - (prev.fetched || 0) < REFETCH) return { ...prev, generated: now };
+  // a source missing or failing in the last file is tried again after an hour, not the usual six (decision 64)
+  const gap = same && (!prev.pump?.some(p => p.region === 'Europe') || [...(prev.pump || []), ...(prev.spot || [])].some(p => p.notRefreshed)) ? 36e5 : REFETCH;
+  if (same && !force && now - (prev.fetched || 0) < gap) return { ...prev, generated: now };
   const fx = fxFrom(forex), today = Math.floor(now / DAY), failed = [], pump = [], prevPump = id => same ? prev.pump.find(p => p.id === id) : null;
   const keepOld = id => { const p = prevPump(id); if (p) pump.push({ ...p, notRefreshed: true }); };
   // EU: the latest bulletin; its history builds up from the last file's

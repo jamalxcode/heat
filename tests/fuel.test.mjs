@@ -21,11 +21,11 @@ function zip(files) {                       // a minimal deflated zip, like an .
 }
 // the EU bulletin: a date serial in A2, then name | Euro-super 95 | diesel per 1,000 litres (in euros)
 function bulletin(serial, rows) {
-  const names = ['in EUR', ...rows.map(r => r[0])];
+  const names = ['in EUR', ...rows.map(r => r[0]), ...(typeof serial === 'string' ? [serial] : [])];
   const strings = `<sst>${names.map(s => `<si><t>${s}</t></si>`).join('')}</sst>`;
   const cell = (ref, v, s) => `<c r="${ref}"${s ? ' t="s"' : ''}><v>${v}</v></c>`;
   const body = rows.map((r, i) => `<row r="${i + 3}">${cell(`A${i + 3}`, i + 1, true)}${cell(`B${i + 3}`, r[1])}${cell(`C${i + 3}`, r[2])}</row>`).join('');
-  const sheet = `<worksheet><sheetData><row r="1">${cell('A1', 0, true)}</row><row r="2">${cell('A2', serial)}</row>${body}</sheetData></worksheet>`;
+  const sheet = `<worksheet><sheetData><row r="1">${cell('A1', 0, true)}</row><row r="2">${typeof serial === 'string' ? cell('A2', rows.length + 1, true) : cell('A2', serial)}</row>${body}</sheetData></worksheet>`;
   return zip({ 'xl/sharedStrings.xml': strings, 'xl/worksheets/sheet1.xml': sheet });
 }
 
@@ -41,6 +41,10 @@ test('parsers: FRED csv, the UK weekly csv, the EU bulletin; exchange rates from
   assert.equal(b.day, dayNum('2026-09-28'), 'Excel serial 46293 = 28 Sep 2026');
   assert.deepEqual(b.prices.de, { name: 'Germany', flag: '🇩🇪', petrol: 2.345, diesel: 2.437 });
   assert.equal(Object.keys(b.prices).length, 2, 'only the 27 EU countries');
+  const t = await parseBulletin(bulletin('2026-12-21', [['Germany', 1904, 2078]]));
+  assert.equal(t.day, dayNum('2026-12-21'), 'since Dec 2026 the date is text');
+  assert.equal(t.prices.de.petrol, 1.904);
+  assert.equal((await parseBulletin(bulletin('21/12/2026', [['Germany', 1904, 2078]]))).day, dayNum('2026-12-21'));
   const fx = fxFrom({ markets: [{ symbol: 'USD/EUR', current_price: 0.8 }, { symbol: 'USD/GBP', current_price: 0.75 }] });
   assert.equal(fx.EUR, 1.25);
   assert.ok(Math.abs(fx.GBP - 4 / 3) < 1e-12);
@@ -75,6 +79,11 @@ test('build: dollars per litre, the week’s change, history kept between runs, 
   const down = await build({ prev: next, forex, now: now + 8 * DAY, fetchFn: files(0, false), log: () => {} });
   assert.equal(down.pump.length, 29);
   assert.ok(down.pump.every(p => p.notRefreshed));
+  // a failing source is tried again after an hour; a healthy file waits the usual six
+  const h = 36e5, later = t => build({ prev: down, forex, now: down.fetched + t, fetchFn: files(46300), log: () => {} });
+  assert.equal((await later(0.5 * h)).fetched, down.fetched, 'half an hour on: kept');
+  assert.ok((await later(1.5 * h)).fetched > down.fetched, 'an hour and a half on: asked again');
+  assert.equal((await build({ prev: next, forex, now: next.fetched + 2 * h, fetchFn: files(0, false), log: () => {} })).fetched, next.fetched, 'all well: six hours');
 });
 
 test('health: fuel prices current, partly late, or missing', () => {
