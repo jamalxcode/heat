@@ -1,16 +1,11 @@
-// TEMPORARY: what the EU Weekly Oil Bulletin file holds now. Prints only.
+// TEMPORARY: how the EU Weekly Oil Bulletin page links its latest files, and the date cell. Prints only.
 import { unzipEntries } from '../../scripts/build-rates.mjs';
-import { parseBulletin } from '../../scripts/build-fuel.mjs';
-const r = await fetch('https://energy.ec.europa.eu/document/download/264c2d0f-f161-4ea3-a777-78faae59bea0_en');
-const buf = await r.arrayBuffer();
-console.log('HTTP', r.status, r.headers.get('content-type'), r.headers.get('content-disposition'), buf.byteLength, 'bytes');
-console.log('first bytes:', Buffer.from(buf).subarray(0, 8).toString('hex'));
-const names = [];
-const f = await unzipEntries(buf, n => { names.push(n); return /workbook\.xml$|sharedStrings|worksheets\/sheet\d\.xml$/.test(n); });
-console.log('entries:', names.join(' '));
-console.log('workbook:', (f['xl/workbook.xml'] || '').match(/<sheet [^>]*>/g)?.join(' '));
-const str = (f['xl/sharedStrings.xml'] || '').split('<si>').slice(1, 60).map(s => s.replace(/<[^>]*>/g, '').trim());
-console.log('strings:', JSON.stringify(str));
-for (const k of Object.keys(f).filter(k => /sheet\d/.test(k))) { console.log('\n==', k, f[k].length); for (const row of f[k].split('<row').slice(1, 12)) console.log(' ', row.slice(0, 600)); }
-const b = await parseBulletin(buf);
-console.log('\nparsed:', b && { day: b.day, n: Object.keys(b.prices).length, de: b.prices.de });
+const page = await (await fetch('https://energy.ec.europa.eu/data-and-analysis/weekly-oil-bulletin_en')).text();
+console.log('page bytes', page.length);
+const links = [...page.matchAll(/<a[^>]+href="([^"]+)"[^>]*>([\s\S]{0,300}?)<\/a>/g)].map(([, h, t]) => [h, t.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim()]).filter(([h, t]) => /download|xlsx|\.xls|document/i.test(h) || /price|history|bulletin/i.test(t));
+for (const [h, t] of links.slice(0, 40)) console.log(' ', h, '|', t.slice(0, 160));
+for (const [h] of links.filter(([h]) => /document\/download/.test(h)).slice(0, 4)) {
+  const u = new URL(h, 'https://energy.ec.europa.eu/').href, r = await fetch(u), buf = await r.arrayBuffer();
+  console.log('\n#', u, r.status, r.headers.get('content-disposition'), buf.byteLength);
+  try { const f = await unzipEntries(buf, n => n === 'xl/sharedStrings.xml'); const s = (f['xl/sharedStrings.xml'] || '').split('<si>').slice(1).map(x => x.replace(/<[^>]*>/g, '').trim()); console.log('  string 38..40:', JSON.stringify(s.slice(36, 41))); } catch (e) { console.log('  not xlsx', e.message); }
+}
