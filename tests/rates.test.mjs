@@ -1,7 +1,7 @@
 // Unit tests for the rates page data (scripts/build-rates.mjs). Run: node --test tests/
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { recentMissing, COUNTRIES, interp, parseUS, parseECB, parseBoE, parseMOF, parseBoC, parseRBA, parseBBK, parseSNB, parseNB, mergeSeries, mergeSARB, parseTesouro, parseChinaBond, parseFBIL, unzipEntries, parseIRS, summarizeMonthly, daysFromSummary, EU_MONTHLY, parseEurostat, parseOECD, parseJapanCPI, summarize, slopeState, build, riskOf, riskLevel, dailyRisk } from '../scripts/build-rates.mjs';
+import { recentMissing, parseOECDMonthly, summarizeChinaMonthly, chinaMonthlyRow, COUNTRIES, interp, parseUS, parseECB, parseBoE, parseMOF, parseBoC, parseRBA, parseBBK, parseSNB, parseNB, mergeSeries, mergeSARB, parseTesouro, parseChinaBond, parseFBIL, unzipEntries, parseIRS, summarizeMonthly, daysFromSummary, EU_MONTHLY, parseEurostat, parseOECD, parseJapanCPI, summarize, slopeState, build, riskOf, riskLevel, dailyRisk } from '../scripts/build-rates.mjs';
 import { health } from '../scripts/health.mjs';
 import { dayNum, DAY } from '../scripts/build-forex.mjs';
 import { deflateRawSync } from 'node:zlib';
@@ -341,4 +341,26 @@ test('India and China: the last weekdays not held are asked for, even when an ol
   assert.deepEqual(recentMissing(days, thu + 1), [thu + 1, thu, thu - 1, tue - 4], 'Fri 25, Thu 24, Wed 23 and Fri 18; not Tue 22 or Mon 21, not the weekend');
   days.set(thu, [[10, 7.25]]); days.set(thu - 1, [[10, 7.25]]); days.set(thu + 1, [[10, 7.25]]); days.set(tue - 4, [[10, 7.2]]);
   assert.deepEqual(recentMissing(days, thu + 1), [], 'all held: nothing more');
+});
+
+test('China, monthly: the OECD long-term rate, changes on the month and year, no Germany gap or risk tag', () => {
+  const months = Array.from({ length: 14 }, (_, i) => `${2025 + Math.floor((8 + i) / 12)}-${String((8 + i) % 12 + 1).padStart(2, '0')}`);
+  const csv = 'DATAFLOW,REF_AREA,FREQ,MEASURE,UNIT_MEASURE,ACTIVITY,ADJUSTMENT,TRANSFORMATION,TIME_HORIZ,METHODOLOGY,TIME_PERIOD,OBS_VALUE,OBS_STATUS\n'
+    + months.map((m, i) => `x,CHN,M,IRLT,PA,_Z,_Z,_Z,_Z,N,${m},${(1.67 + i * 0.01).toFixed(2)},A`).reverse().join('\n');   // newest first, as the OECD may send it
+  const s = parseOECDMonthly(csv);
+  assert.equal(s.length, 14);
+  assert.deepEqual(s[0], ['2025-09', 1.67], 'sorted oldest first');
+  const m = summarizeChinaMonthly(s);
+  assert.equal(m.id, 'cn'); assert.equal(m.src, 'OECD'); assert.equal(m.month, '2026-10'); assert.equal(m.y10, 1.8);
+  assert.equal(m.chg1m, 1); assert.equal(m.chg12m, 12);
+  assert.equal(m.vsDE, null); assert.equal(m.risk, null); assert.equal(m.de, null);
+  assert.equal(summarizeChinaMonthly([]), null);
+});
+
+test('China, monthly: only when the daily curve is missing; the last figures kept if the OECD fails', () => {
+  const fresh = { id: 'cn', month: '2026-10' }, last = { id: 'cn', month: '2026-09' }, now = 1e12;
+  assert.equal(chinaMonthlyRow(true, () => fresh, last, now), null, 'daily curve there: no monthly China');
+  assert.deepEqual(chinaMonthlyRow(false, () => fresh, last, now), fresh);
+  assert.deepEqual(chinaMonthlyRow(false, null, last, now), { ...last, notRefreshed: true, failedSince: now }, 'OECD down: the last figures');
+  assert.equal(chinaMonthlyRow(false, null, null, now), null);
 });

@@ -1026,6 +1026,28 @@ test.describe('rates', () => {
     await expect(page).toHaveURL(/\/rates\/\?c=it$/);
     await expect(page.locator('#fresh')).toContainText('Europe monthly: Aug 2026');
   });
+
+  test('China, monthly: when its daily curve is missing, the OECD figure joins the monthly row', async ({ page }) => {
+    await page.route('**/rates.json*', async route => {
+      const r = await (await route.fetch()).json();
+      r.countries = r.countries.filter(c => c.id !== 'cn');
+      const s = Array.from({ length: 25 }, (_, i) => { const t = 2024 * 12 + 9 + i; return [`${Math.floor(t / 12)}-${String(t % 12 + 1).padStart(2, '0')}`, 1.9 - i * 0.01]; });
+      r.monthly.push({ id: 'cn', code: 'CN', name: 'China', flag: '🇨🇳', badge: 'CN', src: 'OECD', srcUrl: 'https://data-explorer.oecd.org/', euro: false, month: '2026-10', y10: 1.66, chg1m: -1, chg12m: -12, vsDE: null, series: s, de: null, risk: null });
+      await route.fulfill({ json: r });
+    });
+    await page.goto('/rates/');
+    const row = page.locator('#ratesMonthly');
+    await expect(row.locator('h2')).toContainText('Europe and China, monthly');
+    await expect(row.locator('h2')).toContainText('August 2026');
+    const cn = row.locator('.mtile[data-id="cn"]');
+    await expect(cn.locator('.rt-date')).toHaveText('Oct 2026');
+    await expect(cn.locator('.rt-bot').first()).toContainText('OECD, monthly');
+    await cn.click();
+    const pop = page.locator('#detail');
+    await expect(pop.locator('h2')).toContainText('China 10-year, monthly');
+    await expect(pop.locator('.r-src')).toContainText('OECD');
+    await expect(pop.locator('.r-chart path')).toHaveCount(1);
+  });
 });
 
 test.describe('phone', () => {

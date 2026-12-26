@@ -145,7 +145,7 @@ function mTileHTML(m) {
   return `<button class="rtile mtile ${col.cls}${m.id === sel ? ' sel' : ''}" data-id="${esc(m.id)}" data-coin="1" aria-haspopup="dialog" aria-label="${esc(`${m.name}: 10-year ${fmtY(m.y10)} in ${monthLabel(m.month, true)}, ${fmtBp(m.chg1m)} on the month, real yield ${fmtReal(m.real)}${riskAria(m)}`)}">
     <div class="rt-top"><span class="rt-name">${logoOf(m)}<b>${esc(m.name)}</b></span><span class="rt-chg">${col.corner}</span>
       <span class="rt-y"><span class="rt-yl">10-year</span> ${fmtY(m.y10)}</span><span class="rt-date">${m.notRefreshed ? '⚠ ' : ''}${monthLabel(m.month)}</span></div>
-    <div class="rt-bot"><span>${m.vsDE != null ? `vs 🇩🇪 ${fmtPP(m.vsDE)}` : 'not in the euro'}</span>${monthSpark(m)}<span class="rt-slope">1y ${fmtBp(m.chg12m)}</span></div>
+    <div class="rt-bot"><span>${m.vsDE != null ? `vs 🇩🇪 ${fmtPP(m.vsDE)}` : m.src === 'OECD' ? 'OECD, monthly' : 'not in the euro'}</span>${monthSpark(m)}<span class="rt-slope">1y ${fmtBp(m.chg12m)}</span></div>
     ${flagsHTML(m)}
   </button>`;
 }
@@ -179,7 +179,7 @@ function tableHTML(cs, ms) {
     <td>${monthLabel(m.month)}</td><td><b>${fmtY(m.y10)}</b></td><td>${fmtPP(m.vsDE)}</td><td>${fmtBp(m.chg1m)}</td><td>${fmtBp(m.chg12m)}</td>
     <td>${m.infl ? m.infl.v.toFixed(1) + '%' : '—'}</td><td>${fmtReal(m.real)}</td><td>${riskTag(m) || '—'}</td></tr>`).join('');
   return `<div class="r-tblwrap"><table class="r-tbl"><caption>Daily official yields</caption><thead><tr><th>Market</th><th>Date</th><th>10-year</th><th>Short</th><th title="10-year minus the short leg">Gap</th><th title="10-year minus 3-month">10y − 3m</th><th>Reading</th><th title="Share of the last years' weeks when the gap was less steep">Steeper than</th><th>Inflation</th><th title="10-year minus inflation">Real 10y</th><th title="The gap to the US 10-year, ranked against the last 10 years">Risk</th><th>1d</th><th>1w</th><th>1m</th></tr></thead><tbody>${daily}</tbody></table></div>`
-    + (ms.length ? `<div class="r-tblwrap"><table class="r-tbl"><caption>Europe, monthly (ECB, average of the month)</caption><thead><tr><th>Country</th><th>Month</th><th>10-year</th><th>vs Germany</th><th>1 month</th><th>1 year</th><th>Inflation</th><th>Real 10y</th><th title="The gap to Germany, ranked against the last 10 years">Risk</th></tr></thead><tbody>${monthly}</tbody></table></div>` : '');
+    + (ms.length ? `<div class="r-tblwrap"><table class="r-tbl"><caption>Monthly (average of the month: ECB${ms.some(m => m.src === 'OECD') ? ', OECD for China' : ''})</caption><thead><tr><th>Country</th><th>Month</th><th>10-year</th><th>vs Germany</th><th>1 month</th><th>1 year</th><th>Inflation</th><th>Real 10y</th><th title="The gap to Germany, ranked against the last 10 years">Risk</th></tr></thead><tbody>${monthly}</tbody></table></div>` : '');
 }
 
 /* ---------- charts (plain SVG) ---------- */
@@ -276,7 +276,7 @@ function monthHTML(m) {
     <div class="r-keys">${keyOf(m.name, 'var(--blue, #2f6fd0)', 2.4)}${m.de ? keyOf('Germany', COLORS.de, 1.4, '5 4') : ''}</div>
     <div class="r-more">
     <p class="r-says">${esc(m.name)}’s 10-year government bond yield averaged <b>${fmtY(m.y10)}</b> in ${monthLabel(m.month, true)}: <b>${fmtBp(m.chg1m)}</b> on the month and <b>${fmtBp(m.chg12m)}</b> on the year${m.vsDE != null ? `, <b>${fmtPP(m.vsDE)}</b> above Germany’s (the gap investors watch as a measure of risk in the euro area)` : ''}.${m.real != null ? ` After inflation (${inflNote(m)}), it pays <b>${fmtReal(m.real)}</b> a year.` : ''}${m.risk ? ' ' + esc(riskWords(m)) : ''}</p>
-    <p class="r-src">${m.notRefreshed ? '⚠ The source didn’t answer in the latest check: showing the last figures. ' : ''}Source: <a href="https://data.ecb.europa.eu/data/datasets/IRS" target="_blank" rel="noopener">European Central Bank</a>, long-term interest rates for convergence purposes: the monthly average of the country’s benchmark 10-year government bond yield, published early the next month. No free source has these countries’ daily yields or whole curves, so there is no curve or normal / flat / inverted reading here.${m.infl ? ` Inflation: ${esc(m.infl.src)}.` : ''}</p></div></div>`;
+    <p class="r-src">${m.notRefreshed ? '⚠ The source didn’t answer in the latest check: showing the last figures. ' : ''}${m.src === 'OECD' ? `Source: <a href="${esc(m.srcUrl)}" target="_blank" rel="noopener">OECD</a>, long-term interest rates: the monthly average of China’s 10-year government bond yield, about two months behind. ChinaBond’s daily curve can’t be fetched from our servers, and the other daily sources don’t allow reuse, so there is no curve or normal / flat / inverted reading here.` : `Source: <a href="https://data.ecb.europa.eu/data/datasets/IRS" target="_blank" rel="noopener">European Central Bank</a>, long-term interest rates for convergence purposes: the monthly average of the country’s benchmark 10-year government bond yield, published early the next month. No free source has these countries’ daily yields or whole curves, so there is no curve or normal / flat / inverted reading here.`}${m.infl ? ` Inflation: ${esc(m.infl.src)}.` : ''}</p></div></div>`;
 }
 
 /* ---------- "How to read" ---------- */
@@ -287,7 +287,7 @@ const HELP = `<div class="r-help" id="rhelp" hidden>
   <p><b>Real yield:</b> the 10-year yield minus the latest yearly inflation: roughly what a lender earns after rising prices. It makes Brazil’s 14% and Switzerland’s 0.6% comparable.</p>
   <p><b>Risk tag:</b> how much more the government pays than a safe benchmark on 10-year debt (the US for the daily markets, Germany for the European monthly cards), compared with that country’s own last ten years. <b>▲ High risk</b>: the gap is wider than on 75% of them, so markets want more than usual to lend to it. <b>● Average</b>: a normal gap for that country. <b>▼ Low risk</b>: narrower than usual. Because each country is compared with itself, Brazil isn’t flagged just for always paying more than the US, only when it pays more than it usually does. Within the euro the gap to Germany is credit risk, close to what credit default swaps price; between currencies it also carries inflation and currency risk (hover a tag for which). The US and Germany are the benchmarks; a market with under 3 years of history gets its tag once it has them.</p>
   <p><b>The sketch</b> on each card is the shape of today’s curve, short maturities on the left; on the monthly cards it is the 10-year over the last year. A greyed date is more than 2 business days old.</p>
-  <p><b>Europe, monthly:</b> countries with no free daily source, from the ECB’s monthly averages (no curve, so no reading), with the gap to Germany for euro members.</p>
+  <p><b>Monthly:</b> countries with no free daily source, from the ECB’s monthly averages (no curve, so no reading), with the gap to Germany for euro members; China from the OECD’s monthly average while its daily curve can’t be had.</p>
 </div>`;
 
 /* ---------- every 10-year yield at a glance: a column per market, highest first ---------- */
@@ -321,7 +321,7 @@ function render() {
       grid.innerHTML = REGIONS.map(r => { const g = cs.filter(c => c.region === r); return g.length ? `<section class="r-group"><h3>${r}</h3><div class="grid rgrid">${g.map(tileHTML).join('')}</div></section>` : ''; }).join('')
         + (cs.some(c => !REGIONS.includes(c.region)) ? `<section class="r-group"><div class="grid rgrid">${cs.filter(c => !REGIONS.includes(c.region)).map(tileHTML).join('')}</div></section>` : '');
     } else { grid.className = 'grid rgrid'; grid.innerHTML = cs.map(tileHTML).join(''); }
-    if (ms.length) $('#ratesMonthly').innerHTML = `<h2>Europe, monthly <span class="r-muted">📅 10-year yields only, the average of ${monthLabel(ms[0].month, true)} (ECB, published early each month): no free daily source has these countries. ${colorBy === 'curve' ? 'No curve here, so these cards stay grey when colouring by the curve.' : colorBy === 'real' ? 'Colour: the real yield.' : 'Colour: change on the month (the 1d / 1w / 1m switch doesn’t apply).'}</span></h2><div class="grid rgrid">${ms.map(mTileHTML).join('')}</div>`;
+    if (ms.length) $('#ratesMonthly').innerHTML = `<h2>${ms.some(m => m.src === 'OECD') ? (ms.length > 1 ? 'Europe and China, monthly' : 'China, monthly') : 'Europe, monthly'} <span class="r-muted">📅 10-year yields only${ms.some(m => !m.src) ? `, the average of ${monthLabel((ms.find(m => !m.src)).month, true)} (ECB, published early each month)` : ''}${ms.some(m => m.src === 'OECD') ? `; China: the OECD’s monthly average, about two months behind` : ''}: no free daily source has these countries. ${colorBy === 'curve' ? 'No curve here, so these cards stay grey when colouring by the curve.' : colorBy === 'real' ? 'Colour: the real yield.' : 'Colour: change on the month (the 1d / 1w / 1m switch doesn’t apply).'}</span></h2><div class="grid rgrid">${ms.map(mTileHTML).join('')}</div>`;
   }
   $$('#rtf button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === tf));
   $$('#rview button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === viewAs));
@@ -446,7 +446,7 @@ export function start() {
     <button class="btn leg-toggle" id="rhelpBtn" aria-expanded="false" aria-controls="rhelp">ⓘ How to read</button>
     <span id="rlegend" class="leg-item"></span></div>${HELP}`);
   $('#grid').insertAdjacentHTML('beforebegin', '<section id="ratesBars" class="r-bars" aria-label="10-year yields, highest first"></section>');
-  $('#grid').insertAdjacentHTML('afterend', `<section id="ratesMonthly" class="r-month" aria-label="Europe, monthly 10-year yields" hidden></section><section id="ratesTable" aria-label="Yields as a table" hidden></section>`);
+  $('#grid').insertAdjacentHTML('afterend', `<section id="ratesMonthly" class="r-month" aria-label="Monthly 10-year yields" hidden></section><section id="ratesTable" aria-label="Yields as a table" hidden></section>`);
   $('#detail').setAttribute('aria-label', 'Yield curve');
   const linked = new URLSearchParams(location.search).get('c');
   $('#rcolor').addEventListener('click', e => { const b = e.target.closest('button[data-v]'); if (!b) return; colorBy = b.dataset.v; store.set('hm.ratesColor', colorBy); render(); });

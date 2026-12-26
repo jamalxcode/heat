@@ -62,7 +62,7 @@ Defaults live in `signals.mjs`; the weekly tuner may change some of them in `par
 - **Metals:** exchange-api's daily close vs Swissquote's: within **1%** (2% for silver, platinum, palladium) = ✓, otherwise ? and ⚠.
 - **TradingView links:** only symbols TradingView's lookup confirmed (`tv.json`); at most 80 lookups per deploy, 0.25 s apart; found symbols re-checked every 2 weeks, missing ones every 3 days.
 - **Fuel tables:** refetched every 6 hours; marked weekly / a week behind.
-- **Rates:** refetched every 3 hours; the weekly ten-year history once a week; China and India filled a few dates per run.
+- **Rates:** refetched every 3 hours; the weekly ten-year history once a week; China and India filled a few dates per run, and the last five weekdays not held always asked for (decision 62). While ChinaBond's daily curve can't be had, China shows in the monthly row from the OECD's monthly long-term rate (its 10-year yield, about two months behind; no curve, no gap to Germany, no risk tag; decision 63).
 
 ## 7. Rates readings
 

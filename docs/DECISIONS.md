@@ -256,3 +256,10 @@ Why the project works the way it does. Add new decisions at the end, and keep ea
 **What happened:** India (FBIL, one file per day) and China (ChinaBond) keep their history in `rates.json` and ask only for missing days. A day counted as held when any of the three days before it was held, so holidays aren't asked for again on every run. But that also hid each new day until it was four days old, and India showed 22 Dec while FBIL had 23 and 24 Dec. The other old dates on 26 Dec came from the sources: the Bank of England had blank gilt yields after 17 Dec, the RBA's table had not moved past 16 Dec, the SNB is monthly, and 24–25 Dec were holidays for most of the European sources.
 
 **Decision:** each run also asks for the last five weekdays that aren't held exactly (`recentMissing`). A holiday costs a request or two per refetch, every 3 hours, until it is more than a week old.
+
+### 63. China from the OECD, monthly, while ChinaBond can't be reached
+*26 Dec 2026: "find another source for China yields", then "Use OECD monthly".*
+
+**What happened:** ChinaBond's data address stopped answering GitHub's servers (its web page still loads; requests time out after 45 s), so China dropped off the rates page. Checked from a runner: chinamoney.com.cn (CFETS) answers quickly with the full daily curve, but its legal statement and market-data rules forbid copying, storing, publishing or scraping its data without written permission; Eastmoney resells data and has no reuse grant; the OECD's monthly long-term interest rate for China works and may be reused with credit.
+
+**Decision:** while China's daily curve is missing, the OECD's monthly figure (the 10-year yield, monthly average, about two months behind) goes in the monthly row, labelled as OECD, with no curve, Germany gap or risk tag. If the OECD fails, the last figures stay, marked. If ChinaBond answers again, the daily card comes back and the monthly one goes. Written permission from CFETS or ChinaBond (dataservice@chinabond.com.cn) would allow a daily source again (decision 21).

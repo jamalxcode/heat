@@ -594,6 +594,35 @@ export function summarizeMonthly(by) {
     };
   }).filter(Boolean);
 }
+// China, monthly (decision 63): when ChinaBond's daily curve can't be had (it stopped answering GitHub's servers in Dec
+// 2026, and the other daily sources forbid reuse), the OECD's monthly long-term interest rate for China (its 10-year
+// government bond yield, the monthly average) goes in the monthly row. About two months behind; no curve.
+export const CN_MONTHLY = { id: 'cn', code: 'CN', name: 'China', flag: '🇨🇳', badge: 'CN', src: 'OECD', srcUrl: 'https://data-explorer.oecd.org/vis?df[ds]=dsDisseminateFinalDMZ&df[id]=DSD_STES%40DF_FINMARK&df[ag]=OECD.SDD.STES' };
+export function parseOECDMonthly(text) {
+  const [head, ...rows] = csvRows(text), iT = head.indexOf('TIME_PERIOD'), iV = head.indexOf('OBS_VALUE');
+  return rows.filter(r => /^\d{4}-\d{2}$/.test(r[iT] || '') && r[iV] !== '' && r[iV] != null).map(r => [r[iT], +r[iV]]).sort((a, b) => a[0] < b[0] ? -1 : 1);
+}
+export function summarizeChinaMonthly(s) {
+  if (!s?.length) return null;
+  const [month, y10] = s.at(-1), at = new Map(s), was = k => at.get(monthBack(month, k));
+  const bp = v => v == null ? null : Math.round((y10 - v) * 100);
+  return { ...CN_MONTHLY, euro: false, month, y10, chg1m: bp(was(1)), chg12m: bp(was(12)), vsDE: null, series: s.slice(-25), de: null, risk: null };
+}
+// hasDaily: China's daily curve is there; fresh: () => the OECD figures, or null when the OECD failed; last: the row
+// from the last file
+export function chinaMonthlyRow(hasDaily, fresh, last, now) {
+  if (hasDaily) return null;
+  if (fresh) return fresh();
+  return last ? { ...last, notRefreshed: true, failedSince: last.failedSince || now } : null;
+}
+async function fetchChinaMonthly(fetchFn, today) {
+  const from = isoDay(today - 800).slice(0, 7);
+  const url = `https://sdmx.oecd.org/public/rest/data/OECD.SDD.STES,DSD_STES@DF_FINMARK,4.0/CHN.M.IRLT.PA._Z._Z._Z._Z.N?startPeriod=${from}&format=csvfile`;
+  for (let tries = 0; ; tries++) {                       // (the OECD's service often answers 500 to shared cloud servers)
+    try { const m = summarizeChinaMonthly(parseOECDMonthly(await getText(url, fetchFn, { timeout: 60e3 }))); if (!m) throw new Error('no data'); return m; }
+    catch (e) { if (tries >= 2) throw e; await sleep(5000); }
+  }
+}
 async function fetchMonthly(fetchFn, today) {
   const from = isoDay(today - 3700).slice(0, 7), areas = [...EU_MONTHLY.map(c => c.code), 'DE'].join('+');
   return summarizeMonthly(parseIRS(await getText(`https://data-api.ecb.europa.eu/service/data/IRS/M.${areas}.L.L40.CI.0000..N.Z?startPeriod=${from}&format=csvdata&detail=dataonly`, fetchFn, { timeout: 60e3 })));
@@ -624,7 +653,14 @@ export async function build({ prev = null, log = console.log, now = Date.now(), 
   out.push(...results.filter(Boolean));
   let monthly = same ? (prev.monthly || []) : [];
   try { monthly = await fetchMonthly(fetchFn, today); }
-  catch (e) { failed.push(`EU monthly (${e.message})`); monthly = monthly.map(m => ({ ...m, notRefreshed: true, failedSince: m.failedSince || now })); }
+  catch (e) { failed.push(`EU monthly (${e.message})`); monthly = monthly.filter(m => m.id !== 'cn').map(m => ({ ...m, notRefreshed: true, failedSince: m.failedSince || now })); }
+  // China in the monthly row, only while its daily curve is missing (the last OECD figures kept if the OECD fails)
+  if (!out.some(c => c.id === 'cn')) {
+    let got = null;
+    try { got = await fetchChinaMonthly(fetchFn, today); } catch (e) { failed.push(`China monthly (${e.message})`); }
+    const row = chinaMonthlyRow(false, got && (() => got), same ? prev.monthly?.find(m => m.id === 'cn') : null, now);
+    if (row) monthly.push(row);
+  }
   // inflation for the real yields (a source that fails keeps each market's last figure)
   const { inflation, failed: inflFailed } = await fetchInflation(fetchFn, today);
   failed.push(...inflFailed.map(f => `inflation ${f}`));
@@ -637,7 +673,7 @@ export async function build({ prev = null, log = console.log, now = Date.now(), 
   const byId = Object.fromEntries(out.map(c => [c.id, c]));
   out.splice(0, out.length, ...out.map(c => ({ ...c, risk: dailyRisk(c, byId) })));
   if (!out.length) throw new Error('no yield curve source answered');
-  log(`Rates: ${out.map(c => `${c.id} ${c.date} 10y ${c.y10?.toFixed(2)}% slope ${c.slope > 0 ? '+' : ''}${c.slope?.toFixed(2)} (${c.state})`).join(' · ')} · monthly: ${monthly.length} EU countries to ${monthly[0]?.month ?? '—'}${failed.length ? ` · failed: ${failed.join(', ')}` : ''}`);
+  log(`Rates: ${out.map(c => `${c.id} ${c.date} 10y ${c.y10?.toFixed(2)}% slope ${c.slope > 0 ? '+' : ''}${c.slope?.toFixed(2)} (${c.state})`).join(' · ')} · monthly: ${monthly.filter(m => m.id !== 'cn').length} EU countries to ${monthly[0]?.month ?? '—'}${monthly.some(m => m.id === 'cn') ? ` + China (OECD) to ${monthly.find(m => m.id === 'cn').month}` : ''}${failed.length ? ` · failed: ${failed.join(', ')}` : ''}`);
   return { v: 1, fmt: FMT, layout: LAYOUT, market: 'rates', generated: now, fetched: now, flatPP: FLAT_PP, ids, countries: out, monthly };
 }
 
