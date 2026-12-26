@@ -12,6 +12,8 @@ Every rule the site follows about **data and numbers**: where they come from, ho
 | A source fails | It keeps its last data, marked late ("⚠ not refreshed", "?") [7, 13] |
 | A whole builder fails or times out | The last published file is republished [7, 13] |
 | Freshness alarm | Hourly `check-fresh.mjs`: fails (GitHub emails) when a file stops updating, a prediction venue is stale for a day or has an empty tab, or a rates source keeps failing for a day [8] |
+| Stale alerts | Two failed freshness checks in a row open the issue "Site data is stale" (GitHub emails the owner); the next pass closes it. With secrets `NTFY_TOPIC` / `ALERT_EMAIL`: an ntfy.sh push and email on both. The page says "Updates are delayed" once its file is 60 min old (decision 65) |
+| Small prediction markets | Under $1,000 interest (`THIN`): folded into "Small markets" under the board (decision 65) |
 | Repeat visit | The browser draws its last copy (under a day old, under 3 MB) at once, marked "last visit's prices", then swaps in the fresh file [44] |
 | Sharing a card | The page sends nothing: WhatsApp, Telegram, X and email links open the visitor's own app; the picture is drawn in the browser. Every message: the question or name, what the card says, "👉" what the link opens and the link, "Not financial advice."; the share sheet gets it as one text [54, 55] |
 | `pulse.json` | `items`: BTC, ETH, gold, Brent for go.sala.company (unchanged); `xm`: each market's headline figure for the market tabs (BTC, DXY, gold, Brent, SPY, US 10-year in bp). A missing figure is left out, never guessed [26, 31] |

@@ -35,6 +35,19 @@ export function fmtBig(n) {
   return '$' + n.toFixed(0);
 }
 export const fmtPct = (v, d = 2) => v == null || !isFinite(v) ? '—' : (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(v).toFixed(d) + '%';
+// How old a published file is, in words: "just now", "12 min ago", "5 h ago", "3 days ago"; and when it was made: the
+// time today, else the day too ("Fri 19 Dec, 7:01 AM"), so a page left behind by a stuck update says so plainly
+export const LATE_AFTER = 60 * 60e3;          // files are rebuilt every 10 minutes: an hour old means updates have stalled
+export function agoLabel(ts, now = Date.now()) {
+  const mins = Math.floor((now - ts) / 60e3);
+  return mins < 1 ? 'just now' : mins === 1 ? '1 min ago' : mins < 120 ? `${mins} min ago` : mins < 2880 ? `${Math.floor(mins / 60)} h ago` : `${Math.floor(mins / 1440)} days ago`;
+}
+export function whenLabel(ts, now = Date.now()) {
+  const d = new Date(ts), tm = d.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+  return d.toDateString() === new Date(now).toDateString() ? tm : `${d.toLocaleDateString([], { weekday: 'short', day: 'numeric', month: 'short' })}, ${tm}`;
+}
+// the warning a page shows when its file is an hour or more old (decision 65)
+export const lateNote = (ts, now = Date.now()) => now - ts >= LATE_AFTER ? ` · <b class="fr-late">⚠ Updates are delayed: this is the data of ${whenLabel(ts, now)}</b>` : '';
 export const fmtWait = ms => { const s = Math.max(0, Math.ceil(ms / 1000)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
 export function heatClass(v, tf) {
   if (v == null || !isFinite(v)) return 'h0';
@@ -84,7 +97,7 @@ S.watch = new Set(Array.isArray(store.get(WATCH_KEY)) ? store.get(WATCH_KEY) : [
 S.query = '';                                // the search box: filters the tiles by symbol or name
 export const prefs = store.get('hm.prefs') || {};
 export const PEG_PREF = M.pegPref;   // each market remembers its own 'show pegged' choice
-Object.assign(S, { quote: prefs.fxQuote === 'usd' && M.quoteSwitch ? 'usd' : 'market', colorBy: prefs.colorBy || '24h', view: prefs.view || 'grid', pegged: !!prefs[PEG_PREF], chart: prefs.chart === 'pnf' ? 'pnf' : 'price', legendOpen: !!prefs.legendOpen, density: prefs.tiles === 'detailed' ? 'detailed' : 'heatmap' });   // 'tiles': heatmap tiles are the default since Oct 2026
+Object.assign(S, { quote: prefs.fxQuote === 'usd' && M.quoteSwitch ? 'usd' : 'market', colorBy: prefs.colorBy || '24h', view: prefs.view || 'grid', pegged: !!prefs[PEG_PREF], byMove: !!prefs.byMove, chart: prefs.chart === 'pnf' ? 'pnf' : 'price', legendOpen: !!prefs.legendOpen, density: prefs.tiles === 'detailed' ? 'detailed' : 'heatmap' });   // 'tiles': heatmap tiles are the default since Oct 2026
 // Shareable links: …/?f=vol&tf=7d&view=table&heat=h2&d=detailed&q=usd&coin=solana opens that exact view. A link overrides the
 // saved settings for this visit only (they're saved again only when the visitor changes something), and the address
 // bar follows every change (syncURL), so copying it always shares what's on screen.
@@ -115,7 +128,7 @@ export function syncURL() {
   const qs = q.toString(), url = location.pathname + (qs ? '?' + qs : '') + location.hash;
   if (url !== location.pathname + location.search + location.hash) history.replaceState(null, '', url);
 }
-export const savePrefs = () => store.set('hm.prefs', { ...(store.get('hm.prefs') || {}), ...(M.quoteSwitch ? { fxQuote: S.quote } : {}), colorBy: S.colorBy, view: S.view, ...(PEG_PREF ? { [PEG_PREF]: S.pegged } : {}), chart: S.chart, legendOpen: S.legendOpen, tiles: S.density, theme: document.documentElement.dataset.theme || '' });
+export const savePrefs = () => store.set('hm.prefs', { ...(store.get('hm.prefs') || {}), ...(M.quoteSwitch ? { fxQuote: S.quote } : {}), colorBy: S.colorBy, view: S.view, byMove: !!S.byMove, ...(PEG_PREF ? { [PEG_PREF]: S.pegged } : {}), chart: S.chart, legendOpen: S.legendOpen, tiles: S.density, theme: document.documentElement.dataset.theme || '' });
 
 export function setStatus(text, kind = '') { $('#status').innerHTML = `<span class="dot ${kind}"></span>${esc(text)}`; }
 

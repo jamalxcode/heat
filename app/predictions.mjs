@@ -10,7 +10,7 @@
 //     questions and the fine print, with a full-screen view.
 // A question listed on several venues is one tile in "All" (matched by the build). main.mjs starts this instead of
 // the price pipeline.
-import { $, $$, esc, M, S, store } from './core.mjs';
+import { $, $$, agoLabel, esc, lateNote, M, S, store, whenLabel } from './core.mjs';
 import { renderHealth } from './render.mjs';
 import { bestMatch } from './names.mjs';
 import { squarify } from './treemap.mjs';
@@ -423,7 +423,7 @@ function tileHTML(m, size, done = false, also = []) {
   const t$ = mToday(m), T$ = mTotal(m), place = pos.get(m.id), tp = titleParts(m);
   return `<button class="ptile sz-${size} ${sureClass(h)}${m.id === sel ? ' sel' : ''}${m.stale ? ' stale' : ''}${thin(m) ? ' thin' : ''}${done ? ' done' : ''}" data-id="${esc(m.id)}" data-coin="1" aria-haspopup="dialog" aria-label="${esc(label)}">
     <span class="pt-top"><span class="pt-id">${badges}${place && !done ? `<span class="pt-rank">#${place}</span>` : ''}${t$ != null && !done ? `<span class="pt-vol" title="${money(t$, 'USD')} bet in the last 24 hours">${money(t$, 'USD')}<span class="pt-vol-w"> today</span></span>` : ''}${watch.has(m.id) ? '<span class="pt-star" title="On your watchlist">★</span>' : ''}</span>${chip(ch)}</span>
-    <span class="pt-head">${icon(m)}<span class="pt-htxt"><span class="pt-title">${esc(tp[0])}</span>${tp[1] ? `<span class="pt-full">${esc(tp[1])}</span>` : ''}</span></span>
+    <span class="pt-head">${icon(m)}<span class="pt-htxt"><span class="pt-title" title="${esc(m.title)}">${esc(tp[0])}</span>${tp[1] ? `<span class="pt-full" title="${esc(m.title)}">${esc(tp[1])}</span>` : ''}</span></span>
     <span class="pt-verdict">${done ? verdict(m, h) : kicker(m, h)}</span>
     <span class="pt-ans${isYN(h) && !done ? (h.no ? ' yn-no' : ' yn-yes') : ''}">${esc(done && isYN(h) ? (h.no ? '✗ No' : '✓ Yes') : size === 's' ? answer(m, h) : answerFull(m, h))}</span>
     <span class="pt-nums"><b class="pt-p">${pct(h.p)}</b>${isYN(h) && !done ? '<span class="pt-pw">chance</span>' : ''}${spark(m, size === 'l' ? 96 : 64, size === 'l' ? 24 : 18)}${(d => d != null && Math.abs(d) >= SINCE_MIN ? `<span class="pt-since" title="Since your last visit (${esc(sinceWhen())})">${arrow(d)}${pts(d).replace(' pts', '')} since ${esc(sinceWhen())}</span>` : '')(done ? null : sinceMove(m, h))}</span>
@@ -454,13 +454,22 @@ let showN = 24;                        // tiles shown before "Show more" (the pl
 const SHOW_STEP = 24;
 function grid(ms, top = false) {
   let also = new Map();
-  if (groupBy !== 'story') {
-    ({ out: ms, also } = stack(ms));
-    if (groupBy === 'none') { pos.clear(); ms.forEach((m, i) => pos.set(m.id, i + 1)); }
+  if (groupBy !== 'story') ({ out: ms, also } = stack(ms));
+  // the main board: markets with less than $1k of interest fold into "Small markets" under it (decision 65), so faded
+  // tiles no one bets on don't take board space (a small one stacked under a big question stays with it); a search
+  // shows everything in place
+  let small = [];
+  if (top && !query) {
+    const s = ms.filter(thin);
+    if (s.length && s.length < ms.length) { small = s; ms = ms.filter(m => !thin(m)); }
   }
-  const sz = sizes(ms, also), cut = top && !query && ms.length > showN + 6 ? showN : ms.length, left = ms.length - cut;
-  return `<div class="grid pgrid">${ms.slice(0, cut).map(m => tileHTML(m, sz.get(m.id), false, also.get(m.id) || [])).join('')}</div>`
-    + (left ? `<p class="p-morewrap"><button class="btn p-more" id="pmore">Show ${Math.min(SHOW_STEP, left)} more <span class="r-muted">· ${left} left</span></button></p>` : '');
+  if (groupBy === 'none') { pos.clear(); [...ms, ...small].forEach((m, i) => pos.set(m.id, i + 1)); }   // the small ones count on from the board
+  const sz = sizes([...ms, ...small], also);
+  const tiles = list => `<div class="grid pgrid">${list.map(m => tileHTML(m, sz.get(m.id), false, also.get(m.id) || [])).join('')}</div>`;
+  const cut = top && !query && ms.length > showN + 6 ? showN : ms.length, left = ms.length - cut;
+  return tiles(ms.slice(0, cut))
+    + (left ? `<p class="p-morewrap"><button class="btn p-more" id="pmore">Show ${Math.min(SHOW_STEP, left)} more <span class="r-muted">· ${left} left</span></button></p>` : '')
+    + (small.length ? `<details class="p-small" id="psmall"${store.get('hm.predSmall') ? ' open' : ''}><summary><b>Small markets</b> <span class="r-muted">${small.length} · under ${money(THIN, 'USD')} bet: a small trade can move the price</span></summary>${tiles(small)}</details>` : '');
 }
 // how good the markets are: every settled answer's chance a week before, in bands, against how often it happened
 const TRACK_MIN = 30;
@@ -839,11 +848,10 @@ function predShare(m) {
 /* ---------- fresh line and loading ---------- */
 function renderFresh() {
   if (!P) return;
-  const mins = Math.floor((Date.now() - P.generated) / 60e3), ago = mins < 1 ? 'just now' : mins < 120 ? `${mins} min ago` : `${Math.floor(mins / 60)} h ago`;
-  const tm = new Date(P.generated).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+  const ago = agoLabel(P.generated), tm = whenLabel(P.generated);
   const late = Date.now() - P.generated > REFRESH * 2.5;
   const vs = VENUES.filter(([k]) => P.venues?.[k]?.state !== 'off').map(([k, l]) => { const s = P.venues?.[k]?.state; return `${l} ${s === 'ok' ? '✓' : s === 'stale' ? '⚠' : '✕'}`; }).join(' · ');
-  const html = `<span>🕒 <b><span class="fr-lbl">Last refreshed </span>${tm}</b> <span class="fr-ago">(${ago})</span><span class="fr-more"> · <b>not real-time</b>, every 10 min · ${vs}</span>${late ? ' · <b>⚠ late</b>' : ''}</span>`;
+  const html = `<span>🕒 <b><span class="fr-lbl">Last refreshed </span>${tm}</b> <span class="fr-ago">(${ago})</span><span class="fr-more"> · <b>not real-time</b>, every 10 min · ${vs}</span>${lateNote(P.generated) || (late ? ' · <b>⚠ late</b>' : '')}</span>`;
   $('#fresh').classList.toggle('late', late);
   if ($('#fresh').innerHTML !== html) $('#fresh').innerHTML = html;
 }
@@ -916,7 +924,7 @@ export function start() {
   let qt = 0;
   on('#psearch', 'input', e => { clearTimeout(qt); qt = setTimeout(() => { query = e.target.value.trim(); render(); }, 150); });
   on('#phelpBtn', 'click', e => { const open = $('#phelp').hidden; $('#phelp').hidden = !open; e.currentTarget.setAttribute('aria-expanded', open); e.currentTarget.textContent = open ? '✕ Hide' : 'ⓘ How to read'; });
-  $('#grid').addEventListener('toggle', e => { if (e.target.id === 'pdone') store.set('hm.predDone', e.target.open); if (e.target.id === 'ptrack') store.set('hm.predTrack', e.target.open); }, true);
+  $('#grid').addEventListener('toggle', e => { if (e.target.id === 'pdone') store.set('hm.predDone', e.target.open); if (e.target.id === 'ptrack') store.set('hm.predTrack', e.target.open); if (e.target.id === 'psmall') store.set('hm.predSmall', e.target.open); }, true);
   on('#grid', 'click', e => {
     const th = e.target.closest('th[data-sort]');
     if (th) { const k = th.dataset.sort; sortBy = { key: k, dir: sortBy.key === k ? -sortBy.dir : ['rank', 'title', 'venue', 'head', 'end', 'cat'].includes(k) ? 1 : -1 }; render(); return; }

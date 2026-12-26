@@ -3,7 +3,7 @@
 // non-financial and AI/tech single names, index CDS and index options. Above them, two fresher cards: credit stress
 // (daily, OFR) and index CDS reported to US regulators (weekly, CFTC). Not CDS prices: those are paid data, and the
 // public trade tapes may not be republished (docs/DECISIONS.md 57 and 59). Like rates, it draws its own view.
-import { $, esc, M, S } from './core.mjs';
+import { $, agoLabel, esc, LATE_AFTER, lateNote, M, S } from './core.mjs';
 import { renderHealth } from './render.mjs';
 import { shareButton, toggleMenu } from './share.mjs';
 
@@ -14,11 +14,9 @@ let C = null, sel = null, loadedAt = 0;
 const money = m => m == null ? '—' : m === 0 ? '$0' : m >= 1e6 ? `$${(m / 1e6).toFixed(2)} tn` : m >= 1e3 ? `$${Math.round(m / 1e3).toLocaleString('en-US')} bn` : `$${Math.round(m)} m`;
 const pctChg = (a, b) => a != null && b ? (a / b - 1) * 100 : null;
 const fmtChg = v => v == null ? '—' : `${v > 0 ? '+' : v < 0 ? '−' : '±'}${Math.abs(v).toFixed(Math.abs(v) >= 10 ? 0 : 1)}%`;
-const heat = v => {                                  // the site's blue-up / red-down scale, on the half-year change
-  if (v == null) return 'h0';
-  const t = M.bins['6m'], a = Math.abs(v), k = a < t[0] ? 0 : a < t[1] ? 1 : a < t[2] ? 2 : a < t[3] ? 3 : 4;
-  return k === 0 ? 'h0' : (v > 0 ? 'h' : 'h-') + k;
-};
+// Market size isn't good or bad news, so its cards are neutral (decision 65: a shrinking market in alarming dark red
+// misled); only credit stress, where above 0 means danger, gets the red / blue scale (heatS below)
+const heat = () => 'h0';
 const periodShort = p => { const [y, s] = p.split('-S'); return `${s === '1' ? 'Jun' : 'Dec'} ${y}`; };
 const valAt = (ser, k) => ser?.length > k ? ser[ser.length - 1 - k] : null;   // k half-years back
 function changes(ser) {
@@ -82,11 +80,7 @@ const heatS = v => {                                 // stress: red when above n
   const a = Math.abs(v), k = a < 0.25 ? 0 : a < 0.5 ? 1 : a < 1 ? 2 : a < 2 ? 3 : 4;
   return k === 0 ? 'h0' : (v > 0 ? 'h-' : 'h') + k;
 };
-const heatW = v => {                                 // weekly change in %
-  if (v == null) return 'h0';
-  const a = Math.abs(v), k = a < 1 ? 0 : a < 2 ? 1 : a < 5 ? 2 : a < 10 ? 3 : 4;
-  return k === 0 ? 'h0' : (v > 0 ? 'h' : 'h-') + k;
-};
+const heatW = () => 'h0';                           // the weekly amount: neutral too
 const ago = (ser, days) => { const t = tval(ser.at(-1)[0]) - days * 864e5; let best = null; for (const p of ser) if (tval(p[0]) <= t) best = p; return best; };
 function stressStats(s) {
   const d = s.daily, w = ago(d, 7), m = ago(d, 30), y = ago(d, 365), peak = s.monthly.reduce((a, b) => b[1] > a[1] ? b : a, s.monthly[0]);
@@ -237,15 +231,19 @@ function render() {
   $('#cdsSum').innerHTML = summaryHTML();
   $('#cdsPulse').innerHTML = pulseHTML();
   $('#grid').className = 'grid rgrid cds-grid';
-  $('#grid').innerHTML = C.groups.map(cardHTML).join('');
+  // a group with no figure (AI and tech) is a line under the cards, not a whole card saying "n/a" (decision 65)
+  const na = C.groups.filter(g => g.unavailable);
+  $('#grid').innerHTML = C.groups.filter(g => !g.unavailable).map(cardHTML).join('')
+    + na.map(g => `<p class="cds-na-note" data-id="${esc(g.id)}"><b>${esc(g.short)}:</b> no figure. ${esc(g.what)}. ${esc(g.why)}</p>`).join('');
   const url = location.pathname + (sel ? '?g=' + encodeURIComponent(sel) : '');
   if (url !== location.pathname + location.search) history.replaceState(null, '', url);
 }
 function renderFresh() {
   if (!C) return;
-  const mins = Math.floor((Date.now() - C.fetched) / 60e3), ago = mins < 120 ? `${Math.max(0, mins)} min ago` : mins < 2880 ? `${Math.floor(mins / 60)} h ago` : `${Math.floor(mins / 1440)} days ago`;
+  const made = C.generated || C.fetched, ago = agoLabel(made);   // the file is rebuilt every 10 minutes (each part refetched on its own clock)
   const extra = [C.stress && `credit stress to ${dShort(C.stress.latest)}`, C.weekly && `weekly swaps to ${dShort(C.weekly.latest)}`].filter(Boolean).join(' · ');
-  const html = `<span>🕒 <b>Market size at ${esc(C.latestLabel)}</b> · half-yearly, from the BIS (published about five months after each half-year)${extra ? ` · ${extra}` : ''} · <b>not prices</b> · checked ${ago}</span>`;
+  const html = `<span>🕒 <b>Market size at ${esc(C.latestLabel)}</b> · half-yearly, from the BIS (published about five months after each half-year)${extra ? ` · ${extra}` : ''} · <b>not prices</b> · checked ${ago}${lateNote(made)}</span>`;
+  $('#fresh').classList.toggle('late', Date.now() - made >= LATE_AFTER);
   if ($('#fresh').innerHTML !== html) $('#fresh').innerHTML = html;
 }
 async function load() {
@@ -266,7 +264,7 @@ async function load() {
 const HELP = `<div class="r-help" id="cdshelp" hidden>
   <p><b>This week</b>: two fresher cards. <b>Credit stress</b> is the credit part of the US Treasury’s Office of Financial Research stress index, every US trading day: how far credit spreads are from normal (0 is normal, below 0 calm, above 0 stressed; it reached 7.6 in October 2008). <b>Index CDS, weekly</b> is the amount of index CDS reported to US regulators each week, from the CFTC, with what was traded that week.</p>
   <p><b>A credit default swap</b> is insurance against a borrower defaulting: the buyer pays a yearly fee, and the seller pays out if the government or company named fails to pay its debts. An <b>index CDS</b> insures a whole basket at once (CDX, iTraxx), and an <b>index option</b> is the right to buy or sell that insurance later at a set price.</p>
-  <p><b>What the cards show</b>: how much protection is outstanding (the notional amount insured, net of double counting between dealers), its change over six months and a year, its share of all CDS, and a line of its history. Colour is the six-month change: blue grew, red shrank. These are the Bank for International Settlements’ half-yearly figures, published about five months after each half-year.</p>
+  <p><b>What the cards show</b>: how much protection is outstanding (the notional amount insured, net of double counting between dealers), its change over six months and a year, its share of all CDS, and a line of its history. The cards stay grey: a market growing or shrinking isn’t good or bad news in itself. Only credit stress is coloured (red when above normal). These are the Bank for International Settlements’ half-yearly figures, published about five months after each half-year.</p>
   <p><b>Why no prices?</b> Live CDS prices (spreads) are paid data, and the public trade reports that US regulators require (DTCC, ICE Trade Vault) are published under terms that forbid republishing them without written permission. When the BIS doesn’t split a group out, the card says so: there’s no official breakdown by industry, so <b>AI and tech</b> has no figure, and <b>index options</b> uses the BIS’s count of all credit options.</p>
 </div>`;
 

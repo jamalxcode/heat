@@ -272,3 +272,27 @@ The OECD's service answers 500 to GitHub's servers for spells (the first refetch
 **What happened:** the EU Weekly Oil Bulletin's "latest prices" file keeps its address (and an old file name, "2026-09-21"), but its date cell changed from an Excel day number to the text "2026-12-21". The reader found no date, called the file unreadable, and the 27 EU countries dropped off the fuel page; the UK and US rows carried on.
 
 **Decision:** the reader takes the date as a number or as text (2026-12-21 or 21/12/2026). And a fuel file with a source missing or failing is refetched after an hour instead of the usual six, so a fix or a source coming back shows sooner. The review of every other source that day found them current: crypto live; forex, energy and ETFs to 24 Dec and metals to 25 Dec (markets shut for Christmas); predictions live; CDS weekly and stress within their limits; rates as in decisions 62–63 (the UK, Australia and Switzerland late at their sources).
+
+### 65. Stale-data alerts, and a slimmer, calmer page
+*26 Dec 2026: a critique of the site, then "do 1 (make it an email alert also) 2 3A 4 5 6 7".*
+
+**What happened:** prices froze from 19 to 23 Dec (decision 61). The hourly freshness check failed 80 times, but nobody was told: a failing scheduled run only shows in the Actions list. The page also kept showing old prices with a small "running late" note. Separately, the critique found the header crowded, phone tabs scrolling sideways with two and a half visible, CDS market-size cards in alarming red for a market that merely shrank, cut-off names ("United Sta…"), and faded sub-$1k prediction markets taking board space.
+
+**Decision:**
+- **Alerts.** `freshness.yml` opens a GitHub issue "Site data is stale" when the check fails **twice in a row**, so a single blip stays quiet. GitHub emails the owner about the new issue. When the check passes again, it closes the issue with a recovery comment. If the repo secret `NTFY_TOPIC` is set, it also pushes to that ntfy.sh channel, and with `ALERT_EMAIL` set ntfy emails that address too. The email address is a secret, not in the workflow: the repo is public.
+- **Stale warning on every tab.** When a page's file is an hour or more old, the refresh line turns amber and says "⚠ Updates are delayed: this is the data of <day, time>" (`lateNote` in `app/core.mjs`). This applies to the price pages, rates, CDS and predictions. Files are rebuilt every 10 minutes, so an hour means the updates have stalled.
+- **Header.**
+  - The ⚠ WIP button became a small "Beta" badge beside the title, which reopens the warning.
+  - The theme button is a ◐/☀/☾ icon whose label names the theme.
+  - The refresh time and the data credit run as one line of text.
+- **Phone tabs:** two rows of four compact tabs, so every market is in view. The figure chip is dropped on phones; the tab keeps its colour, and the figure stays in its title.
+- **CDS:** market-size cards (by group, and the weekly amount) are neutral grey: a market growing or shrinking isn't good or bad news. Only credit stress keeps red/blue, because above 0 means danger. AI and tech, which has no figure, is a line under the cards instead of an "n/a" card.
+- **Truncation:**
+  - Rates cards use short names on phones (US, UK).
+  - The 10-year column chart wraps onto a second row on phones instead of scrolling.
+  - Colour-key chips don't break ("≤ −40").
+  - Prediction titles get a third line and the full title on hover.
+- **Predictions:** markets with under $1k of interest fold into "Small markets" under the board, closed by default and remembered. Their ranks count on from the board, they are no longer faded there, and a search still shows everything in place.
+- **Small items:**
+  - "Biggest moves first" on the price pages orders tiles by the size of their move on the chosen timeframe.
+  - The About text shows its first paragraph and "Read more". The rest stays in the page, hidden rather than removed, for search engines.

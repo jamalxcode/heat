@@ -166,16 +166,22 @@ h1 { font-size: 22px; line-height: 1.15; margin: 0; letter-spacing: -0.02em; whi
 h1 .heat { font-weight: 800; background: linear-gradient(90deg, #ff9a1a, #e0301e 55%, #9b1c1c); -webkit-background-clip: text; background-clip: text; color: transparent; }
 h1 .tld { color: var(--ink-2); font-weight: 600; }
 /* when the data was refreshed: a line of text in the top bar (an amber box only when an update is running late) */
-.fresh { flex: 1 1 320px; min-width: 0; display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 12px; font-size: 12.5px; color: var(--ink-2); }
+.fresh { flex: 1 1 320px; min-width: 0; display: block; line-height: 1.45; font-size: 12.5px; color: var(--ink-2); }   /* one run of text: the data credit follows on the same line (decision 65) */
 .fresh b { color: var(--ink); }
-.fresh .cg-attr { flex: none; white-space: nowrap; font-size: 12px; color: var(--ink-2); text-decoration: none; border-bottom: 1px solid var(--axis); }
+.fresh .cg-attr { margin-left: 8px; white-space: nowrap; font-size: 12px; color: var(--ink-2); text-decoration: none; border-bottom: 1px solid var(--axis); }
 .fresh .cg-attr:hover { color: var(--ink); }
 .cg-foot a { color: inherit; }
 .fresh.late { background: color-mix(in oklab, var(--amber) 16%, var(--surface)); border: 1px solid var(--amber); border-radius: 8px; padding: 4px 10px; }
+.fr-late { color: var(--ink); }
 /* work in progress: one slim line above the page, never covering it */
 .wip { display: flex; align-items: center; gap: 8px; margin: -10px 0 10px; padding: 4px 6px 4px 10px; border-radius: 8px; font-size: 12.5px; color: var(--ink-2);
   background: color-mix(in oklab, var(--amber) 14%, var(--surface)); border: 1px solid color-mix(in oklab, var(--amber) 60%, transparent); }
 .wip[hidden] { display: none; }
+/* the "Beta" badge beside the title: reopens the warning (it replaced a ⚠ WIP button in the header, decision 65) */
+.beta-badge { flex: none; align-self: center; border: 1px solid color-mix(in oklab, var(--amber) 70%, transparent); background: color-mix(in oklab, var(--amber) 14%, var(--surface));
+  color: var(--ink); font-family: inherit; font-weight: 600; font-size: 11px; line-height: 1; letter-spacing: .02em; padding: 4px 7px; border-radius: 10px; cursor: pointer; }
+.beta-badge:hover { background: color-mix(in oklab, var(--amber) 28%, var(--surface)); }
+.btn.btn-ic { min-width: 34px; padding-left: 0; padding-right: 0; text-align: center; font-size: 15px; }
 .wip .wip-ic { color: #a66a00; font-weight: 800; }
 .wip p { margin: 0; flex: 1; min-width: 0; line-height: 1.35; }
 .wip b { color: var(--ink); }
@@ -320,7 +326,7 @@ button.sc-chip:hover, button.sc-chip[aria-expanded="true"] { box-shadow: inset 0
 .pt-chg { font-weight: 800; font-size: 13px; font-variant-numeric: tabular-nums; }
 /* a tile reads top to bottom: the question, the answer, then its chance and the money bet; text grows with the tile */
 .pt-title { font-size: 16px; font-weight: 750; line-height: 1.2; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
-.pt-full { font-size: 12px; line-height: 1.35; opacity: .86; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.pt-full { font-size: 12px; line-height: 1.35; opacity: .86; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
 .p-ico { margin-right: .3em; font-style: normal; font-size: 1.35em; line-height: 1; vertical-align: -0.12em; }
 /* on a tile the icon stands beside the headline, big enough to read the topic before the words */
 .pt-head { display: flex; align-items: flex-start; gap: 8px; min-width: 0; }
@@ -389,6 +395,9 @@ td.p-pbar b { position: relative; z-index: 1; padding-left: 4px; }
 .ptile.thin:hover, .ptile.thin:focus-visible { opacity: 1; }
 .ptile.done { opacity: .8; }
 .p-decided { margin-top: 16px; }
+.p-small { margin-top: 14px; }
+.p-small > summary { cursor: pointer; font-size: 13px; color: var(--ink-2); margin-bottom: 8px; }
+.p-small .ptile.thin { opacity: 1; }   /* in their own list they needn't be faded (decision 65: the pale cards were hard to read) */
 .p-track table { max-width: 620px; min-width: 0; } .p-track td.p-pbar i { position: absolute; top: 2px; bottom: 2px; width: 2px; margin-left: -1px; background: var(--ink); z-index: 1; } .p-tkey { margin: 4px 0 0; }
 @media (max-width: 640px) { .p-track td.p-pbar { min-width: 50px; } .p-track th, .p-track td { padding-left: 5px; padding-right: 5px; } } .p-track td.p-pbar { width: 35%; } .p-track .r-muted { font-size: 12.5px; }
 .p-decided > summary { cursor: pointer; font-size: 13px; color: var(--ink-2); margin-bottom: 8px; }
@@ -542,7 +551,7 @@ tr.r-row.done { opacity: .65; }
 #plegend .scale span { white-space: nowrap; }
 @media (max-width: 640px) {
   .grid.pgrid { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: minmax(132px, auto); }
-  .ptile.sz-l { grid-row: span 1; padding: 8px 10px; gap: 3px; } .sz-l .pt-p { font-size: 28px; } .sz-l .pt-title { -webkit-line-clamp: 2; font-size: 17px; } .pt-title { font-size: 15px; } .sz-l .pt-full { font-size: 12px; }
+  .ptile.sz-l { grid-row: span 1; padding: 8px 10px; gap: 3px; } .sz-l .pt-p { font-size: 28px; } .sz-l .pt-title { -webkit-line-clamp: 3; font-size: 17px; } .pt-title { font-size: 15px; } .sz-l .pt-full { font-size: 12px; }
   .sz-l .pt-ans { font-size: 18px; -webkit-line-clamp: 1; } .sz-l .pt-amt { font-size: 13px; } .sz-l .pt-foot { font-size: 11.5px; }
   .p-search { min-width: 0; flex: 1; }
 }
@@ -648,7 +657,8 @@ tr.r-row.done { opacity: .65; }
 /* ---------- legend ---------- */
 .legend { margin: 0 2px 10px; font-size: 12px; color: var(--ink-2); }
 .leg-line { display: flex; flex-wrap: wrap; gap: 6px 18px; align-items: center; }
-.leg-line .leg-peg { margin-left: auto; font-size: 12px; }   /* the "show stablecoins / pegged" checkbox sits on the legend line, by How to read */
+.leg-line .leg-peg { font-size: 12px; }   /* the "show stablecoins / pegged" checkbox sits on the legend line, by How to read */
+.leg-line .leg-move { margin-left: auto; font-size: 12px; }   /* Biggest moves first (decision 65), then the pegged checkbox, by How to read */
 .leg-line .leg-toggle { padding: 2px 10px; font-size: 12px; }
 /* forex: US Dollar Index bar (app/dxy.mjs) */
 .dxy { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 16px; margin: 0 0 12px; padding: 8px 14px; background: var(--surface); border: 1px solid var(--border); border-radius: 10px; font-size: 13px; }
@@ -670,6 +680,9 @@ tr.r-row.done { opacity: .65; }
 .edge-badge.weak { border-color: var(--amber); }
 .scale { display: inline-flex; flex-wrap: wrap; align-items: stretch; gap: 2px; max-width: 100%; }
 .scale > * { min-width: 40px; padding: 3px 4px; text-align: center; border-radius: 4px; color: var(--ink); font-variant-numeric: tabular-nums; font-size: 11px; }
+.scale > * { white-space: nowrap; }   /* "≤ −40" on one line (it broke over two on phones) */
+.nm-s { display: none; }
+@media (max-width: 640px) { .rtile .nm-l { display: none; } .rtile .nm-s { display: inline; } }
 .leg-item { display: inline-flex; align-items: center; gap: 6px; }
 /* phones: filter chips become one swipeable row, and the top bar, controls and scale tighten up */
 @media (max-width: 640px) {
@@ -903,6 +916,8 @@ footer .about { max-width: 820px; margin: 8px 0; color: var(--ink-2); font-size:
 footer .about h2 { font-size: 16px; margin: 0 0 6px; color: var(--ink); }
 footer .about h3 { font-size: 13.5px; margin: 12px 0 2px; color: var(--ink); }
 footer .about p { margin: 0; }
+footer .about.folded > :nth-child(n+3):not(.about-more) { display: none; }
+footer .about .about-more { margin-top: 8px; font-size: 12.5px; }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
 /* ---------- at a glance (Nov 2026) ---------- */
@@ -965,7 +980,7 @@ footer .about p { margin: 0; }
   .controls.open .ctl-more > * { min-width: 0; max-width: 100%; }
   .controls.open .ctl-more > .seg { max-width: 100%; overflow-x: auto; scrollbar-width: none; }
   .controls.open .ctl-more > .seg button { flex: none; }
-  body:not(.ctl-open) .leg-peg, body:not(.ctl-open) #legendEdge { display: none; }
+  body:not(.ctl-open) .leg-peg, body:not(.ctl-open) .leg-move, body:not(.ctl-open) #legendEdge { display: none; }
   .legend { margin-bottom: 8px; }
   .leg-line { gap: 4px 10px; }
   .leg-line .leg-toggle { padding: 2px 7px; font-size: 11px; }
@@ -1004,12 +1019,15 @@ footer .about p { margin: 0; }
 .rb-bar { display: block; height: calc(var(--h, 0) * 84px + 3px); width: 72%; max-width: 46px; border-radius: 4px 4px 1px 1px; background: var(--tint, var(--neutral)); box-shadow: inset 0 0 0 1px rgba(0,0,0,.08); }
 .rb-f { line-height: 1; height: 18px; display: flex; align-items: center; }
 .rb-s { height: 12px; font-size: 11px; line-height: 1; }
-@media (max-width: 640px) { .rb-bar { max-width: 26px; height: calc(var(--h, 0) * 50px + 3px); } .rt-y { font-size: 21px; } }
+@media (max-width: 640px) { .rb-bar { max-width: 26px; height: calc(var(--h, 0) * 50px + 3px); } .rt-y { font-size: 21px; }
+  /* every column on screen: they wrap onto a second row instead of scrolling sideways past the edge (decision 65) */
+  .rb-cols { grid-auto-flow: row; grid-template-columns: repeat(auto-fill, minmax(29px, 1fr)); gap: 8px 2px; overflow: visible; }
+  .rb-v { font-size: 10px; letter-spacing: -.02em; } }
 /* ---------- the next click (Nov 2026, round 2) ---------- */
 /* search */
 .q { font: inherit; font-size: 12.5px; padding: 4px 9px; border-radius: 8px; border: 1px solid var(--border); background: var(--surface); color: var(--ink); width: 150px; }
 .q:focus { outline: 2px solid var(--blue); outline-offset: 1px; }
-body.view-score .q, body.view-score #colorBy, body.view-score .controls .ctl, body.view-score #legendScale, body.view-score .leg-peg { display: none !important; }
+body.view-score .q, body.view-score #colorBy, body.view-score .controls .ctl, body.view-score #legendScale, body.view-score .leg-peg, body.view-score .leg-move { display: none !important; }
 /* the coin card: what it says in words, the year range, ☆ Watch */
 .d-say { margin: 2px 0 6px; font-size: 13.5px; line-height: 1.45; color: var(--ink); }
 .d-say b { font-weight: 800; }
@@ -1084,7 +1102,16 @@ body.view-score .q, body.view-score #colorBy, body.view-score .controls .ctl, bo
   body:not(.view-score) .controls:not(.open) { border: 0; background: none; padding: 0; height: 0; min-height: 0; margin: 0; }
   body:not(.view-score) .controls:not(.open) .ctl-toggle { position: absolute; right: 0; top: 7px; z-index: 3; padding: 2px 9px; font-size: 12.5px; line-height: 18px; }
   body:not(.view-score) .controls:not(.open) + .legend { margin-top: 10px; }
+  /* every market in view at once (decision 65): two rows of four compact tabs instead of a sideways scroller that
+     showed two and a half; the figure is dropped (the tab keeps its colour, the figure stays in its title) */
+  .tabs.market { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px 3px; overflow: visible; padding: 0; align-items: end; }
+  .tabs.market::after { display: none; }
+  .tabs.market a, .tabs.market a[aria-current="page"], .tabs.market a:hover { justify-content: center; min-width: 0; gap: 3px; margin-top: 0;
+    padding: 7px 2px 8px; font-size: 12px; letter-spacing: -.015em; white-space: nowrap; border-radius: 9px 9px 0 0; }
+  .tabs.market a .mk-x { display: none; }
+  .tabs.market a[aria-current="page"]::before { height: 3px; }
 }
+@media (max-width: 380px) { .tabs.market a, .tabs.market a[aria-current="page"], .tabs.market a:hover { font-size: 11px; gap: 2px; letter-spacing: -.02em; padding-left: 0; padding-right: 0; } }   /* 360px phones: "Predictions" still fits */
 /* the tabs in their figure's colour: a lighter shade of the chip's colour fills the tab (the chip stays the stronger one),
    a 2px border in a darker shade outlines it; Predictions, with no figure, stays neutral; the open tab keeps the panel's
    colour so it still joins the panel below */
@@ -1131,6 +1158,7 @@ body.view-score .q, body.view-score #colorBy, body.view-score .controls .ctl, bo
 .cds-tag { display: inline-block; margin-left: 4px; padding: 0 6px; border-radius: 9px; font-size: 11px; font-weight: 600; line-height: 17px; background: var(--surface); color: var(--ink); vertical-align: 1px; }
 .cds-pop .cds-hist .cell-heat { padding: 1px 6px; border-radius: 4px; background: var(--tint); color: var(--tint-ink); font-weight: 700; }
 .cds-pop .cds-wk { max-width: 520px; }
+.cds-na-note { grid-column: 1 / -1; margin: 2px 2px 0; font-size: 13px; color: var(--ink-2); line-height: 1.45; }
 .cds-pop .linkish { background: none; border: 0; padding: 0; color: inherit; font: inherit; font-weight: 600; text-decoration: underline; cursor: pointer; }
 </style>
 </head>
@@ -1148,14 +1176,14 @@ body.view-score .q, body.view-score #colorBy, body.view-score .controls .ctl, bo
     <div class="brand">
       <span class="logo" aria-hidden="true"><span>🔥</span></span>
       <h1 title="Crypto heatmap of the top 100 coins by market cap, stablecoins excluded"><span class="heat">heat</span><span class="tld">.sala.company</span></h1>
+      <button type="button" class="beta-badge" id="wipBtn" title="Beta: read the warning" aria-label="Beta: read the warning">Beta</button>
     </div>
     <div class="fresh" id="fresh" role="status"><span>Loading prices…</span></div>
     <div class="status">
       <span id="status"><span class="dot"></span>Starting…</span>
       <button class="btn" id="refresh" title="Fetch fresh data">↻ Refresh</button>
       <button class="btn" id="share" title="Copy a link to exactly this view (filter, timeframe, open coin…)">🔗 Link</button>
-      <button class="btn" id="theme" title="Switch theme">◐ Auto</button>
-      <button class="btn" id="wipBtn" title="Work in progress: read the warning">⚠ WIP</button>
+      <button class="btn btn-ic" id="theme" title="Theme: automatic (click to switch)" aria-label="Theme: automatic (click to switch)">◐</button>
     </div>
   </header>
 
@@ -1223,6 +1251,7 @@ body.view-score .q, body.view-score #colorBy, body.view-score .controls .ctl, bo
   <!-- Legend: one line (color scale, track-record badge); "How to read" opens the rest (remembered per browser) -->
   <div class="legend" id="legend">
     <div class="leg-line"><span id="legendScale" class="leg-item"></span><span id="legendEdge"></span>
+      <label class="check leg-move" title="Order the tiles by the size of their move, up or down, on the timeframe shown"><input type="checkbox" id="byMove"> Biggest moves first</label>
       <label class="check leg-peg" title="Include stablecoins, tokenized gold and wrapped/staked copies"><input type="checkbox" id="pegged"> Stablecoins</label>
       <button class="btn leg-toggle" id="legendToggle" aria-expanded="false" aria-controls="legendMore">ⓘ How to read</button></div>
     <div class="leg-more" id="legendMore" hidden></div>

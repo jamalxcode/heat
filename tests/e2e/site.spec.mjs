@@ -1048,6 +1048,18 @@ test.describe('rates', () => {
     await expect(pop.locator('.r-src')).toContainText('OECD');
     await expect(pop.locator('.r-chart path')).toHaveCount(1);
   });
+
+  test('an hour-old file says plainly that updates are delayed, with its date and time (decision 65)', async ({ page }) => {
+    await page.route('**/rates.json*', async route => {
+      const r = await (await route.fetch()).json();
+      r.generated = Date.now() - 3 * 864e5;                                 // three days old: a stuck update
+      await route.fulfill({ json: r });
+    });
+    await page.goto('/rates/');
+    await expect(page.locator('#fresh')).toHaveClass(/late/);
+    await expect(page.locator('#fresh .fr-late')).toContainText('Updates are delayed: this is the data of');
+    await expect(page.locator('#fresh')).toContainText('3 days ago');
+  });
 });
 
 test.describe('phone', () => {
@@ -1107,7 +1119,7 @@ test.describe('predictions', () => {
     await expect(page.locator('#pvenue button')).toHaveText([/^All/, /Polymarket/, /Kalshi/, /PredictIt/, /Manifold/]);
     await expect(page.locator('#porder button')).toHaveText(['Biggest bets', 'Surest bets', 'Close calls', 'Big movers', 'Ending soon', 'Venues disagree']);
     await expect(page.locator('#porder button[aria-pressed="true"]')).toHaveText('Biggest bets');   // the first tab mixes likely and unlikely
-    await expect.poll(() => ids(page)).toEqual(['pm:mayor', 'ks:SEN', 'pm:fed', 'pm:thin', 'pm:by', 'pm:eth', 'pi:8000']);
+    await expect.poll(() => ids(page)).toEqual(['pm:mayor', 'ks:SEN', 'pm:fed', 'pi:8000']);
     const top = page.locator('#grid > .grid .ptile').first();
     await expect(top).toHaveClass(/sz-l/);
     await expect(top).toHaveClass(/c3/);                                                            // 71%: the second-darkest shade, bold
@@ -1132,7 +1144,10 @@ test.describe('predictions', () => {
     await expect(fed.locator('.pt-chg')).toHaveText('▲ +8 pts');                                   // its move turned round
     await expect(page.locator('.ptile[data-id="pi:8000"] .pt-ans')).toHaveText('Vance');           // one named option isn't a yes/no
     await expect(page.locator('.ptile[data-id="pi:8000"] .pt-verdict')).toHaveText('Unlikely');
-    await expect(page.locator('.ptile[data-id="pm:thin"]')).toHaveClass(/thin/);
+    await expect(page.locator('#psmall .ptile[data-id="pm:thin"]')).toHaveClass(/thin/);   // under $1k: folded into Small markets
+    await expect(page.locator('#psmall')).not.toHaveAttribute('open', '');
+    await expect(page.locator('#psmall summary')).toContainText('Small markets 3');
+    expect(await ids(page, '#psmall .ptile')).toEqual(['pm:thin', 'pm:by', 'pm:eth']);   // under $1k bet, in the same order, counting on from the board
   });
 
   test('Today picks out the news; each card opens its question', async ({ page }) => {
@@ -1146,16 +1161,16 @@ test.describe('predictions', () => {
   test('the tabs ask a question: close calls, biggest bets, venues disagree', async ({ page }) => {
     await page.locator('#porder button[data-o="close"]').click();
     // mixed topics: the second politics question (mayor) counts ×0.65, so the Fed (economy) comes before it
-    await expect.poll(() => ids(page)).toEqual(['ks:SEN', 'pm:fed', 'pm:mayor', 'pm:thin', 'pm:by', 'pm:eth', 'pi:8000']);
+    await expect.poll(() => ids(page)).toEqual(['ks:SEN', 'pm:fed', 'pm:mayor', 'pi:8000']);
     await filters(page);
     await page.locator('#pmix').uncheck();                                                        // unmixed: the plain order
-    await expect.poll(() => ids(page)).toEqual(['ks:SEN', 'pm:mayor', 'pm:fed', 'pm:thin', 'pm:by', 'pm:eth', 'pi:8000']);
+    await expect.poll(() => ids(page)).toEqual(['ks:SEN', 'pm:mayor', 'pm:fed', 'pi:8000']);
     await expect(page.locator('#pfiltBtn .n')).toHaveText('1');
     await page.locator('#pmix').check();
     await expect(page).toHaveURL(/o=close/);
     // surest bets: certainty × log10(interest): mayor 71% × 6.9, Fed (70% no) × 6.2, Senate (merged) 55% × 6.6, thin, PredictIt (no money) last
     await page.locator('#porder button[data-o="sure"]').click();
-    await expect.poll(() => ids(page)).toEqual(['pm:mayor', 'pm:fed', 'ks:SEN', 'pm:thin', 'pm:eth', 'pm:by', 'pi:8000']);
+    await expect.poll(() => ids(page)).toEqual(['pm:mayor', 'pm:fed', 'ks:SEN', 'pi:8000']);
     await page.locator('#porder button[data-o="disagree"]').click();
     await expect.poll(() => ids(page)).toEqual(['ks:SEN']);
     const sen = page.locator('.ptile[data-id="ks:SEN"]');
@@ -1654,8 +1669,9 @@ test.describe('cds', () => {
   });
 
   test('its own view: six cards in the order asked for, the market as a whole above, its own search tags, nothing from outside', async ({ page }) => {
-    await expect(page.locator('#grid .cds-card')).toHaveCount(6);
-    expect(await page.locator('#grid .cds-card').evaluateAll(els => els.map(e => e.dataset.id))).toEqual(['sov', 'fin', 'nonfin', 'ai', 'index', 'options']);
+    await expect(page.locator('#grid .cds-card')).toHaveCount(5);
+    expect(await page.locator('#grid .cds-card').evaluateAll(els => els.map(e => e.dataset.id))).toEqual(['sov', 'fin', 'nonfin', 'index', 'options']);
+    await expect(page.locator('#grid .cds-na-note[data-id="ai"]')).toBeVisible();   // AI and tech: a line under the cards
     await expect(page.locator('#market a[aria-current="page"]')).toHaveText(/CDS/);
     await expect(page).toHaveTitle(/Credit Default Swap/);
     await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', 'https://heat.sala.company/cds/');
@@ -1673,16 +1689,14 @@ test.describe('cds', () => {
     const sov = page.locator('.cds-card[data-id="sov"]');
     await expect(sov.locator('.rt-y')).toHaveText('$1.13 tn');
     await expect(sov.locator('.rt-chg')).toHaveText('+21%');
-    await expect(sov).toHaveClass(/\bh\d\b/);                                  // grew: the blue side
+    await expect(sov).toHaveClass(/\bh0\b/);                                  // neutral, whether it grew or shrank
     await expect(sov).toContainText('9% of all CDS');
-    await expect(page.locator('.cds-card[data-id="nonfin"]')).toHaveClass(/\bh-\d\b/);   // shrank: the red side
+    await expect(page.locator('.cds-card[data-id="nonfin"]')).toHaveClass(/\bh0\b/);   // market size is neutral: shrinking isn't bad news (decision 65)
     await expect(page.locator('.cds-card[data-id="index"] .rt-y')).toHaveText('$7.35 tn');
     await expect(page.locator('.cds-card[data-id="options"]')).toContainText('The BIS counts all credit options together');
-    const ai = page.locator('.cds-card[data-id="ai"]');
-    await expect(ai).toContainText('n/a');
+    const ai = page.locator('.cds-na-note[data-id="ai"]');
+    await expect(ai).toContainText('AI and tech: no figure');
     await expect(ai).toContainText('doesn’t split CDS by industry');
-    await ai.click();
-    await expect(page.locator('#detail')).not.toHaveClass(/pinned/);           // nothing to open
   });
 
   test('a card opens its history, the last half-years and who holds it; a link opens it; it shares; the whole market has rating and maturity', async ({ page }) => {
@@ -1714,7 +1728,7 @@ test.describe('cds', () => {
     await expect(st).toHaveClass(/\bh\d\b/);                                   // calm: the blue side
     await expect(wk.locator('.rt-y')).toHaveText('$7.43 tn');
     await expect(wk.locator('.rt-chg')).toHaveText('−8.6%');
-    await expect(wk).toHaveClass(/\bh-\d\b/);
+    await expect(wk).toHaveClass(/\bh0\b/);                                 // the amount is neutral (decision 65)
     await expect(wk).toContainText('traded $864 bn · 11,046 trades');
     await expect(wk).toContainText('68% cleared');
     await expect(page.locator('#fresh')).toContainText('credit stress to 3 Dec · weekly swaps to 20 Nov');
@@ -1748,4 +1762,25 @@ test.describe('cds', () => {
     await page.goto('/');
     await expect(page.locator('#market a[data-m="cds"] .mk-x')).toHaveText('−0.81');
   });
+});
+
+// The slimmer page (decision 65): a Beta badge and a sun/moon theme button in the header, Biggest moves first, About folded
+test('header: Beta badge reopens the warning, the theme button is an icon; Biggest moves first; About folds', async ({ page }) => {
+  await page.goto('/');
+  await expect(tiles(page)).toHaveCount(12);
+  await expect(page.locator('#theme')).toHaveText(/^[◐☀☾]$/);
+  await expect(page.locator('#theme')).toHaveAttribute('aria-label', /^Theme: /);
+  if (await page.locator('#wip').isVisible()) await page.locator('#wipOk').click();
+  await page.locator('#wipBtn').click();
+  await expect(page.locator('#wip')).toBeVisible();
+  await expect(page.locator('#wipBtn')).toHaveText('Beta');
+  const byMove = page.locator('#byMove');
+  await byMove.check();
+  const moves = await tiles(page).evaluateAll(els => els.map(e => Math.abs(parseFloat(e.querySelector('.chg')?.textContent.replace('−', '-') || '0'))));
+  expect(moves).toEqual([...moves].sort((a, b) => b - a));
+  await byMove.uncheck();
+  const about = page.locator('footer .about').first();
+  await expect(about.locator('h3').first()).toBeHidden();
+  await about.locator('.about-more').click();
+  await expect(about.locator('h3').first()).toBeVisible();
 });

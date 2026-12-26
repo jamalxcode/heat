@@ -3,7 +3,7 @@
 // basis points, a sketch of its curve, its reading and real yield), sortable, groupable by region or shown as a table;
 // a small popup beside the card with the curve now vs a week, a month and a year ago, or ten years of its slope. A
 // separate row has the European countries the ECB covers only monthly. main.mjs starts it instead of the price pipeline.
-import { $, $$, esc, logo, M, S, store } from './core.mjs';
+import { $, $$, agoLabel, esc, LATE_AFTER, lateNote, logo, M, S, store } from './core.mjs';
 import { renderHealth } from './render.mjs';
 import { chartUrl, pick } from '/scripts/tradingview.mjs';
 import { shareButton, toggleMenu } from './share.mjs';
@@ -134,16 +134,19 @@ function flagsHTML(x) {
 function tileHTML(c) {
   const k = TFS.find(x => x[0] === tf)[1], bp = changeBp(c, k), st = STATE[c.state], old = bizDaysSince(c.date) > 2, col = colourOf(c, false);
   return `<button class="rtile ${col.cls}${c.id === sel ? ' sel' : ''}" data-id="${esc(c.id)}" data-coin="1" aria-haspopup="dialog" aria-label="${esc(`${c.name}: 10-year ${fmtY(c.y10)}, ${tf} ${fmtBp(bp)}, curve ${st?.label || 'unknown'}, real yield ${fmtReal(c.real)}${riskAria(c)}`)}">
-    <div class="rt-top"><span class="rt-name">${logoOf(c)}<b>${esc(c.name)}</b></span><span class="rt-chg">${col.corner}</span>
+    <div class="rt-top"><span class="rt-name">${logoOf(c)}<b>${nameHTML(c)}</b></span><span class="rt-chg">${col.corner}</span>
       <span class="rt-y"><span class="rt-yl">10-year</span> ${fmtY(c.y10)}</span><span class="rt-date${old ? ' old' : ''}"${old ? ' title="More than 2 business days old: this source publishes late, or didn’t update"' : ''}>${c.notRefreshed ? '⚠ ' : ''}${dayLabel(c.date)}</span></div>
     <div class="rt-bot"><span class="rt-state st-${esc(c.state || 'none')}">${st ? `<span class="st-ico" aria-hidden="true">${st.icon}</span> ${st.label}` : '—'}</span>${curveSpark(c)}<span class="rt-slope" title="10-year minus ${shortLabel(c)}, in percentage points">10y−${shortTag(c)} ${fmtPP(c.slope).replace(' pp', '')}</span></div>
     ${flagsHTML(c)}
   </button>`;
 }
+// a card's name, with a short form that phones show instead (decision 65: "United Sta…" was cut off)
+const SHORT_NAME = { us: 'US', uk: 'UK', ea: 'Euro area', za: 'S. Africa', nl: 'Netherl.' };
+const nameHTML = x => SHORT_NAME[x.id] && SHORT_NAME[x.id] !== x.name ? `<span class="nm-l">${esc(x.name)}</span><span class="nm-s" aria-hidden="true">${esc(SHORT_NAME[x.id])}</span>` : esc(x.name);
 function mTileHTML(m) {
   const col = colourOf(m, true);
   return `<button class="rtile mtile ${col.cls}${m.id === sel ? ' sel' : ''}" data-id="${esc(m.id)}" data-coin="1" aria-haspopup="dialog" aria-label="${esc(`${m.name}: 10-year ${fmtY(m.y10)} in ${monthLabel(m.month, true)}, ${fmtBp(m.chg1m)} on the month, real yield ${fmtReal(m.real)}${riskAria(m)}`)}">
-    <div class="rt-top"><span class="rt-name">${logoOf(m)}<b>${esc(m.name)}</b></span><span class="rt-chg">${col.corner}</span>
+    <div class="rt-top"><span class="rt-name">${logoOf(m)}<b>${nameHTML(m)}</b></span><span class="rt-chg">${col.corner}</span>
       <span class="rt-y"><span class="rt-yl">10-year</span> ${fmtY(m.y10)}</span><span class="rt-date">${m.notRefreshed ? '⚠ ' : ''}${monthLabel(m.month)}</span></div>
     <div class="rt-bot"><span>${m.vsDE != null ? `vs 🇩🇪 ${fmtPP(m.vsDE)}` : m.src === 'OECD' ? 'OECD, monthly' : 'not in the euro'}</span>${monthSpark(m)}<span class="rt-slope">1y ${fmtBp(m.chg12m)}</span></div>
     ${flagsHTML(m)}
@@ -410,10 +413,11 @@ function switchTab(tab) {
 
 function renderFresh() {
   if (!R) return;
-  const mins = Math.floor((Date.now() - R.generated) / 60e3), ago = mins < 1 ? 'just now' : mins < 120 ? `${mins} min ago` : `${Math.floor(mins / 60)} h ago`;
+  const ago = agoLabel(R.generated);
   const latest = R.countries.map(c => `${c.badge} ${dayLabel(c.date)}`).join(' · ');
   const eu = R.monthly?.length ? ` · Europe monthly: ${monthLabel(R.monthly[0].month)}` : '';
-  const html = `<span>🕒 <b>Official closing yields</b>, published once a business day · <b>not real-time</b><span class="fr-more"> · latest: ${latest}${eu}</span> · checked ${ago}</span>`;   // phones drop the list of dates
+  const html = `<span>🕒 <b>Official closing yields</b>, published once a business day · <b>not real-time</b><span class="fr-more"> · latest: ${latest}${eu}</span> · checked ${ago}${lateNote(R.generated)}</span>`;   // phones drop the list of dates
+  $('#fresh').classList.toggle('late', Date.now() - R.generated >= LATE_AFTER);
   if ($('#fresh').innerHTML !== html) $('#fresh').innerHTML = html;
 }
 

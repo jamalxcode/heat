@@ -355,7 +355,9 @@ export function renderMap(list) {
 }
 
 export function renderGrid() {
-  const list = visibleCoins();
+  let list = visibleCoins();
+  // "Biggest moves first" (decision 65): the tiles in order of the size of their move, up or down, on the chosen timeframe
+  if (S.byMove && S.view === 'grid') list = [...list].sort((a, b) => Math.abs(chgOf(b, S.colorBy) ?? 0) - Math.abs(chgOf(a, S.colorBy) ?? 0));
   if (S.view === 'map') { if (!list.length) { $('#grid').innerHTML = emptyHTML(); return; } renderMap(list); return; }
   $('#mapNote')?.remove();
   if (!list.length) { $('#grid').innerHTML = emptyHTML(); return; }
@@ -374,7 +376,7 @@ export function updateCoin(c) {
   const el = $(`.tile[data-id="${CSS.escape(c.id)}"]`);
   // with a filter on, a coin can start or stop matching when its numbers update: redraw the grid
   if (S.filter !== 'all' && S.view === 'grid' && !!el !== match(S.ind[c.id], S.filter)) { scheduleGrid(); return; }
-  if (S.view === 'map') { scheduleGrid(); return; }        // a map tile's place depends on the others: redraw the map
+  if (S.view === 'map' || S.byMove) { scheduleGrid(); return; }   // a map tile's place, or its place by size of move, depends on the others: redraw
   if (el) {
     const tmp = document.createElement('div');
     tmp.innerHTML = tileHTML(c);

@@ -12,6 +12,7 @@ on:
 permissions:
   contents: read
   actions: write      # to cancel a deploy GitHub left stuck (below)
+  issues: write       # the alert: an issue opened when the data is stale, closed when it recovers (GitHub emails both)
 
 jobs:
   check:
@@ -39,4 +40,40 @@ jobs:
               gh run cancel "$id" -R "$GITHUB_REPOSITORY" || true
             fi
           done
-      - run: node scripts/check-fresh.mjs https://heat.sala.company
+      - id: fresh
+        continue-on-error: true
+        run: node scripts/check-fresh.mjs https://heat.sala.company 2>&1 | tee fresh.txt; exit ${PIPESTATUS[0]}
+
+      # Alerts (decision 65). Two failed checks in a row open one issue, "Site data is stale" (GitHub emails the
+      # owner); the first good check after that comments and closes it (another email). Optional phone push and
+      # direct email through ntfy.sh: set the NTFY_TOPIC secret (a hard-to-guess channel name to subscribe to in the
+      # ntfy app) and ALERT_EMAIL; the address stays out of this public repository.
+      - name: Alert when the data is stale, and when it recovers
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
+          ALERT_EMAIL: ${{ secrets.ALERT_EMAIL }}
+          OUTCOME: ${{ steps.fresh.outcome }}
+        run: |
+          title="Site data is stale"
+          open=$(gh issue list -R "$GITHUB_REPOSITORY" --state open --search "in:title \"$title\"" --json number --jq '.[0].number // empty')
+          push() {   # $1 title, $2 message
+            [ -n "$NTFY_TOPIC" ] || return 0
+            curl -s -m 20 -H "Title: $1" -H "Tags: fire" ${ALERT_EMAIL:+-H "Email: $ALERT_EMAIL"} -d "$2" "https://ntfy.sh/$NTFY_TOPIC" > /dev/null || true
+          }
+          body=$(grep -E '^::error::' fresh.txt | sed 's/^::error:://' | head -5)
+          if [ "$OUTCOME" = "failure" ]; then
+            # the check before this one: failed too? (one failure can be a blip)
+            prev=$(gh run list -R "$GITHUB_REPOSITORY" --workflow freshness.yml --status completed --limit 1 --json conclusion --jq '.[0].conclusion')
+            if [ -z "$open" ] && [ "$prev" = "failure" ]; then
+              printf 'The hourly freshness check failed twice in a row: heat.sala.company is showing old data.\n\n```\n%s\n```\n\nRun: %s\n\nThis issue closes by itself when the data is fresh again.' \
+                "${body:-$(tail -20 fresh.txt)}" "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" > issue.md
+              gh issue create -R "$GITHUB_REPOSITORY" --title "$title" --body-file issue.md
+              push "heat.sala.company: data is stale" "${body:-the freshness check failed twice in a row}"
+            fi
+            exit 1
+          elif [ -n "$open" ]; then
+            gh issue close "$open" -R "$GITHUB_REPOSITORY" --comment "Fresh again: the check passed at $(date -u '+%d %b %H:%M UTC')."
+            push "heat.sala.company: data is fresh again" "The freshness check passed."
+          fi

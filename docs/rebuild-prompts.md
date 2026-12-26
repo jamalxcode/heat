@@ -200,7 +200,10 @@ These 35 prompts cover everything we built, up to 8 Dec 2026. Paste them in orde
 ### 34. The CDS tab shows the credit stress
 > Make the CDS tab show the daily credit stress: the level itself, red above 0 and blue below in the card's steps, with a title saying what it is and when. Fall back to the six-month change when there's no stress figure yet.
 
-### 35. Status checks (repeat as needed)
+### 35. Alerts and a calmer page
+> Alert me when the live data goes stale: a GitHub issue after two failed freshness checks in a row (closed on recovery), plus an optional ntfy.sh push and email, with the address kept in a secret. Show a plain "updates are delayed: this is the data of …" note on every tab once its file is an hour old. Slim the header (Beta badge, sun/moon theme icon, one refresh line), show the phone tabs in two rows of four, colour CDS market size neutrally (only credit stress is red/blue), fix cut-off names and charts on phones, fold prediction markets under $1k into "Small markets", add "Biggest moves first", and fold the About text behind "Read more".
+
+### 36. Status checks (repeat as needed)
 > Status check on heat.sala.company: scheduled and manual runs over the last 24 hours, refresh gaps, data age, the latest scorecard and tuner decision, failures, and anything to sync to GitHub.
 
 ---

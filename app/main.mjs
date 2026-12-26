@@ -1,7 +1,7 @@
 // heat.sala.company page script: main (split from index.html; see app/main.mjs for the order things start in)
 import * as SIG from '/signals.mjs';
 import { applyEdge, applyParams, renderAll, renderCounts, renderFooter, renderHealth, renderXM } from './render.mjs';
-import { $, DAY, fmtWait, linkedCoin, LIVE_EVERY, M, MARKETS_TTL, REFRESH_MIN, S, setStatus, SNAPSHOT_GRACE, SNAPSHOT_MAX_AGE, SNAPSHOT_RETRY, store } from './core.mjs';
+import { $, agoLabel, DAY, fmtWait, lateNote, whenLabel, linkedCoin, LIVE_EVERY, M, MARKETS_TTL, REFRESH_MIN, S, setStatus, SNAPSHOT_GRACE, SNAPSHOT_MAX_AGE, SNAPSHOT_RETRY, store } from './core.mjs';
 import { loadScorecard } from './scorecard.mjs';
 import { applyHist, buildBench, pickCoins } from './data.mjs';
 import { openLinked } from './interact.mjs';   // hover, clicks, switches and keyboard: sets up its listeners when loaded
@@ -57,13 +57,19 @@ export function renderFresh(now) {
   const el = $('#fresh');
   if (!S.updated) return;
   const age = now - S.updated, mins = Math.floor(age / 60e3);
-  const tm = new Date(S.updated).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
-  const ago = mins < 1 ? 'just now' : mins === 1 ? '1 min ago' : mins < 120 ? `${mins} min ago` : `${Math.floor(mins / 60)} h ago`;
+  const tm = whenLabel(S.updated, now), ago = agoLabel(S.updated, now);
   const late = age > REFRESH_MIN * 2.5 * 60e3;
   const next = S.busy ? 'refreshing now' : S.nextAuto > now ? `next in ~${Math.max(1, Math.ceil((S.nextAuto - now) / 60e3))} min` : 'checking for new prices';
   el.classList.toggle('late', late);
   let html = M.fresh({ tm, ago, next, late, refreshMin: REFRESH_MIN, rateDate: S.rateDate, latestDate: S.latestDate });   // includes the data credit
   html = html.replace(` · ${next}`, `<span class="fr-next"> · ${next}</span>`);   // phones drop the countdown to keep this to a line or two
+  const note = lateNote(S.updated, now);                       // an hour or more old: say plainly whose data this is (decision 65)
+  if (note) {
+    html = html.replace(/ · <b>⚠ [^<]*<\/b>/, '');
+    const end = html.lastIndexOf('</span>');                   // the end of the text, before the data credit
+    html = html.slice(0, end) + note + html.slice(end);
+    el.classList.add('late');
+  }
   if (el.innerHTML !== html) el.innerHTML = html;
 }
 

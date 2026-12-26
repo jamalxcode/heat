@@ -6,9 +6,10 @@ How the site **looks, reads and behaves**. Data rules are in [`BUSINESS-RULES.md
 
 - **Data before controls.** On a phone the first tiles start in the **top third** of the screen; on a 13-inch laptop in the **top 40%** (the market tabs take a row) [36, 50].
 - **Every price page has a headline** above the tiles: typical move (weighted by market cap on crypto, the median elsewhere), ▲ up / ▼ down with a split bar, best and worst (each opens its card) [30].
-- **The warning is one slim line** above the page on a first visit, never a card over it [35].
+- **The warning is one slim line** above the page on a first visit, never a card over it [35]; afterwards a small **Beta** badge beside the title reopens it, and the theme button is a ◐/☀/☾ icon [65].
+- **Stale data is said plainly:** once a page's file is an hour old, its refresh line turns amber and says "⚠ Updates are delayed: this is the data of <day, time>" [65].
 - **The market tabs** (eight: Crypto, Forex, Metals, Energy, ETFs, Rates, CDS, Predictions) are folder tabs on their own row: 15px, the open page's tab raised in the panel's colour with a flame strip, joined to the panel below; the others filled with a lighter shade of their figure's colour, outlined 2px, lifting on hover. Predictions (no figure) stays neutral [50, 51].
-- **Phones:** tabs scroll sideways, with the open tab brought into view [58]; ⚙ View (beside the colour key) opens the rest of the controls in a panel joined to the open tab; nothing in that panel may run past the screen edge [36, 46].
+- **Phones:** the tabs sit in two rows of four, every market in view, without the figure chip [65]; ⚙ View (beside the colour key) opens the rest of the controls in a panel joined to the open tab; nothing in that panel may run past the screen edge [36, 46].
 - **No sideways scrolling of the page**, on any page, at phone width.
 
 ## Colour
@@ -33,6 +34,9 @@ How the site **looks, reads and behaves**. Data rules are in [`BUSINESS-RULES.md
 - **Map view** (crypto, ETFs): area by the square root of the size, a note under the map says so [32].
 - **The coin card:** words first, then the numbers; two columns that fit a **13-inch** screen (720px); a bottom sheet on phones; ☆ Watch in its header [24, 42].
 - **Chart labels never overprint:** stop labels 11px apart; a price-scale number near one is dropped [45].
+- **CDS market size is neutral grey**; only credit stress is red/blue, because above normal is a real danger sign. A group with no figure is a line of text, not a card [65].
+- **Nothing important is cut off on a phone:** short country names on rates cards, the column chart wraps, colour-key chips stay on one line, and prediction titles have three lines plus the full title on hover [65].
+- **Predictions under $1k** fold into "Small markets" under the board [65]. **Biggest moves first** orders price tiles by the size of their move [65]. The About text shows one paragraph, then "Read more" [65].
 - **CDS page**: "This week" (credit stress, daily; index CDS, weekly) above "By group" (BIS, half-yearly), so the freshest figures come first [59]. Credit stress is red when above normal, blue when calm, on the card and on the CDS tab, which shows the stress level itself [60]. **CDS cards** lead with the amount outstanding and the six-month change; a group the data can't show (AI and tech) stays on the page as a greyed card that says why, never silently missing [57].
 - **Rates cards** lead with the 10-year yield and its move; only the unusual (High risk, yield below inflation) on the card; a column chart of every yield above them [37].
 - **Prediction tiles:** answer and chance stacked under the question; 2×2 tiles only with something to fill them; money bet today in the header chip [9–11]. The news (Today, since your visit, just decided) is **one row** of small cards [38].

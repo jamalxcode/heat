@@ -501,11 +501,17 @@ $('#view button[data-v="map"]').hidden = !M.sizeBy;     // Map: crypto (market c
 if (!M.scorecard) {                                  // metals: too few assets to score, so no Scorecard view
   $('#view button[data-v="score"]').hidden = true;
 }
+$('#byMove').checked = !!S.byMove;
+$('#byMove').addEventListener('change', e => { S.byMove = e.target.checked; savePrefs(); renderAll(); });
 $('#pegged').checked = S.pegged;
 $('#pegged').addEventListener('change', e => { S.pegged = e.target.checked; savePrefs(); pickCoins(); renderAll(); applyHist(); done(); });
 
-export const THEMES = ['', 'light', 'dark'], THEME_LABEL = { '': '◐ Auto', light: '☀ Light', dark: '☾ Dark' };
-export const applyTheme = th => { if (th) document.documentElement.dataset.theme = th; else delete document.documentElement.dataset.theme; $('#theme').textContent = THEME_LABEL[th]; };
+export const THEMES = ['', 'light', 'dark'], THEME_LABEL = { '': '◐', light: '☀', dark: '☾' }, THEME_WORD = { '': 'automatic', light: 'light', dark: 'dark' };
+export const applyTheme = th => {
+  if (th) document.documentElement.dataset.theme = th; else delete document.documentElement.dataset.theme;
+  const b = $('#theme'), t = `Theme: ${THEME_WORD[th]} (click to switch)`;
+  b.textContent = THEME_LABEL[th]; b.title = t; b.setAttribute('aria-label', t);
+};
 applyTheme(prefs.theme || '');
 $('#theme').addEventListener('click', () => { const cur = document.documentElement.dataset.theme || ''; applyTheme(THEMES[(THEMES.indexOf(cur) + 1) % 3]); savePrefs(); });
 
@@ -521,4 +527,13 @@ $('#wipOk').addEventListener('click', hideWip);
 $('#wipMore').addEventListener('click', () => setWipMore(true));
 $('#wipBtn').addEventListener('click', () => ($('#wip').hidden ? showWip(true) : hideWip()));
 if (!(Date.now() - (store.get('hm.wip') || 0) < WIP_AGAIN)) showWip();
+
+// The About text under the page: its heading and first paragraph, then "Read more" (decision 65). The rest stays in
+// the page (hidden, not removed), so it is still the visible FAQ text search engines read once opened.
+for (const ab of $$('footer .about')) {
+  if (ab.children.length < 4) continue;
+  ab.classList.add('folded');
+  ab.insertAdjacentHTML('beforeend', '<button type="button" class="btn about-more" aria-expanded="false">Read more about this page</button>');
+  ab.querySelector('.about-more').addEventListener('click', e => { ab.classList.remove('folded'); e.currentTarget.remove(); });
+}
 

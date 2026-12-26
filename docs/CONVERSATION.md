@@ -52,6 +52,18 @@ Then **"show the question asked followed by the link, not just a url, so it's cl
 
 **"Make the CDS tab show the daily credit stress."** The tab now shows the level (−0.81, blue for calm) instead of the half-yearly change. Decision 60, prompt 34.
 
+## 12. Alerts and a calmer page (26 Dec)
+
+**"Critique heat.sala.company"**, then **"do 1 (make it an email alert also) 2 3A 4 5 6 7"**:
+- Stale data now opens a GitHub issue, which GitHub emails about. An ntfy push and email follow once the secrets are set.
+- Every tab says plainly when its data is an hour or more old.
+- The header is slimmer and the phone tabs fit in two rows.
+- CDS market size is grey.
+- Small prediction markets fold away.
+- Cut-off text is fixed.
+
+Decision 65, prompt 35.
+
 ## How the session worked
 
 - Every change went to the session's `claude/...` branch, through unit and browser tests on GitHub, then to `main` (which deploys live).
