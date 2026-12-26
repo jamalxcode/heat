@@ -1,0 +1,16 @@
+# TEMPORARY (Dec 2026): prints what each rates source answers from a runner. Prints only. Delete after.
+name: Rates source check (temporary)
+on:
+  push:
+    branches: [claude/loving-volta-itm6nr]
+    paths: [.github/workflows/rates-probe.yml, .github/probe/**]
+permissions: { contents: read }
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with: { node-version: 22 }
+      - run: timeout 400 node .github/probe/rates.mjs
