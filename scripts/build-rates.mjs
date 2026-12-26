@@ -631,7 +631,16 @@ async function fetchMonthly(fetchFn, today) {
 export async function build({ prev = null, log = console.log, now = Date.now(), fetchFn = fetch, force = false } = {}) {
   const same = prev?.market === 'rates' && prev?.fmt === FMT;
   const ids = COUNTRIES.map(c => c.id).join(',');           // a market added or removed: fetch now, don't wait for REFETCH
-  if (same && !force && prev.ids === ids && prev.layout === LAYOUT && now - (prev.fetched || 0) < REFETCH) return { ...prev, generated: now };
+  if (same && !force && prev.ids === ids && prev.layout === LAYOUT && now - (prev.fetched || 0) < REFETCH) {
+    // the OECD often answers 500 to shared cloud servers for a while: while China is in neither row, ask it again on
+    // every run rather than waiting for the next full refetch (decision 63)
+    if (prev.countries.some(c => c.id === 'cn') || prev.monthly?.some(m => m.id === 'cn')) return { ...prev, generated: now };
+    try {
+      const cn = await fetchChinaMonthly(fetchFn, Math.floor(now / DAY));
+      log(`Rates: China (OECD) to ${cn.month}, added between refetches`);
+      return { ...prev, generated: now, monthly: [...(prev.monthly || []), cn] };
+    } catch (e) { log(`Rates: China monthly still missing (${e.message})`); return { ...prev, generated: now }; }
+  }
   const today = Math.floor(now / DAY), out = [], failed = [];
   const prevOf = id => same ? prev.countries.find(c => c.id === id) : null;
   // every market at once (each source is a different server); the list keeps COUNTRIES' order

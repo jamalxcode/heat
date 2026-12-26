@@ -264,6 +264,8 @@ Why the project works the way it does. Add new decisions at the end, and keep ea
 
 **Decision:** while China's daily curve is missing, the OECD's monthly figure (the 10-year yield, monthly average, about two months behind) goes in the monthly row, labelled as OECD, with no curve, Germany gap or risk tag. If the OECD fails, the last figures stay, marked. If ChinaBond answers again, the daily card comes back and the monthly one goes. Written permission from CFETS or ChinaBond (dataservice@chinabond.com.cn) would allow a daily source again (decision 21).
 
+The OECD's service answers 500 to GitHub's servers for spells (the first refetch after release got three 500s; ten minutes later every request worked), so while China is in neither row the OECD is asked again on every run, between the 3-hourly full refetches.
+
 ### 64. EU fuel: the bulletin's date became text; a failing source is retried after an hour
 *26 Dec 2026: "review all pulls, and see that they are up to date for all data."*
 

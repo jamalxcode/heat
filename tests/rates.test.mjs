@@ -364,3 +364,22 @@ test('China, monthly: only when the daily curve is missing; the last figures kep
   assert.deepEqual(chinaMonthlyRow(false, null, last, now), { ...last, notRefreshed: true, failedSince: now }, 'OECD down: the last figures');
   assert.equal(chinaMonthlyRow(false, null, null, now), null);
 });
+
+test('China, monthly: between full refetches, asked for again on every run while it is missing', async () => {
+  const { build, COUNTRIES } = await import('../scripts/build-rates.mjs');
+  const now = Date.parse('2026-12-26T06:30:00Z');
+  const ok = await build({ prev: null, force: true, fetchFn: async () => new Response('', { status: 500 }), log: () => {}, now }).catch(e => e.message);
+  assert.equal(ok, 'no yield curve source answered', 'nothing answers: the build fails, so the workflow republishes the last file');
+  // a fresh file (fetched 10 minutes ago) without China: only the OECD is asked
+  const file = { v: 1, fmt: 1, layout: 4, market: 'rates', ids: COUNTRIES.map(c => c.id).join(','), fetched: now - 6e5, generated: now - 6e5, countries: [{ id: 'us' }], monthly: [{ id: 'fr', month: '2026-11' }] };
+  const asked = [];
+  const fetchFn = async url => { asked.push(url); return new Response('TIME_PERIOD,OBS_VALUE\n2026-09,1.68\n2026-10,1.65\n'); };
+  const r = await build({ prev: file, fetchFn, log: () => {}, now });
+  assert.equal(asked.length, 1); assert.match(asked[0], /sdmx\.oecd\.org.*CHN\.M\.IRLT/);
+  assert.deepEqual(r.monthly.map(m => m.id), ['fr', 'cn']);
+  assert.equal(r.fetched, file.fetched, 'the full refetch still waits its three hours');
+  // China there already: nothing asked
+  asked.length = 0;
+  await build({ prev: { ...r, fetched: now - 6e5 }, fetchFn, log: () => {}, now });
+  assert.equal(asked.length, 0);
+});
