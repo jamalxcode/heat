@@ -1,11 +1,6 @@
-// TEMPORARY: run the rates build with a fetch that prints each answer's status, size and last lines. Prints only.
+// TEMPORARY: run the rates build on the live rates.json, as the deploy does, and print each market's date. Prints only.
 import { build } from '../../scripts/build-rates.mjs';
-const fetchFn = async (url, opts) => {
-  const r = await fetch(url, opts); const buf = Buffer.from(await r.arrayBuffer());
-  const t = buf.toString('utf8'); const ct = r.headers.get('content-type') || '';
-  const tail = /json|csv|text|plain/.test(ct) ? t.trim().split('\n').slice(-3).join(' | ').slice(-400) : `(${ct})`;
-  console.log(`\n# ${r.status} ${buf.length}B ${url.slice(0, 160)}\n  ${tail}`);
-  return new Response(buf, { status: r.status, headers: r.headers });
-};
-const out = await build({ force: true, fetchFn, log: s => console.log('LOG', s.slice(0, 1500)) });
-for (const c of out.countries) console.log(c.id, c.date, c.y10);
+const prev = await (await fetch('https://heat.sala.company/rates.json')).json();
+console.log('live:', prev.countries.map(c => `${c.id} ${c.date}`).join(' · '));
+const out = await build({ prev, force: true, log: s => console.log('LOG', s.slice(0, 300)) });
+console.log('now: ', out.countries.map(c => `${c.id} ${c.date}`).join(' · '));

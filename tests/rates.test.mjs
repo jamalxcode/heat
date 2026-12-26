@@ -1,7 +1,7 @@
 // Unit tests for the rates page data (scripts/build-rates.mjs). Run: node --test tests/
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { COUNTRIES, interp, parseUS, parseECB, parseBoE, parseMOF, parseBoC, parseRBA, parseBBK, parseSNB, parseNB, mergeSeries, mergeSARB, parseTesouro, parseChinaBond, parseFBIL, unzipEntries, parseIRS, summarizeMonthly, daysFromSummary, EU_MONTHLY, parseEurostat, parseOECD, parseJapanCPI, summarize, slopeState, build, riskOf, riskLevel, dailyRisk } from '../scripts/build-rates.mjs';
+import { recentMissing, COUNTRIES, interp, parseUS, parseECB, parseBoE, parseMOF, parseBoC, parseRBA, parseBBK, parseSNB, parseNB, mergeSeries, mergeSARB, parseTesouro, parseChinaBond, parseFBIL, unzipEntries, parseIRS, summarizeMonthly, daysFromSummary, EU_MONTHLY, parseEurostat, parseOECD, parseJapanCPI, summarize, slopeState, build, riskOf, riskLevel, dailyRisk } from '../scripts/build-rates.mjs';
 import { health } from '../scripts/health.mjs';
 import { dayNum, DAY } from '../scripts/build-forex.mjs';
 import { deflateRawSync } from 'node:zlib';
@@ -333,4 +333,12 @@ test('health: each market has its own allowance before it counts as late (weekly
   assert.equal(row([{ badge: 'CH', date: '2026-08-20', lateAfter: 35 }]).state, 'down');
   assert.equal(row([{ badge: 'US', date: '2026-09-25' }]).state, 'down', 'default: 7 days');
   assert.equal(COUNTRIES.find(c => c.id === 'ch').lateAfter, 35);
+});
+
+test('India and China: the last weekdays not held are asked for, even when an older day is (they lagged three days)', () => {
+  const thu = dayNum('2026-12-24'), tue = dayNum('2026-12-22');
+  const days = new Map([[tue, [[10, 7.26]]], [tue - 1, [[10, 7.2]]]]);   // held: Mon 21 and Tue 22
+  assert.deepEqual(recentMissing(days, thu + 1), [thu + 1, thu, thu - 1, tue - 4], 'Fri 25, Thu 24, Wed 23 and Fri 18; not Tue 22 or Mon 21, not the weekend');
+  days.set(thu, [[10, 7.25]]); days.set(thu - 1, [[10, 7.25]]); days.set(thu + 1, [[10, 7.25]]); days.set(tue - 4, [[10, 7.2]]);
+  assert.deepEqual(recentMissing(days, thu + 1), [], 'all held: nothing more');
 });

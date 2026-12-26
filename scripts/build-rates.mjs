@@ -280,6 +280,15 @@ async function riksbank(id, from, fetchFn) {
   throw new Error(`Riksbank ${id}: still rate-limited`);
 }
 const sarb = (code, from, to, fetchFn) => getText(`https://custom.resbank.co.za/SarbWebApi/WebIndicators/Shared/GetTimeseriesObservations/${code}/${from}/${to}`, fetchFn).then(JSON.parse);
+// The last five weekdays up to `latest` that the history doesn't hold exactly: asked for on every run. The other wants
+// count a day as held when any of the three days before it is (so holidays aren't asked for again and again), which on
+// its own skipped every new day until it was four days old: India sat two or three days behind (decision 62).
+const weekdayOf = d => { const w = new Date(d * DAY).getUTCDay(); return w === 6 ? d - 1 : w === 0 ? d - 2 : d; };
+export function recentMissing(days, latest) {
+  const out = [];
+  for (let d = latest; out.length < 5 && d > latest - 8; d--) if (weekdayOf(d) === d && !days.has(d)) out.push(d);
+  return out;
+}
 const FETCH = {
   async us(fetchFn, today, { from = today - SERIES_DAYS - 10 } = {}) {
     const y = new Date(today * DAY).getUTCFullYear(), out = new Map();
@@ -347,7 +356,7 @@ const FETCH = {
     for (const d of [latest, latest - 7, latest - 30, latest - 365].map(weekday)) if (!full(d)) want.push(d);
     for (let d = latest - 1; d >= latest - 42; d--) if (weekday(d) === d && !any(d)) want.push(d);
     for (let k = 49; k <= SERIES_DAYS; k += 7) { const d = weekday(latest - k); if (!any(d)) want.push(d); }
-    const todo = [...new Set(want)].slice(0, 30);
+    const todo = [...new Set([...recentMissing(days, latest), ...want])].slice(0, 30);
     let got = 0;
     for (let i = 0; i < todo.length; i += 10) {
       const url = `https://yield.chinabond.com.cn/cbweb-mn/yc/searchYc?xyzSelect=txy&&workTimes=${todo.slice(i, i + 10).map(isoDay).join(',')}&&dxbj=0&&qxll=0,&&yqqxN=N&&yqqxK=K&&ycDefIds=2c9081e50a2f9606010a3068cae70001,&&wrjxCBFlag=0&&locale=en_US`;
@@ -378,7 +387,7 @@ const FETCH = {
     const wantAny = [];
     for (let k = 1; k <= 14; k++) wantAny.push(weekday(latest - k));
     for (let k = 21; k <= 371; k += 7) wantAny.push(weekday(latest - k));
-    const todo = [...new Set([...wantFull.filter(d => !full(d)), ...wantAny.filter(d => !any(d))])].slice(0, 14);
+    const todo = [...new Set([...recentMissing(days, latest), ...wantFull.filter(d => !full(d)), ...wantAny.filter(d => !any(d))])].slice(0, 14);
     let got = 0;
     for (const d of todo) {
       const r = await getDay(d) || await getDay(weekday(d - 1));
