@@ -14,3 +14,5 @@ jobs:
       - uses: actions/setup-node@v5
         with: { node-version: 22 }
       - run: node .github/probe/oecd.mjs
+      - run: PREV_URL=https://heat.sala.company/rates.json node scripts/build-rates.mjs out.json | grep -E "China|Rates: (us|FBIL)" | cut -c1-300
+      - run: node .github/probe/oecd.mjs
