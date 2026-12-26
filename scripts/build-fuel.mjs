@@ -22,6 +22,7 @@ export const EU = {
   Malta: ['mt', '🇲🇹'], Netherlands: ['nl', '🇳🇱'], Poland: ['pl', '🇵🇱'], Portugal: ['pt', '🇵🇹'], Romania: ['ro', '🇷🇴'], Slovakia: ['sk', '🇸🇰'],
   Slovenia: ['si', '🇸🇮'], Spain: ['es', '🇪🇸'], Sweden: ['se', '🇸🇪'],
 };
+const EU_IDS = new Set(Object.values(EU).map(x => x[0]));
 // US refined-product spot prices (EIA, daily, dollars per gallon)
 export const SPOT = [
   ['DDFUELNYH', 'Diesel (ULSD)', 'New York Harbor'], ['DDFUELUSGULF', 'Diesel (ULSD)', 'US Gulf Coast'], ['DDFUELLA', 'Diesel (ULSD)', 'Los Angeles'],
@@ -88,7 +89,7 @@ function row(id, name, flag, region, cur, unit, src, srcUrl, hist, fx) {
 export async function build({ prev = null, forex = null, log = console.log, now = Date.now(), fetchFn = fetch, force = false } = {}) {
   const same = prev?.v === 1 && prev?.fmt === FMT;
   // a source missing or failing in the last file is tried again after an hour, not the usual six (decision 64)
-  const gap = same && (!prev.pump?.some(p => p.region === 'Europe') || [...(prev.pump || []), ...(prev.spot || [])].some(p => p.notRefreshed)) ? 36e5 : REFETCH;
+  const gap = same && (!prev.pump?.some(p => EU_IDS.has(p.id)) || [...(prev.pump || []), ...(prev.spot || [])].some(p => p.notRefreshed)) ? 36e5 : REFETCH;
   if (same && !force && now - (prev.fetched || 0) < gap) return { ...prev, generated: now };
   const fx = fxFrom(forex), today = Math.floor(now / DAY), failed = [], pump = [], prevPump = id => same ? prev.pump.find(p => p.id === id) : null;
   const keepOld = id => { const p = prevPump(id); if (p) pump.push({ ...p, notRefreshed: true }); };

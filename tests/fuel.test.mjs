@@ -84,6 +84,8 @@ test('build: dollars per litre, the week’s change, history kept between runs, 
   assert.equal((await later(0.5 * h)).fetched, down.fetched, 'half an hour on: kept');
   assert.ok((await later(1.5 * h)).fetched > down.fetched, 'an hour and a half on: asked again');
   assert.equal((await build({ prev: next, forex, now: next.fetched + 2 * h, fetchFn: files(0, false), log: () => {} })).fetched, next.fetched, 'all well: six hours');
+  const noEU = { ...next, pump: next.pump.filter(p => p.id === 'uk' || p.id === 'us') };   // the UK row is in Europe too
+  assert.ok((await build({ prev: noEU, forex, now: next.fetched + 2 * h, fetchFn: files(46300), log: () => {} })).fetched > next.fetched, 'EU countries missing: asked again');
 });
 
 test('health: fuel prices current, partly late, or missing', () => {
