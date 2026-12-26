@@ -1,10 +1,15 @@
-// TEMPORARY: the EU Weekly Oil Bulletin page's spreadsheet links and dates. Prints only.
+// TEMPORARY: the EU Weekly Oil Bulletin history file: sheets, first and last rows. Prints only.
+import { unzipEntries } from '../../scripts/build-rates.mjs';
 const page = await (await fetch('https://energy.ec.europa.eu/data-and-analysis/weekly-oil-bulletin_en')).text();
-const links = [...page.matchAll(/<a[^>]+href="([^"]+)"[^>]*>([\s\S]{0,400}?)<\/a>/g)].map(([, h, t]) => [h, t.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim()]);
-for (const [h, t] of links.filter(([h, t]) => !/notes|\.pdf|METHOD|Method/i.test(h) && (/download|xlsx|xls/i.test(h) || /price|histor|taxes/i.test(t)))) console.log(' ', h, '|', t.slice(0, 200));
-for (const m of page.matchAll(/(last update|updated|Prices in force|published)[^<]{0,120}/gi)) console.log('text:', m[0].replace(/\s+/g, ' '));
-for (const m of page.matchAll(/20\d\d-\d\d-\d\d|\d{1,2} (January|February|March|April|May|June|July|August|September|October|November|December) 20\d\d/g)) console.log('date:', m[0]);
-for (const [h] of links.filter(([h]) => /264c2d0f|xlsx/i.test(h)).slice(0, 6)) {
-  const u = new URL(h, 'https://energy.ec.europa.eu/').href, r = await fetch(u);
-  console.log('#', u, r.status, r.headers.get('content-disposition'), r.headers.get('last-modified'));
+const i = page.indexOf('24 December 2026'); console.log('around the date:', page.slice(Math.max(0, i - 300), i + 60).replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' '));
+const r = await fetch('https://energy.ec.europa.eu/document/download/906e60ca-8b6a-44e7-8589-652854d2fd3f_en?filename=Weekly_Oil_Bulletin_Prices_History_maticni_4web.xlsx');
+const buf = await r.arrayBuffer(); console.log('history', r.status, buf.byteLength);
+const f = await unzipEntries(buf, n => /workbook\.xml$|sharedStrings|worksheets\/sheet\d+\.xml$/.test(n));
+console.log('sheets:', (f['xl/workbook.xml'] || '').match(/<sheet [^>]*>/g)?.join(' '));
+const str = (f['xl/sharedStrings.xml'] || '').split('<si>').slice(1).map(s => s.replace(/<[^>]*>/g, '').trim());
+console.log('strings', str.length, JSON.stringify(str.slice(0, 40)));
+for (const k of Object.keys(f).filter(k => /sheet\d/.test(k)).sort()) {
+  const rows = f[k].split('<row').slice(1);
+  console.log('\n==', k, f[k].length, 'rows', rows.length);
+  for (const row of [...rows.slice(0, 4), ...rows.slice(-2)]) console.log(' ', row.slice(0, 500));
 }
