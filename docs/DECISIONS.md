@@ -249,3 +249,10 @@ Why the project works the way it does. Add new decisions at the end, and keep ea
 **What happened:** the 07:01 UTC run on 19 Dec reached the `github-pages` environment gate and stayed there as "waiting", with no reviewers and no wait timer: a GitHub-side glitch. Because the workflow allows one run at a time in its concurrency group and keeps only the newest waiting run, every run after it was queued and then cancelled by the next one, so nothing built or deployed for four days. The live JSON files stopped at 19 Dec (the in-browser fallback kept crypto prices fresh only for visitors whose browser rebuilt `data.json` itself).
 
 **Decision:** the stuck run can't be cancelled, force-cancelled, rejected or deleted with the session's access ("Cannot cancel a workflow run that has not been queued yet"), so the group was renamed from `pages` to `heat-deploy`. New runs no longer queue behind the dead one; one-at-a-time deploys are kept. If it happens again, rename the group again (or cancel the stuck run from GitHub's Actions page when it allows it). The hourly freshness check is what shows it: a run of cancelled "Update heatmap data" runs with one "waiting" run means this.
+
+### 62. Rates: the last five weekdays are always asked for (India lagged)
+*26 Dec 2026: "the rates are several days old, review why and fix it."*
+
+**What happened:** India (FBIL, one file per day) and China (ChinaBond) keep their history in `rates.json` and ask only for missing days. A day counted as held when any of the three days before it was held, so holidays aren't asked for again on every run. But that also hid each new day until it was four days old, and India showed 22 Dec while FBIL had 23 and 24 Dec. The other old dates on 26 Dec came from the sources: the Bank of England had blank gilt yields after 17 Dec, the RBA's table had not moved past 16 Dec, the SNB is monthly, and 24–25 Dec were holidays for most of the European sources.
+
+**Decision:** each run also asks for the last five weekdays that aren't held exactly (`recentMissing`). A holiday costs a request or two per refetch, every 3 hours, until it is more than a week old.
