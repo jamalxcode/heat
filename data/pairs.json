@@ -1,5 +1,5 @@
 {
- "t": 1798331328008,
+ "t": 1798351667588,
  "pairs": {
   "bitcoin": {
    "Binance": "BTC",
@@ -33,8 +33,8 @@
    "Binance": "SOL",
    "MEXC": "SOL",
    "Gate.io": "SOL",
-   "OKX": "SOL",
-   "KuCoin": "SOL"
+   "KuCoin": "SOL",
+   "OKX": "SOL"
   },
   "zcash": {
    "Binance": "ZEC",
@@ -43,8 +43,8 @@
    "KuCoin": "ZEC"
   },
   "hyperliquid": {
-   "Binance": "HYPE",
    "OKX": "HYPE",
+   "Binance": "HYPE",
    "Gate.io": "HYPE",
    "MEXC": "HYPE",
    "KuCoin": "HYPE"
@@ -71,7 +71,6 @@
    "KuCoin": "ADA"
   },
   "rain": {
-   "Gate.io": "RAIN",
    "MEXC": "RAIN",
    "KuCoin": "RAIN"
   },
@@ -80,8 +79,8 @@
    "Gate.io": "LEO"
   },
   "stellar": {
-   "Binance": "XLM",
    "KuCoin": "XLM",
+   "Binance": "XLM",
    "MEXC": "XLM",
    "Gate.io": "XLM",
    "OKX": "XLM"
@@ -90,8 +89,8 @@
    "Binance": "NEAR",
    "KuCoin": "NEAR",
    "MEXC": "NEAR",
-   "Gate.io": "NEAR",
-   "OKX": "NEAR"
+   "OKX": "NEAR",
+   "Gate.io": "NEAR"
   },
   "bitcoin-cash": {
    "Binance": "BCH",
@@ -150,8 +149,8 @@
   "quant-network": {
    "Binance": "QNT",
    "KuCoin": "QNT",
-   "MEXC": "QNT",
-   "Gate.io": "QNT"
+   "Gate.io": "QNT",
+   "MEXC": "QNT"
   },
   "bitway": {
    "Gate.io": "BTW",
@@ -190,7 +189,8 @@
   },
   "okb": {
    "OKX": "OKB",
-   "Gate.io": "OKB"
+   "Gate.io": "OKB",
+   "MEXC": "OKB"
   },
   "aave": {
    "Gate.io": "AAVE",
@@ -236,8 +236,7 @@
    "Binance": "SKY",
    "OKX": "SKY",
    "MEXC": "SKY",
-   "Gate.io": "SKY",
-   "KuCoin": "SKY"
+   "Gate.io": "SKY"
   },
   "world-liberty-financial": {
    "Binance": "WLFI",
@@ -255,8 +254,8 @@
   },
   "pepe": {
    "Binance": "PEPE",
-   "KuCoin": "PEPE",
    "Gate.io": "PEPE",
+   "KuCoin": "PEPE",
    "OKX": "PEPE",
    "MEXC": "PEPE"
   },
@@ -268,7 +267,8 @@
    "MEXC": "ICP"
   },
   "htx-dao": {
-   "MEXC": "HTX"
+   "MEXC": "HTX",
+   "Gate.io": "HTX"
   },
   "ethereum-classic": {
    "Binance": "ETC",
@@ -309,9 +309,7 @@
   },
   "just": {
    "Binance": "JST",
-   "MEXC": "JST",
-   "Gate.io": "JST",
-   "KuCoin": "JST"
+   "MEXC": "JST"
   },
   "kaspa": {
    "Gate.io": "KAS",
@@ -363,8 +361,8 @@
   "jupiter-exchange-solana": {
    "Binance": "JUP",
    "OKX": "JUP",
-   "Gate.io": "JUP",
    "MEXC": "JUP",
+   "Gate.io": "JUP",
    "KuCoin": "JUP"
   },
   "kucoin-shares": {
@@ -373,8 +371,7 @@
   },
   "pi-network": {
    "OKX": "PI",
-   "Gate.io": "PI",
-   "MEXC": "PI"
+   "Gate.io": "PI"
   },
   "blockchain-capital": {},
   "cosmos": {
@@ -553,7 +550,8 @@
    "KuCoin": "TIA"
   },
   "pearl-2": {
-   "Gate.io": "PEARL"
+   "Gate.io": "PEARL",
+   "MEXC": "PEARL"
   },
   "bitcoin-cash-sv": {
    "Gate.io": "BSV",
@@ -604,8 +602,8 @@
   },
   "bittorrent": {
    "Binance": "BTTC",
-   "Gate.io": "BTT",
    "MEXC": "BTT",
+   "Gate.io": "BTT",
    "KuCoin": "BTT"
   },
   "starknet": {
