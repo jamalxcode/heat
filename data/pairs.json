@@ -704,6 +704,12 @@
    "Gate.io": "O",
    "KuCoin": "O",
    "MEXC": "O"
+  },
+  "sentient": {
+   "Binance": "SENT",
+   "OKX": "SENT",
+   "Gate.io": "SENT",
+   "MEXC": "SENT"
   }
  }
 }
