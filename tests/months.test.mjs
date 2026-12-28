@@ -114,3 +114,11 @@ test('months: build fetches each market from its source, keeps the last file wit
   const down = await build({ files, prev: out, fetchFn: async () => ({ ok: false, status: 500, json: async () => ({}) }), now: now + 25 * 3600e3, log: () => {} });
   assert.deepEqual(down.crypto.series.bitcoin.c, [1.5, 2]);
 });
+
+test('months: a futures month Yahoo left without a close is filled from the daily file', async () => {
+  const { parseYahooMonthly, dailyRows } = await import('../scripts/build-months.mjs');
+  const j = { chart: { result: [{ meta: { gmtoffset: 0 }, timestamp: [T(2026, 10) / 1000, T(2026, 11) / 1000, T(2026, 12) / 1000], indicators: { quote: [{ open: [10, 11, 12], high: [11, 12, 13], low: [9, 10, 11], close: [11, null, 13] }] } }] } };
+  const fill = dailyRows({ t0: T(2026, 11, 2), c: [11.2, 11.8, 12.4], d: [0, 14, 27] });
+  assert.deepEqual(parseYahooMonthly(j).c, [11, 11, 13]);                // carried: November looks flat
+  assert.deepEqual(parseYahooMonthly(j, fill).c, [11, 12.4, 13]);        // filled from the daily closes
+});

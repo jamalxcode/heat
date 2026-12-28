@@ -20,3 +20,4 @@ jobs:
               console.log(k, ids.length, "none:", (f.none||[]).join(","));
               for (const id of ids.slice(0,3).concat(["bitcoin","spy","xau","eur","wti"].filter(x=>f.series[x]))) { const s=f.series[id]; console.log("  ",id,s.src||"",s.m0,s.c.length,"last",s.c.slice(-3).join(" "),"o",s.o.slice(-2).join(" ")); } }
           '
+# rerun after the futures gap fill

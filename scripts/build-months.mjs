@@ -162,15 +162,26 @@ export async function cryptoMonths(base, prefer, fetchFn = fetch) {
   return null;
 }
 // Yahoo's monthly bars: each bar's time is the first day of its month at the exchange
-export function parseYahooMonthly(j) {
+// (Futures sometimes come back with a month's close missing, e.g. around a contract roll: `fill` gives the months
+// the daily file has, used only where Yahoo has no close)
+export function parseYahooMonthly(j, fill = []) {
   const r = j?.chart?.result?.[0], ts = r?.timestamp, q = r?.indicators?.quote?.[0];
   if (!Array.isArray(ts) || !q) return null;
   const off = (r.meta?.gmtoffset || 0) * 1000;
-  return toSeries(ts.map((t, i) => [ymOf(t * 1000 + off + 2 * DAY), q.open?.[i], q.high?.[i], q.low?.[i], q.close?.[i]]));
+  const rows = ts.map((t, i) => [ymOf(t * 1000 + off + 2 * DAY), q.open?.[i], q.high?.[i], q.low?.[i], q.close?.[i]]).filter(x => x[4] > 0);
+  if (!rows.length) return null;
+  const have = new Set(rows.map(x => x[0])), first = rows.map(x => x[0]).sort()[0];
+  return toSeries([...fill.filter(x => !have.has(x[0]) && x[0] > first), ...rows]);
 }
-export async function yahooMonths(sym, fetchFn = fetch) {
+// a day file's history (t0, c and, for trading days, d offsets) → monthly rows [['YYYY-MM', o, h, l, c], …]
+export function dailyRows(h) {
+  if (!h?.c?.length) return [];
+  const s = fromDaily(h.c.map((v, i) => [h.t0 + (h.d ? h.d[i] : i) * DAY, v]));
+  return s ? s.c.map((c, i) => [ymAdd(s.m0, i), s.o[i], s.h[i], s.l[i], c]) : [];
+}
+export async function yahooMonths(sym, fetchFn = fetch, fill = []) {
   for (const host of ['https://query1.finance.yahoo.com', 'https://query2.finance.yahoo.com']) {
-    const s = parseYahooMonthly(await getJSON(`${host}/v8/finance/chart/${encodeURIComponent(sym)}?range=${YEARS}y&interval=1mo&includePrePost=false`, fetchFn, 1));
+    const s = parseYahooMonthly(await getJSON(`${host}/v8/finance/chart/${encodeURIComponent(sym)}?range=${YEARS}y&interval=1mo&includePrePost=false`, fetchFn, 1), fill);
     if (s) return s;
   }
   return null;
@@ -223,7 +234,7 @@ export async function build({ files, prev = {}, now = Date.now(), fetchFn = fetc
     const series = {}, none = [];
     await pool(f.markets, 4, async m => {
       const fromCrypto = out.crypto?.series?.[m.id];
-      const s = sym(m) ? await yahooMonths(sym(m), fetchFn) : null;
+      const s = sym(m) ? await yahooMonths(sym(m), fetchFn, dailyRows(f.hist?.[m.id])) : null;
       if (s) series[m.id] = s;
       else if (fromCrypto) series[m.id] = fromCrypto;           // tokenized gold, Bitcoin
       else if (keep(k, m.id)) series[m.id] = keep(k, m.id);
