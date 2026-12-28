@@ -361,7 +361,7 @@ function drawPopup(id, anchor) {
   const cw = isCard ? cr.width : CARD.w, ch = isCard ? cr.height : CARD.h;
   box.classList.add('show', 'r-compact');
   box.style.width = phone ? '' : Math.round(cw * 2 + 8) + 'px';
-  box.style.maxHeight = phone ? '' : Math.round(ch * 2 + 8) + 'px';
+  box.style.maxHeight = phone || (c && popTab === 'months') ? '' : Math.round(ch * 2 + 8) + 'px';   // Months: as tall as the window allows
   box.scrollTop = 0;
   W = Math.max(260, (body.clientWidth || 420)); H = phone ? 190 : 120;
   body.innerHTML = c ? detailHTML(c) : monthHTML(m);
@@ -408,8 +408,10 @@ function switchTab(tab) {
   if (!c) return;
   const keep = [box.style.left, box.style.top];
   W = Math.max(260, box.querySelector('.body').clientWidth || 420);
+  if (innerWidth > 640) box.style.maxHeight = tab === 'months' ? '' : box.style.maxHeight || '';
   box.querySelector('.body').innerHTML = detailHTML(c);
   [box.style.left, box.style.top] = keep;
+  if (innerWidth > 640 && tab === 'months') box.style.top = Math.max(12, Math.min(parseFloat(keep[1]) || 12, innerHeight - box.offsetHeight - 12)) + 'px';   // the taller card stays on screen
 }
 
 function renderFresh() {

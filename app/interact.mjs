@@ -359,7 +359,16 @@ document.addEventListener('click', e => {
   const inside = e.composedPath().some(n => n.id === 'detail' || n.id === 'share' || n.classList?.contains('tile') || n.dataset?.coin || (n.tagName === 'TR' && n.dataset?.id));
   if (!inside) hideDetail(true);
 });
-addEventListener('scroll', () => { if (!S.pinned) hideDetail(); }, { passive: true });
+// a pinned card moves with the page (phones show it as a bottom sheet, which stays put)
+let lastY = scrollY;
+addEventListener('scroll', () => {
+  const dy = scrollY - lastY; lastY = scrollY;
+  if (!S.pinned) { hideDetail(); return; }
+  const box = $('#detail');
+  if (!box.classList.contains('show') || innerWidth <= 640 || !box.style.top) return;
+  // it rides along until it reaches the window's edge, then waits there (so it never ends up half off the screen)
+  box.style.top = Math.min(Math.max(12, parseFloat(box.style.top) - dy), Math.max(12, innerHeight - box.offsetHeight - 12)) + 'px';
+}, { passive: true });
 let resizeT = 0;   // the Map lays its tiles out for the grid's size: lay them out again when it changes
 addEventListener('resize', () => { clearTimeout(resizeT); resizeT = setTimeout(() => { if (S.view === 'map' && !M.custom) renderAll(); }, 150); });
 

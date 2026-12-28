@@ -349,3 +349,16 @@ The OECD's service answers 500 to GitHub's servers for spells (the first refetch
   - Phones drop the arrows in the summary line to keep it at two lines.
 - **Words:** hover text and screen-reader labels say "up 3.02% in 24h", "down …" or "about flat".
 - **The key:** the colour key shows the same marks, and "How to read" explains them.
+
+### 69. A pinned card moves with the page; the rates Months tab reads like a phone
+*28 Dec 2026: screenshots of the rates popup's Months tab: "it needs cleaning up, there is overlap, and when you scroll up or down, the pop out stays where it is".*
+
+**What happened:** the rates popup is two cards wide. The 14-column grid was squeezed into it, so the years, "Average", "Median" and the "7/10" counts ran into each other. Separately, a pinned card stayed fixed on the screen while the page scrolled under it.
+
+**Decision:**
+- **The Months tab on rates:**
+  - It shows months as rows with the last three years, like a phone.
+  - "All years" opens the full grid, which scrolls sideways inside the card.
+  - That tab can be as tall as the window.
+- **Every month grid:** the full grid never gets narrower than 700 px. A narrow box scrolls it instead of overlapping the cells.
+- **Scrolling:** on a laptop, a pinned card moves with the page until it reaches the window's edge, then waits there, so it is never half off the screen. Phones keep the bottom sheet.

@@ -1893,3 +1893,22 @@ test('up and down show by shape as well as colour, and in words', async ({ page 
   // the key shows the same marks
   expect(await page.locator('#legendScale [data-heat="h4"]').evaluate(e => getComputedStyle(e, '::before').content)).toContain('▲');
 });
+
+test('a pinned card moves with the page when it scrolls, and stays on screen; the rates Months tab is months as rows', async ({ page }) => {
+  await page.goto('/rates/');
+  await page.locator('.rtile[data-id="us"]').click();
+  await page.locator('#detail [data-rtab="curve"]').click();
+  const top = () => page.locator('#detail').evaluate(e => e.getBoundingClientRect().top);
+  const t0 = await top();
+  await page.evaluate(() => scrollBy(0, 100));
+  await expect.poll(top).toBeLessThan(t0 - 90);
+  await page.evaluate(() => scrollBy(0, 3000));
+  await expect.poll(top).toBeGreaterThanOrEqual(12);
+  await page.evaluate(() => scrollTo(0, 0));
+  await page.locator('#detail [data-rtab="months"]').click();
+  await expect(page.locator('#detail .mg-rates .mg-tall')).toBeVisible();
+  await expect(page.locator('#detail .mg-rates .mg-wide')).toBeHidden();
+  await page.locator('#detail .mg-rates [data-mall]').click();
+  await expect(page.locator('#detail .mg-rates .mg-wide')).toBeVisible();
+  expect(await page.locator('#detail .mg-rates .mg-wide').evaluate(e => e.offsetWidth >= 700)).toBe(true);   // never squeezed: it scrolls inside
+});

@@ -872,6 +872,11 @@ td .cell-heat { display: inline-block; padding: 1px 6px; border-radius: 4px; bac
 .mg-sum { margin: 4px 0 8px; font-size: 13px; line-height: 1.45; color: var(--ink-2); }
 .mg-sum b { color: var(--ink); }
 .mg-scroll { overflow-x: auto; }
+.mg-scroll .mg-wide { min-width: 700px; }   /* never squeezed: a narrow box scrolls the grid sideways instead of overlapping cells */
+/* the rates popup is two cards wide: months as rows with the last three years, like a phone; All years scrolls inside it */
+.mg-rates .mg-scroll { display: none; } .mg-rates .mg-tall { display: table; } .mg-rates .mg-allbtn { display: inline-block; }
+.mg-rates.mg-all .mg-scroll { display: block; } .mg-rates.mg-all .mg-tall { display: none; }
+.mg th[scope="row"] { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .mg { border-collapse: separate; border-spacing: 5px 4px; width: 100%; font-size: 11.5px; font-variant-numeric: tabular-nums; table-layout: fixed; }
 .mg th { font-weight: 600; color: var(--ink-2); font-size: 11px; padding: 2px 3px; text-align: center; }
 .mg th[scope="row"] { text-align: left; width: 62px; }
