@@ -1803,7 +1803,9 @@ test.describe('months', () => {
     await expect(grid.locator('tbody tr').first().locator('th')).toHaveText(year);
     await expect(grid.locator('thead th')).toHaveText(['', 'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec', 'Year']);
     await expect(grid.locator('td.mg-now')).toHaveCount(2);                                   // this month and this year, to date
-    await expect(grid.locator('.mg-avgrow small').first()).toHaveText(/^\d+\/\d+ up$/);
+    await expect(grid.locator('.mg-avgrow small').first()).toHaveText(/^\d+\/\d+$/);
+    await expect(grid.locator('td.mg-up').first()).toHaveCSS('transform', 'matrix(1.05, 0, 0, 1.05, 0, 0)');
+    await expect(grid.locator('td.mg-dn').first()).toHaveCSS('transform', 'matrix(0.95, 0, 0, 0.95, 0, 0)');
     await expect(grid.locator('td[data-ym]').first()).toHaveText(/^[▲▼]?\d+\.\d$/);           // an arrow with every figure
     await expect(page.locator('#detail .mg-sum')).toContainText('Best month on average:');
     await expect(page.locator('#detail .d-src', { hasText: 'Source: Binance monthly candles' })).toHaveCount(1);
