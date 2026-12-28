@@ -64,6 +64,15 @@ Then **"show the question asked followed by the link, not just a url, so it's cl
 
 Decision 65, prompt 35.
 
+## 13. Months (28 Dec)
+
+**"This is an interesting chart, can we have it as an extra view following P&F, give me 10 suggestions"**, then **"do all"**. Every price card now has Price · P&F · **Months**:
+- A month-by-month grid with honest averages ("6/9 up", median).
+- A Weeks strip and a calendar check.
+- The market's own grid, a calendar card on the scorecard, and a Months tab on rates.
+
+Decision 66, prompt 36.
+
 ## How the session worked
 
 - Every change went to the session's `claude/...` branch, through unit and browser tests on GitHub, then to `main` (which deploys live).

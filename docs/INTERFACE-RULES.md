@@ -32,6 +32,7 @@ How the site **looks, reads and behaves**. Data rules are in [`BUSINESS-RULES.md
 
 - **Heatmap tiles** (default): colour, symbol, change, price and a week's line; ⚠ caution and 🛑 stop stay visible [34]. **Detailed tiles:** every reading as a row, including the year range; the price is 2px bigger than the change and bold (18px vs 16px; 16.5px vs 14.5px on phones) [56].
 - **Map view** (crypto, ETFs): area by the square root of the size, a note under the map says so [32].
+- **Months view** (Price · P&F · Months): years as rows on a laptop, months as rows with the last three years on a phone (All years scrolls inside the card, never the page). Every cell has an arrow; the current month is dashed; averages come with "years up" and a median [66].
 - **The coin card:** words first, then the numbers; two columns that fit a **13-inch** screen (720px); a bottom sheet on phones; ☆ Watch in its header [24, 42].
 - **Chart labels never overprint:** stop labels 11px apart; a price-scale number near one is dropped [45].
 - **CDS market size is neutral grey**; only credit stress is red/blue, because above normal is a real danger sign. A group with no figure is a line of text, not a card [65].

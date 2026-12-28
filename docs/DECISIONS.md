@@ -296,3 +296,29 @@ The OECD's service answers 500 to GitHub's servers for spells (the first refetch
 - **Small items:**
   - "Biggest moves first" on the price pages orders tiles by the size of their move on the chosen timeframe.
   - The About text shows its first paragraph and "Read more". The rest stays in the page, hidden rather than removed, for search engines.
+
+### 66. Months: a month-by-month grid in every price card
+*28 Dec 2026: a screenshot of a "Bitcoin monthly returns" table: "can we have it as an extra view following P&F, give me 10 suggestions", then "do all".*
+
+**What happened:** a card holds only about 9 months of daily closes for crypto (2 years for ETFs), too short for a table by year. The sources the site already uses give monthly candles going back years.
+
+**Decision:**
+- **The data.** `scripts/build-months.mjs` writes `months/<market>.json` once a day: monthly open, high, low and close for up to 10 years.
+  - Crypto: the coin's own exchange (Binance, then OKX, then MEXC).
+  - ETFs and energy: Yahoo monthly bars. A futures month Yahoo leaves without a close is filled from the daily file.
+  - Metals: Yahoo's COMEX/NYMEX front-month futures, a close stand-in for spot over a month.
+  - Forex: the ECB through Frankfurter. An asset with none (stablecoins, Gulf currencies) gets months built from its daily closes, and the card says so.
+  - Completed months never change, so the page adds the live price to the current month instead of the file being refetched every 10 minutes. The first real run took 22 s.
+- **The grid.**
+  - Laptop: years as rows, plus a Year column.
+  - Phone: months as rows with the last three years. "All years" opens the full grid, scrolling inside the card.
+  - Colours are the site's blue and red, with the month's steps (the 30-day bins), and an arrow in every cell.
+- **Honest averages.**
+  - An Average row with "years up" and a Median row, because one huge year skews an average.
+  - The current month is dashed and left out of the averages.
+  - A calendar check per card and on the scorecard: "up most years, so up again" against guessing "up" every time. On the fixtures it does worse; past months don't predict the next one.
+- **Also:**
+  - A clicked month shows its open, high, low, close, biggest day and a TradingView monthly link.
+  - A Weeks mode shows 52 squares from the daily closes.
+  - The market's own grid sits under the summary line: equal weight; today's top 10 for crypto, all assets elsewhere. It says that today's members leave out those that fell off.
+  - Rates get a Months tab in basis points from the 10-year yield.

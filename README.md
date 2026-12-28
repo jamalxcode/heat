@@ -184,6 +184,15 @@ Coins say "👉 Live price, chart, signals and suggested stops:", bond markets "
   - X columns rise and O columns fall, built from daily closes on a log scale
   - the box size is set per coin from its volatility (about 1.5% for BTC, 2–3% for a typical coin), with a 3-box reversal
   - **B** marks a double-top buy (an X column tops the previous X column) and **S** a double-bottom sell
+- **Months** (the third chart button): the classic month-by-month table, years as rows, in the site's colours (blue up, red down, an arrow in every cell):
+  - the Year column, an **Average** row with how many years each month rose ("6/9 up") and a **Median** row, because one huge year can skew an average
+  - a line in words above it: the best and worst month on average, and this year so far
+  - the current month is dashed and "to date" (the live price), and left out of the averages
+  - click a month for its open, high, low and close, its biggest day (when the daily closes reach back that far) and the monthly chart on TradingView
+  - a **calendar check** under it: how often "up most years, so up again" was right, against guessing "up" every time
+  - **Weeks** swaps in the last 52 weeks as squares, from the daily closes
+  - phones show months as rows and the last three years; **All years** opens the full grid, scrolling inside the card
+  - history from `months/<market>.json` (up to 10 years; see below); an asset without it gets months built from its daily closes, and the card says so
   - a status line gives the price for the next X or O and for a flip in direction, and hovering a column shows its range and dates
 - **Right:** the key numbers, the long and short stop cards, and where the price history comes from (✓ or ?).
 
@@ -357,6 +366,7 @@ GitHub Actions: daily 00:20 UTC (via cron-job.org)
 | `scripts/build-metals.mjs` | Builds `metals.json` in the deploy job: gold, silver, platinum and palladium (exchange-api history refetched hourly, Swissquote current prices and a daily cross-check every build) plus PAXG, XAUT and Bitcoin copied from `data.json` |
 | `scripts/build-energy.mjs` | Builds `energy.json` in the deploy job: six front-month energy futures from Yahoo Finance (full history hourly, the latest days every build) |
 | `scripts/build-etfs.mjs` | Builds `etfs.json` in the deploy job: 112 US stock ETFs from Yahoo Finance (latest prices every build in 6 bulk requests, full history with volume hourly) |
+| `scripts/build-months.mjs`, `app/months.mjs` | Builds `months/crypto.json`, `forex.json`, `metals.json`, `energy.json` and `etfs.json`: monthly open, high, low and close for up to 10 years (crypto from Binance, OKX or MEXC monthly candles; ETFs, energy and metals from Yahoo monthly bars, metals as COMEX/NYMEX futures; forex from the ECB through Frankfurter). Refetched once a day; the page adds the live price to this month. Draws the Months view, the market's grid (📅 Months on the summary line), the scorecard's calendar check and the rates cards' Months tab (decision 66) |
 | `scripts/build-rates.mjs`, `app/rates.mjs` | Builds `rates.json` (official yield curves, refetched every 3 hours) and draws the rates page |
 | `scripts/build-cds.mjs`, `app/cds.mjs` | Builds `cds.json` (BIS half-yearly groups and CFTC weekly figures, refetched daily; OFR credit stress every 6 hours) and draws the CDS page |
 | `scripts/build-predictions.mjs`, `app/predictions.mjs`, `scripts/question-pages.mjs` | Builds `predictions.json` every 10 minutes (Polymarket, Kalshi, PredictIt, Manifold, Betfair; Kalshi's full list hourly), draws the predictions page, and writes the static question pages. Fetch cadence and why: [`docs/DECISIONS.md`](docs/DECISIONS.md) |

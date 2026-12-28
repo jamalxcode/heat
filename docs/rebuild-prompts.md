@@ -203,7 +203,10 @@ These 35 prompts cover everything we built, up to 8 Dec 2026. Paste them in orde
 ### 35. Alerts and a calmer page
 > Alert me when the live data goes stale: a GitHub issue after two failed freshness checks in a row (closed on recovery), plus an optional ntfy.sh push and email, with the address kept in a secret. Show a plain "updates are delayed: this is the data of …" note on every tab once its file is an hour old. Slim the header (Beta badge, sun/moon theme icon, one refresh line), show the phone tabs in two rows of four, colour CDS market size neutrally (only credit stress is red/blue), fix cut-off names and charts on phones, fold prediction markets under $1k into "Small markets", add "Biggest moves first", and fold the About text behind "Read more".
 
-### 36. Status checks (repeat as needed)
+### 36. Months
+> Add a Months view after P&F in every price card: a month-by-month grid of returns, years as rows with a Year column, in the site's colours with an arrow in every cell. Add an Average row with how many years each month rose, a Median row, a line in words (best and worst month, this year so far) and the current month dashed and left out of averages. On a phone show months as rows and the last three years, with All years. Click a month for its open, high, low, close, biggest day and a TradingView link. Add a Weeks mode, a calendar check against guessing "up", the market's own grid under the summary line, a calendar card on the scorecard, and a Months tab on the rates cards in basis points. Build the history once a day from the sources already used (exchange monthly candles, Yahoo monthly bars, the ECB through Frankfurter), up to 10 years.
+
+### 37. Status checks (repeat as needed)
 > Status check on heat.sala.company: scheduled and manual runs over the last 24 hours, refresh gaps, data age, the latest scorecard and tuner decision, failures, and anything to sync to GitHub.
 
 ---

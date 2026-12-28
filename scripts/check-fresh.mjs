@@ -28,6 +28,9 @@ export const CHECKS = [
   ['cds.json', d => Date.now() - (d.weekly?.fetched || 0), 3 * DAY, 'CFTC weekly swaps last fetched'],
   ['cds.json', d => Date.now() - Date.parse((d.weekly?.latest || '2000-01-01') + 'T00:00:00Z'), 24 * DAY, 'latest CFTC week'],   // about two weeks behind; a missed week or two alerts
   ['cds.json', d => Date.now() - Date.parse((d.stress?.latest || '2000-01-01') + 'T00:00:00Z'), 7 * DAY, 'latest credit stress day'],   // two business days behind, plus holidays
+  // the Months view's monthly closes (decision 66): refetched daily, so three days of failures alerts
+  ['months/crypto.json', d => Date.now() - (d.fetched || 0), 3 * DAY, 'crypto monthly closes last fetched'],
+  ['months/etfs.json', d => Date.now() - (d.fetched || 0), 3 * DAY, 'ETF monthly closes last fetched'],
   ['predictions.json', d => Date.now() - d.generated, HOUR, 'prediction markets file last built'],
   // a venue that keeps failing shows its last markets as stale (or an empty tab if it never had any); 'off' = Betfair not set up
   ['predictions.json', d => Math.max(0, ...Object.values(d.venues || {}).map(v => v.state === 'stale' ? Date.now() - (v.at || 0) : v.state === 'down' ? Infinity : 0)), DAY, 'longest-failing prediction market venue'],
