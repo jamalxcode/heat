@@ -322,3 +322,10 @@ The OECD's service answers 500 to GitHub's servers for spells (the first refetch
   - A Weeks mode shows 52 squares from the daily closes.
   - The market's own grid sits under the summary line: equal weight; today's top 10 for crypto, all assets elsewhere. It says that today's members leave out those that fell off.
   - Rates get a Months tab in basis points from the 10-year yield.
+
+### 67. The CFTC weekly check allows a month
+*28 Dec 2026: the new stale-data alert (decision 65) fired for the CDS page's "latest CFTC week".*
+
+**What happened:** the CFTC's own Weekly Swaps Report still showed 4 December on 28 December (checked from a runner): its releases slip over the holidays. The site had the newest week there was, but the check allowed only 24 days.
+
+**Decision:** allow 31 days. A month without a new week still alerts.

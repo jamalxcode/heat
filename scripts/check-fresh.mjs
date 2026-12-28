@@ -26,7 +26,7 @@ export const CHECKS = [
   ['cds.json', d => Date.now() - (d.fetched || 0), 3 * DAY, 'BIS CDS figures last fetched'],   // refetched daily; three days of failures alerts
   ['cds.json', d => Date.now() - Date.parse(d.latestEnd + 'T00:00:00Z'), 400 * DAY, 'latest BIS half-year'],   // published ~5 months after each half-year: over ~13 months means a missed release
   ['cds.json', d => Date.now() - (d.weekly?.fetched || 0), 3 * DAY, 'CFTC weekly swaps last fetched'],
-  ['cds.json', d => Date.now() - Date.parse((d.weekly?.latest || '2000-01-01') + 'T00:00:00Z'), 24 * DAY, 'latest CFTC week'],   // about two weeks behind; a missed week or two alerts
+  ['cds.json', d => Date.now() - Date.parse((d.weekly?.latest || '2000-01-01') + 'T00:00:00Z'), 31 * DAY, 'latest CFTC week'],   // about two weeks behind, more over the holidays (decision 67); a month alerts
   ['cds.json', d => Date.now() - Date.parse((d.stress?.latest || '2000-01-01') + 'T00:00:00Z'), 7 * DAY, 'latest credit stress day'],   // two business days behind, plus holidays
   // the Months view's monthly closes (decision 66): refetched daily, so three days of failures alerts
   ['months/crypto.json', d => Date.now() - (d.fetched || 0), 3 * DAY, 'crypto monthly closes last fetched'],
