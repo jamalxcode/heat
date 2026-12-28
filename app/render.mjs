@@ -161,12 +161,17 @@ export function weekLine(ind) {
   const pts = v.map((x, i) => `${(i / (n - 1) * 100).toFixed(1)},${(18 - (x - lo) / span * 16).toFixed(1)}`).join(' ');
   return `<svg class="spk" viewBox="0 0 100 20" preserveAspectRatio="none" aria-hidden="true"><polyline points="${pts}" fill="none" stroke="currentColor" stroke-width="1.6" vector-effect="non-scaling-stroke" stroke-linejoin="round" stroke-linecap="round"/></svg>`;
 }
+// up / down / flat in words, as the colour shows it (flat = the grey band): for the hover text and screen readers
+export function moveWords(ch, tf) {
+  const h = heatClass(ch, tf);
+  return ch == null || !isFinite(ch) ? `${TF(tf)} change unknown` : h === 'h0' ? `about flat (${fmtPct(ch)}) in ${TF(tf)}` : `${h.startsWith('h-') ? 'down' : 'up'} ${fmtPct(Math.abs(ch)).replace('+', '')} in ${TF(tf)}`;
+}
 export function tileHTML(c) {
   const ind = S.ind[c.id], ch = chgOf(c, S.colorBy);
   const sg = signals(ind);
-  const label = `${c.name}, ${fmtPrice(c.current_price)}, ${TF(S.colorBy)} ${fmtPct(ch)}, ${sg.good.length} rockets, ${sg.bad.length} cry faces`;
+  const label = `${c.name}, ${fmtPrice(c.current_price)}, ${moveWords(ch, S.colorBy)}, ${sg.good.length} rockets, ${sg.bad.length} cry faces`;
   const stopCls = !ind?.stop ? '' : [ind.stop.longState, ind.stop.shortState].includes('closed') ? ' stop-closed' : [ind.stop.longState, ind.stop.shortState].includes('intraday') ? ' stop-intraday' : '';
-  return `<button class="tile ${heatClass(ch, S.colorBy)}${stopCls}${flashCls(c)}" data-id="${esc(c.id)}" aria-label="${esc(label)}">
+  return `<button class="tile ${heatClass(ch, S.colorBy)}${stopCls}${flashCls(c)}" data-id="${esc(c.id)}" aria-label="${esc(label)}" title="${esc(`${c.name}: ${moveWords(ch, S.colorBy)}`)}">
     <div class="top">
       <div class="sym">${S.watch.has(c.id) ? '<span class="wstar" aria-label="on your watchlist">★</span>' : ''}${logo(c, 18)}<span>${esc(c.symbol.toUpperCase())}</span>${verifyMark(c)}${cautionMark(c)}${M.ranked ? `<span class="rk">#${c.market_cap_rank}</span>` : ''}</div>
       <div class="chg">${fmtPct(ch, ch != null && Math.abs(ch) >= 10 ? 1 : 2)}</div>
@@ -218,7 +223,7 @@ export function renderLegend() {
   // The one place that explains the page: what a tile shows, then the current rules and track record
   $('#legendMore').innerHTML = `
     <p class="leg-read"><b>What the emoji mean.</b> 🚀/😢, X📈/O📉 and 🔥/🧊 describe a ${M.one}'s <b>current conditions</b> (its trend, point &amp; figure column and momentum), <b>not predictions</b>. The <a href="#" data-goto-score>Scorecard</a> checks every day whether they would have predicted the next moves. <b>Size shows the record:</b> a mark is full size and in colour only once the Scorecard shows it works; small and grey means not proven, so read it as a quick summary of the chart, not as advice.</p>
-    <p class="leg-read"><b>Reading a tile.</b> <b>RSI</b>: the marker shows where RSI sits on 0–100; below the lower line is <i>oversold</i>, above the upper line <i>overbought</i>.
+    <p class="leg-read"><b>Reading a tile.</b> <b>Up and down</b> show without colour too: a rise has ▲, a darker edge and a dark top-right corner, and leans a hair up; a fall has ▼, light stripes, a lighter edge and a light bottom-right corner, and leans a hair down; a flat one (the grey band) has none. A big rise is dark and a big fall stays light, so they differ in grey too. <b>RSI</b>: the marker shows where RSI sits on 0–100; below the lower line is <i>oversold</i>, above the upper line <i>overbought</i>.
       <b>MA</b>: the fast moving average above the slow one is an uptrend, below is a downtrend; "strong" means the price agrees, "pullback" or "bounce" that it doesn't; ✦ marks a golden or death cross in the last 14 days.
       <b>RS</b>: relative strength, the ${M.one}'s move over ${P().momDays === 30 ? 'the last 30 days' : 'about a month'} minus ${M.bench ? `${M.benchLabel}'s` : 'the average of every pair'} ("beating" / "trailing" past ±${P().rsPct}%).
       ${M.volume ? `<b>VOL</b>: the last ${P().volShort} days' volume vs the ${P().volLong} days before; ${P().volRatio}× or more while price climbs means buyers piling in, while it drops, selling pressure.` : ''}
@@ -339,7 +344,7 @@ export function sizeOf(c) {
 function mapTile(c, r) {
   const ch = chgOf(c, S.colorBy), side = Math.min(r.w, r.h), fs = Math.max(9, Math.min(30, Math.sqrt(r.w * r.h) / 4.2));
   const ind = S.ind[c.id], stop = ind?.stop && [ind.stop.longState, ind.stop.shortState].includes('closed') ? ' stop-closed' : '';
-  const label = `${c.name}, ${fmtPrice(c.current_price)}, ${TF(S.colorBy)} ${fmtPct(ch)}`;
+  const label = `${c.name}, ${fmtPrice(c.current_price)}, ${moveWords(ch, S.colorBy)}`;
   const inner = side < 18 ? '' : `<span class="mt-s">${esc(c.symbol.toUpperCase())}</span>${side >= 34 ? `<span class="mt-c">${fmtPct(ch, ch != null && Math.abs(ch) >= 10 ? 1 : 2)}</span>` : ''}${M.grouped && side >= 58 && r.w >= 80 ? `<span class="mt-n">${esc(c.name)}</span>` : ''}`;
   return `<button class="tile mt ${heatClass(ch, S.colorBy)}${stop}" data-id="${esc(c.id)}" aria-label="${esc(label)}" title="${esc(label)}" style="left:${r.x.toFixed(1)}px;top:${r.y.toFixed(1)}px;width:${Math.max(0, r.w - 2).toFixed(1)}px;height:${Math.max(0, r.h - 2).toFixed(1)}px;font-size:${fs.toFixed(1)}px">${inner}</button>`;
 }

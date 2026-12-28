@@ -93,7 +93,7 @@ function weeklyStats(w) {
 }
 function stressCard(s) {
   const st = stressStats(s);
-  return `<button class="rtile cds-card cds-wide ${heatS(s.credit)}${sel === 'stress' ? ' sel' : ''}" data-id="stress" data-coin="1" aria-haspopup="dialog"
+  return `<button class="rtile cds-card cds-wide nodir ${heatS(s.credit)}${sel === 'stress' ? ' sel' : ''}" data-id="stress" data-coin="1" aria-haspopup="dialog"
       aria-label="${esc(`Credit stress, daily: ${fmtS(s.credit)} (${stressWord(s.credit)}) on ${dLong(s.latest)}, ${fmtS(st.m)} in a month`)}">
     <div class="rt-top"><span class="rt-name"><b>Credit stress</b> <span class="cds-tag">daily</span></span><span class="rt-chg" title="Change in a month">${fmtS(st.m)}</span>
       <span class="rt-y">${fmtS(s.credit)}</span><span class="rt-date">${dShort(s.latest)}</span></div>

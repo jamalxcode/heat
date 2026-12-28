@@ -134,7 +134,7 @@ function flagsHTML(x) {
 }
 function tileHTML(c) {
   const k = TFS.find(x => x[0] === tf)[1], bp = changeBp(c, k), st = STATE[c.state], old = bizDaysSince(c.date) > 2, col = colourOf(c, false);
-  return `<button class="rtile ${col.cls}${c.id === sel ? ' sel' : ''}" data-id="${esc(c.id)}" data-coin="1" aria-haspopup="dialog" aria-label="${esc(`${c.name}: 10-year ${fmtY(c.y10)}, ${tf} ${fmtBp(bp)}, curve ${st?.label || 'unknown'}, real yield ${fmtReal(c.real)}${riskAria(c)}`)}">
+  return `<button class="rtile ${col.cls}${colorBy === 'change' ? '' : ' nodir'}${c.id === sel ? ' sel' : ''}" data-id="${esc(c.id)}" data-coin="1" aria-haspopup="dialog" aria-label="${esc(`${c.name}: 10-year ${fmtY(c.y10)}, ${tf} ${fmtBp(bp)}, curve ${st?.label || 'unknown'}, real yield ${fmtReal(c.real)}${riskAria(c)}`)}">
     <div class="rt-top"><span class="rt-name">${logoOf(c)}<b>${nameHTML(c)}</b></span><span class="rt-chg">${col.corner}</span>
       <span class="rt-y"><span class="rt-yl">10-year</span> ${fmtY(c.y10)}</span><span class="rt-date${old ? ' old' : ''}"${old ? ' title="More than 2 business days old: this source publishes late, or didn’t update"' : ''}>${c.notRefreshed ? '⚠ ' : ''}${dayLabel(c.date)}</span></div>
     <div class="rt-bot"><span class="rt-state st-${esc(c.state || 'none')}">${st ? `<span class="st-ico" aria-hidden="true">${st.icon}</span> ${st.label}` : '—'}</span>${curveSpark(c)}<span class="rt-slope" title="10-year minus ${shortLabel(c)}, in percentage points">10y−${shortTag(c)} ${fmtPP(c.slope).replace(' pp', '')}</span></div>
@@ -146,7 +146,7 @@ const SHORT_NAME = { us: 'US', uk: 'UK', ea: 'Euro area', za: 'S. Africa', nl: '
 const nameHTML = x => SHORT_NAME[x.id] && SHORT_NAME[x.id] !== x.name ? `<span class="nm-l">${esc(x.name)}</span><span class="nm-s" aria-hidden="true">${esc(SHORT_NAME[x.id])}</span>` : esc(x.name);
 function mTileHTML(m) {
   const col = colourOf(m, true);
-  return `<button class="rtile mtile ${col.cls}${m.id === sel ? ' sel' : ''}" data-id="${esc(m.id)}" data-coin="1" aria-haspopup="dialog" aria-label="${esc(`${m.name}: 10-year ${fmtY(m.y10)} in ${monthLabel(m.month, true)}, ${fmtBp(m.chg1m)} on the month, real yield ${fmtReal(m.real)}${riskAria(m)}`)}">
+  return `<button class="rtile mtile ${col.cls}${colorBy === 'change' ? '' : ' nodir'}${m.id === sel ? ' sel' : ''}" data-id="${esc(m.id)}" data-coin="1" aria-haspopup="dialog" aria-label="${esc(`${m.name}: 10-year ${fmtY(m.y10)} in ${monthLabel(m.month, true)}, ${fmtBp(m.chg1m)} on the month, real yield ${fmtReal(m.real)}${riskAria(m)}`)}">
     <div class="rt-top"><span class="rt-name">${logoOf(m)}<b>${nameHTML(m)}</b></span><span class="rt-chg">${col.corner}</span>
       <span class="rt-y"><span class="rt-yl">10-year</span> ${fmtY(m.y10)}</span><span class="rt-date">${m.notRefreshed ? '⚠ ' : ''}${monthLabel(m.month)}</span></div>
     <div class="rt-bot"><span>${m.vsDE != null ? `vs 🇩🇪 ${fmtPP(m.vsDE)}` : m.src === 'OECD' ? 'OECD, monthly' : 'not in the euro'}</span>${monthSpark(m)}<span class="rt-slope">1y ${fmtBp(m.chg12m)}</span></div>

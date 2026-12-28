@@ -329,3 +329,23 @@ The OECD's service answers 500 to GitHub's servers for spells (the first refetch
 **What happened:** the CFTC's own Weekly Swaps Report still showed 4 December on 28 December (checked from a runner): its releases slip over the holidays. The site had the newest week there was, but the check allowed only 24 days.
 
 **Decision:** allow 31 days. A month without a new week still alerts.
+
+### 68. Up and down without colour
+*28 Dec 2026: "the map is good, but lets have it more color blind friendly and obvious if something goes up and down", 20 suggestions, then "do 1 2 3 4 5 6 8 9 11 12 17".*
+
+**Decision:** every coloured move also shows its direction by shape. This is CSS on the existing colour classes (h±n, q±n), so every page follows:
+- Up: ▲ before the figure, a darker edge, a dark top-right corner, and the tile leans 0.6° up.
+- Down: ▼, a lighter edge, light diagonal stripes, a light bottom-right corner, and the tile leans 0.6° down.
+- Flat (the grey band): none of these. In the Months grid, a flat cell gets a sign instead of an arrow.
+- The sign is in heavier type, and is a true minus.
+- **The colours:**
+  - In light mode, down now stays light and turns warmer (pink to orange) as the fall grows, while up gets darker. A big rise and a big fall look different in grey too.
+  - In dark mode, down turns from deep red to orange.
+  - The old near-black red for a crash is gone.
+- **Where it doesn't apply:** rates coloured by the curve or the real yield, and the CDS stress card, are levels, not moves (`.nodir`).
+- **Small adjustments:**
+  - The map's packed tiles get edges, stripes and arrows, but no lean or corner.
+  - Stop markers on heatmap tiles moved to the top-left corner.
+  - Phones drop the arrows in the summary line to keep it at two lines.
+- **Words:** hover text and screen-reader labels say "up 3.02% in 24h", "down …" or "about flat".
+- **The key:** the colour key shows the same marks, and "How to read" explains them.

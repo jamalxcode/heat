@@ -184,6 +184,7 @@ Coins say "👉 Live price, chart, signals and suggested stops:", bond markets "
   - X columns rise and O columns fall, built from daily closes on a log scale
   - the box size is set per coin from its volatility (about 1.5% for BTC, 2–3% for a typical coin), with a 3-box reversal
   - **B** marks a double-top buy (an X column tops the previous X column) and **S** a double-bottom sell
+- **Up and down without colour:** a rise has ▲, a darker edge and a dark top-right corner, and leans a hair up; a fall has ▼, light stripes, a lighter edge and a light bottom-right corner, and leans a hair down; flat tiles have none. Down stays light and turns orange as it grows, while up turns dark, so the two differ in grey too (decision 68).
 - **Months** (the third chart button): the classic month-by-month table, years as rows, in the site's colours (blue up, red down, an arrow in every cell):
   - the Year column, an **Average** row with how many years each month rose ("6/9 up") and a **Median** row, because one huge year can skew an average
   - a line in words above it: the best and worst month on average, and this year so far

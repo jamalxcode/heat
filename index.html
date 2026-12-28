@@ -271,7 +271,7 @@ button.sc-chip:hover, button.sc-chip[aria-expanded="true"] { box-shadow: inset 0
 .rt-top { background: var(--tint, var(--neutral)); color: var(--tint-ink, var(--ink)); padding: 10px 12px 9px; display: grid; grid-template-columns: 1fr auto; gap: 2px 8px; align-items: baseline; }
 .rt-name { display: flex; align-items: center; gap: 6px; font-size: 15px; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .rt-chg { font-weight: 800; font-size: 17px; font-variant-numeric: tabular-nums; }
-.rt-y { font-size: 20px; font-weight: 800; font-variant-numeric: tabular-nums; }
+.rt-y { font-size: 20px; font-weight: 800; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .rt-yl { font-size: 11px; font-weight: 600; opacity: .75; }
 .rt-date { font-size: 11px; opacity: .75; text-align: right; }
 .rt-bot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 8px; padding: 8px 12px; font-size: 12px; color: var(--ink-2); }
@@ -700,10 +700,12 @@ tr.r-row.done { opacity: .65; }
 /* ---------- heat tile colors (7 diverging classes, gray midpoint) ---------- */
 /* One continuous ramp: gloomy near-black red (most negative) → white (flat) → rich sea blue (most positive) */
 /* heat colours: blue up, red down, grey flat; stronger shades for bigger moves (one palette for tiles, scale, table) */
-.h-4 { --tint: #4a0d10; --tint-ink: #ffffff; }
-.h-3 { --tint: #8c2124; --tint-ink: #ffffff; }
-.h-2 { --tint: #c4463f; --tint-ink: #ffffff; }
-.h-1 { --tint: #eda39c; --tint-ink: #2a0807; }
+/* down stays light and turns warmer (red to orange) as the fall grows, while up turns darker: so in grey, or to a
+   colour-blind eye, a big rise is dark and a big fall is light (decision 68) */
+.h-4 { --tint: #e8521f; --tint-ink: #2a0807; }
+.h-3 { --tint: #ec7448; --tint-ink: #2a0807; }
+.h-2 { --tint: #f09a7c; --tint-ink: #2a0807; }
+.h-1 { --tint: #f4c3b6; --tint-ink: #2a0807; }
 .h0  { --tint: #dddbd4; --tint-ink: #1d1c1a; }
 .h1  { --tint: #9dcdef; --tint-ink: #062033; }
 .h2  { --tint: #3f97d6; --tint-ink: #ffffff; }
@@ -711,15 +713,15 @@ tr.r-row.done { opacity: .65; }
 .h4  { --tint: #0b4a80; --tint-ink: #ffffff; }
 /* dark mode: the scale runs from deep (small moves) to bright (big moves), so flat coins don't glare on the black page */
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
-  --h-4: #ec6a62; --h-3: #c4463f; --h-2: #963530; --h-1: #632826; --h0: #353431; --h1: #1d4766; --h2: #26679d; --h3: #3a8acb; --h4: #63b0ee; } }
-:root[data-theme="dark"] { --h-4: #ec6a62; --h-3: #c4463f; --h-2: #963530; --h-1: #632826; --h0: #353431; --h1: #1d4766; --h2: #26679d; --h3: #3a8acb; --h4: #63b0ee; }
+  --h-4: #f08a3c; --h-3: #b04f1e; --h-2: #8c3d1f; --h-1: #5c2c20; --h0: #353431; --h1: #1d4766; --h2: #26679d; --h3: #3a8acb; --h4: #63b0ee; } }
+:root[data-theme="dark"] { --h-4: #f08a3c; --h-3: #b04f1e; --h-2: #8c3d1f; --h-1: #5c2c20; --h0: #353431; --h1: #1d4766; --h2: #26679d; --h3: #3a8acb; --h4: #63b0ee; }
 :root[data-theme="dark"] .h-4, :root[data-theme="dark"] .h-3, :root[data-theme="dark"] .h-2, :root[data-theme="dark"] .h-1, :root[data-theme="dark"] .h0, :root[data-theme="dark"] .h1, :root[data-theme="dark"] .h2, :root[data-theme="dark"] .h3 { --tint-ink: #f4f3ee; }
-:root[data-theme="dark"] .h4 { --tint-ink: #031c30; }
+:root[data-theme="dark"] .h4 { --tint-ink: #031c30; } :root[data-theme="dark"] .h-4 { --tint-ink: #2a0807; }
 :root[data-theme="dark"] .h-4 { --tint: var(--h-4); } :root[data-theme="dark"] .h-3 { --tint: var(--h-3); } :root[data-theme="dark"] .h-2 { --tint: var(--h-2); } :root[data-theme="dark"] .h-1 { --tint: var(--h-1); }
 :root[data-theme="dark"] .h0 { --tint: var(--h0); } :root[data-theme="dark"] .h1 { --tint: var(--h1); } :root[data-theme="dark"] .h2 { --tint: var(--h2); } :root[data-theme="dark"] .h3 { --tint: var(--h3); } :root[data-theme="dark"] .h4 { --tint: var(--h4); }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) .h-4, :root:not([data-theme="light"]) .h-3, :root:not([data-theme="light"]) .h-2, :root:not([data-theme="light"]) .h-1, :root:not([data-theme="light"]) .h0, :root:not([data-theme="light"]) .h1, :root:not([data-theme="light"]) .h2, :root:not([data-theme="light"]) .h3 { --tint-ink: #f4f3ee; }
-  :root:not([data-theme="light"]) .h4 { --tint-ink: #031c30; }
+  :root:not([data-theme="light"]) .h4 { --tint-ink: #031c30; } :root:not([data-theme="light"]) .h-4 { --tint-ink: #2a0807; }
   :root:not([data-theme="light"]) .h-4 { --tint: var(--h-4); } :root:not([data-theme="light"]) .h-3 { --tint: var(--h-3); } :root:not([data-theme="light"]) .h-2 { --tint: var(--h-2); } :root:not([data-theme="light"]) .h-1 { --tint: var(--h-1); }
   :root:not([data-theme="light"]) .h0 { --tint: var(--h0); } :root:not([data-theme="light"]) .h1 { --tint: var(--h1); } :root:not([data-theme="light"]) .h2 { --tint: var(--h2); } :root:not([data-theme="light"]) .h3 { --tint: var(--h3); } :root:not([data-theme="light"]) .h4 { --tint: var(--h4); }
 }
@@ -797,8 +799,8 @@ body.proven-pnfUp [data-k="pnfUp"], body.proven-pnfDown [data-k="pnfDown"] { fon
 .grid.heatmap .tile .chg { font-size: 21px; font-weight: 700; text-align: center; letter-spacing: -.01em; }
 .grid.heatmap .tile .px { font-size: 12px; font-weight: 400; text-align: center; opacity: .8; }
 .grid.heatmap .tile.stop-closed, .grid.heatmap .tile.stop-intraday { box-shadow: none; }
-.grid.heatmap .tile.stop-closed::after { content: '🛑'; position: absolute; top: 5px; right: 6px; font-size: 13px; line-height: 1; }
-.grid.heatmap .tile.stop-intraday::after { content: '⚠'; position: absolute; top: 5px; right: 6px; font-size: 13px; line-height: 1; }
+.grid.heatmap .tile.stop-closed::after { content: '🛑'; position: absolute; top: 5px; left: 6px; font-size: 13px; line-height: 1; }
+.grid.heatmap .tile.stop-intraday::after { content: '⚠'; position: absolute; top: 5px; left: 6px; font-size: 13px; line-height: 1; }
 /* ETFs: a heading per group across the grid, and heatmap tiles that keep the fund's short name (tickers say little) */
 .grid .tgroup { grid-column: 1 / -1; margin: 14px 0 2px; font-size: 15px; font-weight: 700; display: flex; align-items: baseline; gap: 8px; }
 .grid .tgroup:first-child { margin-top: 0; }
@@ -1213,6 +1215,36 @@ body.view-score .q, body.view-score #colorBy, body.view-score .controls .ctl, bo
 .cds-pop .cds-wk { max-width: 520px; }
 .cds-na-note { grid-column: 1 / -1; margin: 2px 2px 0; font-size: 13px; color: var(--ink-2); line-height: 1.45; }
 .cds-pop .linkish { background: none; border: 0; padding: 0; color: inherit; font: inherit; font-weight: 600; text-decoration: underline; cursor: pointer; }
+
+/* ---------- up and down without colour (decision 68): an arrow, the edge, stripes, a corner, a lean ----------
+   up: ▲, a darker edge, a dark top-right corner, leaning a hair up; down: ▼, a lighter edge, light stripes, a light
+   bottom-right corner, leaning a hair down; flat (the grey band): none of these. Rates coloured by the curve or the
+   real yield, and the CDS stress card, are levels, not moves (.nodir). */
+:is(.h1, .h2, .h3, .h4, .q1, .q2, .q3, .q4):is(.tile, .rtile, .ptile, .pm-tile):not(.nodir):not(.sel):not(.stop-closed):not(.stop-intraday) { box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--tint) 52%, #000); }
+:is(.h-1, .h-2, .h-3, .h-4, .q-1, .q-2, .q-3, .q-4):is(.tile, .rtile, .ptile, .pm-tile):not(.nodir):not(.sel):not(.stop-closed):not(.stop-intraday) { box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--tint) 40%, #fff); }
+.grid.map .tile.mt:is(.h1, .h2, .h3, .h4, .q1, .q2, .q3, .q4) { box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--tint) 52%, #000); }
+.grid.map .tile.mt:is(.h-1, .h-2, .h-3, .h-4, .q-1, .q-2, .q-3, .q-4) { box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--tint) 40%, #fff); }
+:is(.grid.heatmap .tile, .grid:not(.heatmap) .tile .top, .tile.mt, .ptile, .pm-tile, .scale > *, .cell-heat, .tg-avg, .sum-avg b, .dxy-chg, .sc-chip, .mg td, .wk):is(.h-1, .h-2, .h-3, .h-4, .q-1, .q-2, .q-3, .q-4),
+.grid:not(.heatmap) .tile:is(.h-1, .h-2, .h-3, .h-4, .q-1, .q-2, .q-3, .q-4) .top, .rtile:not(.nodir):is(.h-1, .h-2, .h-3, .h-4, .q-1, .q-2, .q-3, .q-4) .rt-top {
+  background-image: repeating-linear-gradient(135deg, color-mix(in srgb, var(--tint-ink) 10%, transparent) 0 2px, transparent 2px 7px);
+}
+.tile .top, .rt-top { position: relative; }
+:is(.h1, .h2, .h3, .h4, .q1, .q2, .q3, .q4):is(.tile, .rtile:not(.nodir)) :is(.top, .rt-top)::before, .ptile:is(.h1, .h2, .h3, .h4, .q1, .q2, .q3, .q4)::before,
+:is(.h-1, .h-2, .h-3, .h-4, .q-1, .q-2, .q-3, .q-4):is(.tile, .rtile:not(.nodir)) :is(.top, .rt-top)::before, .ptile:is(.h-1, .h-2, .h-3, .h-4, .q-1, .q-2, .q-3, .q-4)::before { content: ''; position: absolute; right: 0; width: 0; height: 0; border-style: solid; pointer-events: none; }
+:is(.h1, .h2, .h3, .h4, .q1, .q2, .q3, .q4):is(.tile, .rtile:not(.nodir)) :is(.top, .rt-top)::before, .ptile:is(.h1, .h2, .h3, .h4, .q1, .q2, .q3, .q4)::before { top: 0; border-width: 0 18px 18px 0; border-color: transparent color-mix(in srgb, var(--tint) 45%, #000) transparent transparent; }
+:is(.h-1, .h-2, .h-3, .h-4, .q-1, .q-2, .q-3, .q-4):is(.tile, .rtile:not(.nodir)) :is(.top, .rt-top)::before, .ptile:is(.h-1, .h-2, .h-3, .h-4, .q-1, .q-2, .q-3, .q-4)::before { bottom: 0; border-width: 0 0 18px 18px; border-color: transparent transparent color-mix(in srgb, var(--tint) 30%, #fff) transparent; }
+.tile.mt .top::before { content: none; }
+.ptile { position: relative; }
+:is(.h1, .h2, .h3, .h4, .q1, .q2, .q3, .q4):is(.tile:not(.mt), .rtile:not(.nodir), .ptile) { rotate: -.6deg; }
+:is(.h-1, .h-2, .h-3, .h-4, .q-1, .q-2, .q-3, .q-4):is(.tile:not(.mt), .rtile:not(.nodir), .ptile) { rotate: .6deg; }
+/* the arrow, before the figure (predictions and the Months grid write theirs in the text) */
+:is(.h1, .h2, .h3, .h4, .q1, .q2, .q3, .q4):is(.tile, .rtile:not(.nodir)) :is(.chg, .mt-c, .rt-chg)::before, :is(.scale > *, .cell-heat, .tg-avg, .sum-avg b, .dxy-chg):is(.h1, .h2, .h3, .h4, .q1, .q2, .q3, .q4)::before { content: '▲' / ''; }
+:is(.h-1, .h-2, .h-3, .h-4, .q-1, .q-2, .q-3, .q-4):is(.tile, .rtile:not(.nodir)) :is(.chg, .mt-c, .rt-chg)::before, :is(.scale > *, .cell-heat, .tg-avg, .sum-avg b, .dxy-chg):is(.h-1, .h-2, .h-3, .h-4, .q-1, .q-2, .q-3, .q-4)::before { content: '▼' / ''; }
+:is(.chg, .mt-c, .rt-chg, .scale > *, .cell-heat, .tg-avg, .sum-avg b, .dxy-chg)::before { font-size: .7em; margin-right: .2em; vertical-align: .1em; }
+.tile .chg, .mt-c { font-weight: 800; }   /* the sign (+ or a true minus) in heavier type */
+@media (max-width: 640px) { #summary *::before { content: none !important; } }   /* phones: the summary line keeps its two lines (the sign is there) */
+.dir-key { white-space: nowrap; }
+.dir-key .sw { display: inline-block; width: 16px; height: 11px; border-radius: 3px; vertical-align: -1px; margin: 0 2px; }
 </style>
 </head>
 <body>

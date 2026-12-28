@@ -73,6 +73,10 @@ Decision 65, prompt 35.
 
 Decision 66, prompt 36.
 
+## 14. Colour-blind friendly (28 Dec)
+
+**"Lets have it more color blind friendly and obvious if something goes up and down, give me 20 suggestions"**, then **"do 1 2 3 4 5 6 8 9 11 12 17"**. Rises and falls now differ by arrow, edge, stripes, corner and lean, and down turns light orange instead of dark red (decision 68). Before that: Months cells got bigger for up and smaller for down.
+
 ## How the session worked
 
 - Every change went to the session's `claude/...` branch, through unit and browser tests on GitHub, then to `main` (which deploys live).

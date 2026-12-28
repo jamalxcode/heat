@@ -45,12 +45,15 @@ const binsOf = unit => unit === 'bp' ? M.bins['1m'] : M.bins['30d'];
 function cls(v, unit, k = 1) {
   if (v == null) return 'mg-na';
   const b = binsOf(unit).map(x => x * k), a = Math.abs(v), n = a < b[0] ? 0 : a < b[1] ? 1 : a < b[2] ? 2 : a < b[3] ? 3 : 4;
-  return (n ? (v > 0 ? 'h' : 'h-') + n : 'h0') + (v > 0 ? ' mg-up' : v < 0 ? ' mg-dn' : '');   // up: a bit bigger, darker edge; down: smaller, lighter edge
+  return n ? (v > 0 ? 'h' : 'h-') + n + (v > 0 ? ' mg-up' : ' mg-dn') : 'h0';   // up: a bit bigger, darker edge; down: smaller, lighter edge, striped; flat: plain
 }
+const flatM = (v, unit, k) => Math.abs(v) < binsOf(unit)[0] * k;
 // a figure in words (+3.2%, −12%, +18) or, in a grid cell, with its arrow and no unit (▲3.2, ▼12): colour is never alone
-export function fmtM(v, unit = '%', arrow = true) {
+// (k: the cell's colour steps, ×2.5 for a year; a flat cell, plain grey, gets a sign instead of an arrow: decision 68)
+export function fmtM(v, unit = '%', arrow = true, k = 1) {
   if (v == null) return '–';
-  const a = Math.abs(v), sign = arrow ? (v > 0 ? '▲' : v < 0 ? '▼' : '') : (v > 0 ? '+' : v < 0 ? '−' : '±');
+  const flat = arrow && flatM(v, unit, k);
+  const a = Math.abs(v), sign = arrow && !flat ? (v > 0 ? '▲' : v < 0 ? '▼' : '') : (v > 0 ? '+' : v < 0 ? '−' : '±');
   return unit === 'bp' ? `${sign}${Math.round(a)}` : `${sign}${a.toFixed(a >= 100 ? 0 : 1)}${arrow ? '' : '%'}`;
 }
 const unitWord = unit => unit === 'bp' ? ' bp' : '';
@@ -68,7 +71,7 @@ export function sayMonths(g, name = '') {
 }
 
 const cell = (x, unit) => `<td class="${cls(x.r, unit)}${x.now ? ' mg-now' : ''}"${x.r != null ? ` data-ym="${x.ym}" tabindex="0"` : ''} title="${esc(`${MONTH[+x.ym.slice(5) - 1]} ${x.ym.slice(0, 4)}${x.now ? ' (to date)' : ''}: ${x.r == null ? 'no data' : fmtM(x.r, unit, false) + unitWord(unit)}`)}">${x.r == null ? '' : fmtM(x.r, unit)}</td>`;
-const yearCell = (r, unit) => `<td class="mg-y ${cls(r.year, unit, 2.5)}${r.toDate ? ' mg-now' : ''}" title="${esc(`${r.y}${r.toDate ? ' to date' : ''}: ${r.year == null ? 'no full year' : fmtM(r.year, unit, false) + unitWord(unit)}`)}">${r.year == null ? '' : fmtM(r.year, unit)}</td>`;
+const yearCell = (r, unit) => `<td class="mg-y ${cls(r.year, unit, 2.5)}${r.toDate ? ' mg-now' : ''}" title="${esc(`${r.y}${r.toDate ? ' to date' : ''}: ${r.year == null ? 'no full year' : fmtM(r.year, unit, false) + unitWord(unit)}`)}">${r.year == null ? '' : fmtM(r.year, unit, true, 2.5)}</td>`;
 const avgCell = (m, unit) => `<td class="mg-avg ${cls(m.avg, unit)}" title="${esc(m.n ? `Average ${fmtM(m.avg, unit, false)}${unitWord(unit)}, median ${fmtM(m.med, unit, false)}${unitWord(unit)}, ${upOf(m.up, m.n)}` : 'no full month yet')}">${m.n ? `${fmtM(m.avg, unit)}<small>${m.up}/${m.n}</small>` : ''}</td>`;
 
 // The grid twice: wide (laptop; years as rows) and tall (phone; months as rows, the last three years as columns)
@@ -77,14 +80,14 @@ export function gridHTML(g, sel = null) {
   const wide = `<table class="mg mg-wide"><caption class="mg-cap">Month by month, ${cap}</caption>
     <thead><tr><th scope="col"></th>${MON.map(m => `<th scope="col">${m}</th>`).join('')}<th scope="col">Year</th></tr></thead><tbody>
     ${g.years.map(r => `<tr><th scope="row">${r.y}</th>${r.cells.map(x => cell(x, u)).join('')}${yearCell(r, u)}</tr>`).join('')}
-    <tr class="mg-avgrow"><th scope="row">Average</th>${g.months.map(m => avgCell(m, u)).join('')}<td class="mg-avg mg-y ${cls(g.yearAvg, u, 2.5)}" title="${esc(g.yearN ? `Average year ${fmtM(g.yearAvg, u, false)}, ${upOf(g.yearUp, g.yearN)}` : '')}">${g.yearN ? `${fmtM(g.yearAvg, u)}<small>${g.yearUp}/${g.yearN}</small>` : ''}</td></tr>
+    <tr class="mg-avgrow"><th scope="row">Average</th>${g.months.map(m => avgCell(m, u)).join('')}<td class="mg-avg mg-y ${cls(g.yearAvg, u, 2.5)}" title="${esc(g.yearN ? `Average year ${fmtM(g.yearAvg, u, false)}, ${upOf(g.yearUp, g.yearN)}` : '')}">${g.yearN ? `${fmtM(g.yearAvg, u, true, 2.5)}<small>${g.yearUp}/${g.yearN}</small>` : ''}</td></tr>
     <tr class="mg-medrow"><th scope="row">Median</th>${g.months.map(m => `<td>${m.n ? fmtM(m.med, u, false) : ''}</td>`).join('')}<td>${g.yearN ? fmtM(g.yearMed, u, false) : ''}</td></tr>
     </tbody></table>`;
   const ys = g.years.slice(0, PHONE_YEARS);
   const tall = `<table class="mg mg-tall"><caption class="mg-cap">The last ${ys.length} years, ${cap}</caption>
     <thead><tr><th scope="col"></th>${ys.map(r => `<th scope="col">${r.y}</th>`).join('')}<th scope="col">Average</th></tr></thead><tbody>
     ${MON.map((m, i) => `<tr><th scope="row">${m}</th>${ys.map(r => cell(r.cells[i], u)).join('')}${avgCell(g.months[i], u)}</tr>`).join('')}
-    <tr class="mg-yrow"><th scope="row">Year</th>${ys.map(r => yearCell(r, u)).join('')}<td class="mg-avg ${cls(g.yearAvg, u, 2.5)}">${g.yearN ? `${fmtM(g.yearAvg, u)}<small>${g.yearUp}/${g.yearN}</small>` : ''}</td></tr>
+    <tr class="mg-yrow"><th scope="row">Year</th>${ys.map(r => yearCell(r, u)).join('')}<td class="mg-avg ${cls(g.yearAvg, u, 2.5)}">${g.yearN ? `${fmtM(g.yearAvg, u, true, 2.5)}<small>${g.yearUp}/${g.yearN}</small>` : ''}</td></tr>
     </tbody></table>`;
   return { wide, tall, sel };
 }

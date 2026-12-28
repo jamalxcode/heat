@@ -1806,7 +1806,7 @@ test.describe('months', () => {
     await expect(grid.locator('.mg-avgrow small').first()).toHaveText(/^\d+\/\d+$/);
     await expect(grid.locator('td.mg-up').first()).toHaveCSS('transform', 'matrix(1.05, 0, 0, 1.05, 0, 0)');
     await expect(grid.locator('td.mg-dn').first()).toHaveCSS('transform', 'matrix(0.95, 0, 0, 0.95, 0, 0)');
-    await expect(grid.locator('td[data-ym]').first()).toHaveText(/^[▲▼]?\d+\.\d$/);           // an arrow with every figure
+    await expect(grid.locator('td[data-ym]').first()).toHaveText(/^([▲▼]|[+−±])?\d+\.\d$/);           // an arrow with every figure
     await expect(page.locator('#detail .mg-sum')).toContainText('Best month on average:');
     await expect(page.locator('#detail .d-src', { hasText: 'Source: Binance monthly candles' })).toHaveCount(1);
     await grid.locator('td[data-ym]').first().click();
@@ -1873,4 +1873,23 @@ test.describe('months on a phone', () => {
     await expect(page.locator('#detail .mg-wide')).toBeVisible();
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   });
+});
+
+// Up and down without colour (decision 68): arrow, edge, stripes, corner, lean; flat has none; words on hover
+test('up and down show by shape as well as colour, and in words', async ({ page }) => {
+  await page.goto('/');
+  await expect(tiles(page)).toHaveCount(12);
+  const look = id => tile(page, id).evaluate(e => {
+    const cs = getComputedStyle(e), chg = getComputedStyle(e.querySelector('.chg'), '::before'), top = getComputedStyle(e.querySelector('.top'), '::before');
+    return { arrow: chg.content, rotate: cs.rotate, stripes: [e, e.querySelector('.top')].some(x => getComputedStyle(x).backgroundImage.includes('repeating-linear-gradient')), notch: top.content !== 'none' && top.content !== 'normal', title: e.title, label: e.getAttribute('aria-label') };
+  });
+  const up = await look('moon-coin'), down = await look('iota-coin'), flat = await look('beta-coin');
+  expect(up.arrow).toContain('▲'); expect(up.rotate).toBe('-0.6deg'); expect(up.stripes).toBe(false); expect(up.notch).toBe(true);
+  expect(down.arrow).toContain('▼'); expect(down.rotate).toBe('0.6deg'); expect(down.stripes).toBe(true); expect(down.notch).toBe(true);
+  expect(flat.arrow).toBe('none'); expect(flat.rotate).toBe('none'); expect(flat.stripes).toBe(false); expect(flat.notch).toBe(false);
+  expect(up.title).toMatch(/^Moon Coin: up 3\.02% in 24h$/);
+  expect(down.label).toContain('down 1.91% in 24h');
+  expect(flat.label).toContain('about flat');
+  // the key shows the same marks
+  expect(await page.locator('#legendScale [data-heat="h4"]').evaluate(e => getComputedStyle(e, '::before').content)).toContain('▲');
 });
