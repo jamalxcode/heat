@@ -1,4 +1,5 @@
 // heat.sala.company page script: scorecard (split from index.html; see app/main.mjs for the order things start in)
+import { monthsScoreHTML } from './months.mjs';
 import * as SIG from '/signals.mjs';
 import { call, legendName, roleOf, signals } from './render.mjs';
 import { P } from './data.mjs';
@@ -216,6 +217,8 @@ export function renderScorecard() {
     </div>
 
     ${yHTML}
+
+    ${monthsScoreHTML(() => { if (S.view === 'score') renderScorecard(); })}
 
     <div class="sc-card">
       <h2>Self-tuning <span class="sc-muted">weekly, on ${M.tuneHistory}</span></h2>

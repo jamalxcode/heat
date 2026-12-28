@@ -1784,3 +1784,91 @@ test('header: Beta badge reopens the warning, the theme button is an icon; Bigge
   await about.locator('.about-more').click();
   await expect(about.locator('h3').first()).toBeVisible();
 });
+
+// Months (decision 66): month-by-month grid in each price card, weeks, the market's grid, the calendar check, rates
+test.describe('months', () => {
+  const openMonths = async (page, id) => {
+    await tile(page, id).click();
+    await page.locator('#detail [data-chart="months"]').click();
+    await expect(page.locator('#detail .mg-wide')).toBeVisible();
+  };
+
+  test('a card’s Months view: years as rows, the year, averages with years up, the current month dashed; a month opens its details', async ({ page }) => {
+    await page.goto('/');
+    await expect(tiles(page)).toHaveCount(12);
+    await openMonths(page, 'moon-coin');
+    await expect(page.locator('#detail [data-chart="months"]')).toHaveAttribute('aria-pressed', 'true');
+    const grid = page.locator('#detail .mg-wide');
+    const year = String(new Date().getUTCFullYear());
+    await expect(grid.locator('tbody tr').first().locator('th')).toHaveText(year);
+    await expect(grid.locator('thead th')).toHaveText(['', 'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec', 'Year']);
+    await expect(grid.locator('td.mg-now')).toHaveCount(2);                                   // this month and this year, to date
+    await expect(grid.locator('.mg-avgrow small').first()).toHaveText(/^\d+\/\d+ up$/);
+    await expect(grid.locator('td[data-ym]').first()).toHaveText(/^[▲▼]?\d+\.\d$/);           // an arrow with every figure
+    await expect(page.locator('#detail .mg-sum')).toContainText('Best month on average:');
+    await expect(page.locator('#detail .d-src', { hasText: 'Source: Binance monthly candles' })).toHaveCount(1);
+    await grid.locator('td[data-ym]').first().click();
+    await expect(page.locator('#detail .mg-info')).toContainText(/open \$[\d,.]+ · high \$[\d,.]+ · low \$[\d,.]+ · close \$[\d,.]+/);
+    await expect(page.locator('#detail')).toHaveClass(/pinned/);
+    // remembered: the link reopens the card, on its Months view
+    await page.reload();
+    await expect(page.locator('#detail .mg-wide')).toBeVisible();
+  });
+
+  test('Weeks: the last weeks as squares from the daily closes; a coin without monthly candles uses its daily closes', async ({ page }) => {
+    await page.goto('/');
+    await openMonths(page, 'moon-coin');
+    await page.locator('#detail [data-mmode="weeks"]').click();
+    await expect(page.locator('#detail .wk-grid .wk').first()).toBeVisible();
+    expect(await page.locator('#detail .wk-grid .wk').count()).toBeGreaterThan(30);
+    await expect(page.locator('#detail .mg-sum')).toContainText(/Up \d+ of \d+ weeks/);
+    await page.locator('#detail [data-mmode="months"]').click();
+    await page.keyboard.press('Escape');
+    await openMonths(page, 'iota-coin');
+    await expect(page.locator('#detail .d-src', { hasText: 'built from the daily closes on this page' })).toHaveCount(1);
+  });
+
+  test('the market month by month under the summary line', async ({ page }) => {
+    await page.goto('/');
+    await expect(page.locator('#mktMonths')).toBeHidden();
+    await page.locator('.sum-mon').click();
+    await expect(page.locator('#mktMonths h2')).toContainText('today’s top 10 coins by market cap, equal weight');
+    await expect(page.locator('#mktMonths .mg-wide tbody tr').first().locator('td')).toHaveCount(13);
+    await page.locator('.sum-mon').click();
+    await expect(page.locator('#mktMonths')).toBeHidden();
+  });
+
+  test('the scorecard asks whether the calendar calls the month', async ({ page }) => {
+    await page.goto('/?view=score');
+    await expect(page.locator('.sc-card h2', { hasText: 'The calendar' })).toBeVisible();
+    await expect(page.locator('.sc-card', { hasText: 'The calendar' })).toContainText(/was right [\d,]+ of [\d,]+ times/);
+  });
+
+  test('ETFs too; rates have a Months tab in basis points', async ({ page }) => {
+    await page.goto('/etfs/');
+    await openMonths(page, 'spy');
+    await expect(page.locator('#detail .d-src', { hasText: 'Source: test monthly closes' })).toHaveCount(1);
+    await page.goto('/rates/');
+    await page.locator('.rtile[data-id="us"]').click();
+    await page.locator('#detail [data-rtab="months"]').click();
+    await expect(page.locator('#detail .mg-rates .mg-wide caption')).toContainText('basis points');
+    await expect(page.locator('#detail .mg-rates')).toContainText('blue = yields rose');
+  });
+});
+
+test.describe('months on a phone', () => {
+  test.use({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
+  test('months as rows and the last three years; All years opens the full grid inside the card, not the page', async ({ page }) => {
+    await page.goto('/');
+    await tile(page, 'moon-coin').click();
+    await page.locator('#detail [data-chart="months"]').click();
+    const tall = page.locator('#detail .mg-tall');
+    await expect(tall).toBeVisible();
+    await expect(page.locator('#detail .mg-wide')).toBeHidden();
+    await expect(tall.locator('thead th')).toHaveCount(5);                                  // blank, three years, average
+    await expect(tall.locator('tbody th')).toHaveText(['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec', 'Year']);
+    await page.locator('#detail [data-mall]').click();
+    await expect(page.locator('#detail .mg-wide')).toBeVisible();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  });
+});

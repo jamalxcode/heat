@@ -7,6 +7,7 @@ import { $, $$, agoLabel, esc, LATE_AFTER, lateNote, logo, M, S, store } from '.
 import { renderHealth } from './render.mjs';
 import { chartUrl, pick } from '/scripts/tradingview.mjs';
 import { shareButton, toggleMenu } from './share.mjs';
+import { ratesMonthsClick, ratesMonthsHTML } from './months.mjs';
 
 const DAY = 864e5, REFRESH = 10 * 60e3;
 const TFS = [['1d', 1], ['1w', 7], ['1m', 30]];
@@ -28,7 +29,7 @@ let colorBy = pref('hm.ratesColor', ['change', 'curve', 'real'], 'change');
 let sortBy = pref('hm.ratesSort', SORTS.map(s => s[0]), 'default');
 let groupBy = pref('hm.ratesGroup', ['none', 'region'], 'none');
 let viewAs = pref('hm.ratesView', ['cards', 'table'], 'cards');
-let popTab = pref('hm.ratesTab', ['curve', 'history'], 'curve');
+let popTab = pref('hm.ratesTab', ['curve', 'history', 'months'], 'curve');
 
 const fmtY = v => v == null ? '—' : v.toFixed(2) + '%';
 const fmtBp = v => { if (v == null) return '—'; const r = Math.round(v); return (r > 0 ? '+' : r < 0 ? '−' : '±') + Math.abs(r) + ' bp'; };
@@ -256,7 +257,7 @@ function detailHTML(c) {
   const rows = c.curve.map(p => p[0]).map(t => { const now = at({ pts: c.curve }, t), m = at(c.then?.m1, t), y = at(c.then?.y1, t);
     return `<tr><td>${t === 0 ? 'Bank Rate' : tenorLabel(t)}</td><td>${fmtY(now)}</td><td>${m == null ? '—' : fmtBp((now - m) * 100)}</td><td>${y == null ? '—' : fmtBp((now - y) * 100)}</td></tr>`; }).join('');
   const since = c.long?.d?.length > 20 ? new Date(c.long.t0).getUTCFullYear() : null, rank = rankNote(c);
-  const chart = popTab === 'history'
+  const chart = popTab === 'months' ? ratesMonthsHTML(c) : popTab === 'history'
     ? `${slopeChart(c)}<div class="r-keys"><span class="r-key">10-year minus ${esc(shortLabel(c))}${since ? `, weekly since ${since}` : ''} · shaded: inverted</span></div>`
     : `${curveChart(lines, `${c.name} yield curve`)}<div class="r-keys">${lines.map(l => keyOf(l.label, l.color, l.width, l.dash, l.faint)).join('')}</div>`;
   // small enough to sit beside the card: the key numbers and a chart first, the explanation and the maturities below
@@ -264,7 +265,7 @@ function detailHTML(c) {
       <span class="rt-state st-${esc(c.state || 'none')}">${st ? `<span class="st-ico" aria-hidden="true">${st.icon}</span> ${st.label}` : '—'}</span>${shareButton()}</div>
     <div class="r-mini">10y <b>${fmtY(c.y10)}</b> · ${shortLabel(c)} <b>${fmtY(c.yShort)}</b> · gap <b>${fmtPP(c.slope)}</b>${c.slope3m != null && c.short !== '3m' ? ` · 10y−3m <b>${fmtPP(c.slope3m)}</b>` : ''} · ${dayLabel(c.date)}</div>
     <div class="r-mini r-mini2">${realPill(c)}${inflTag(c)}${riskTag(c)}${rank ? `<span>${rank}</span>` : ''}</div>
-    <div class="seg r-tabs" role="group" aria-label="Chart"><button data-rtab="curve" aria-pressed="${popTab === 'curve'}">Curve</button><button data-rtab="history" aria-pressed="${popTab === 'history'}">History</button></div>
+    <div class="seg r-tabs" role="group" aria-label="Chart"><button data-rtab="curve" aria-pressed="${popTab === 'curve'}">Curve</button><button data-rtab="history" aria-pressed="${popTab === 'history'}">History</button><button data-rtab="months" aria-pressed="${popTab === 'months'}" title="The 10-year yield month by month">Months</button></div>
     ${chart}
     <div class="r-more">
     <p class="r-says">${st ? `The 10-year yield is <b>${fmtY(c.y10)}</b> and the ${SHORT_WORDS[shortLabel(c)] || shortLabel(c)} <b>${fmtY(c.yShort)}</b>: a gap of <b>${fmtPP(c.slope)}</b>${rank ? `, ${rank}` : ''}. ${st.label}: ${st.note}.${c.state === 'inverted' && c.id === 'us' ? US_INVERTED : ''}` : 'No reading yet.'}${c.slope3m != null && c.short !== '3m' ? ` The 10-year minus the 3-month yield, the gap the US Federal Reserve watches most, is <b>${fmtPP(c.slope3m)}</b>.` : ''}${c.real != null ? ` After inflation (${inflNote(c)}), the 10-year pays <b>${fmtReal(c.real)}</b> a year.` : ''}${c.risk ? ' ' + esc(riskWords(c)) : ''}</p>
@@ -400,7 +401,7 @@ function openPopup(id, { pin = true, anchor = null } = {}) {
   box.querySelector('.x').focus({ preventScroll: true });
   render();
 }
-// Curve | History inside the popup: redrawn in place (same size, same spot), remembered
+// Curve | History | Months inside the popup: redrawn in place (same size, same spot), remembered
 function switchTab(tab) {
   popTab = tab; store.set('hm.ratesTab', tab);
   const box = $('#detail'), c = R?.countries.find(x => x.id === previewId);
@@ -486,6 +487,7 @@ export function start() {
   $('#detail').addEventListener('click', e => {
     const tab = e.target.closest('[data-rtab]');
     if (tab) switchTab(tab.dataset.rtab);
+    else if (ratesMonthsClick(e)) switchTab('months');           // Months tab: all years, a month's readings
     if (!S.pinned && previewId && !e.target.closest('.x')) openPopup(previewId, { anchor: previewAnchor });
     const sb = e.target.closest('[data-share]');
     if (sb) { const p = rateShare(previewId); if (p) toggleMenu(sb, p); }

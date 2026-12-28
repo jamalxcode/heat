@@ -6,6 +6,7 @@ import { computeFor, match, P } from './data.mjs';
 import { emo, pc, renderScorecard } from './scorecard.mjs';
 import { showDetail } from './interact.mjs';
 import { renderDxy } from './dxy.mjs';
+import { marketMonthsHTML } from './months.mjs';
 
 /* ================= rendering ================= */
 export const ICON = {
@@ -268,6 +269,12 @@ export function summaryOf(list, tf = S.colorBy) {
   const best = rows.reduce((a, r) => r.v > a.v ? r : a), worst = rows.reduce((a, r) => r.v < a.v ? r : a);
   return { n: rows.length, avg, weighted, up: rows.filter(r => r.v > 0).length, down: rows.filter(r => r.v < 0).length, best, worst };
 }
+// the market month by month under the summary line (📅 Months), redrawn when its file arrives
+export function renderMarketMonths() {
+  const el = $('#mktMonths'), on = !!S.mktMonths && S.view !== 'score' && !$('#summary').hidden;
+  el.hidden = !on;
+  if (on) el.innerHTML = marketMonthsHTML(visibleCoins(), renderMarketMonths);
+}
 export function renderSummary() {
   const el = $('#summary');
   const sm = S.view === 'score' ? null : summaryOf(visibleCoins());
@@ -278,7 +285,7 @@ export function renderSummary() {
   const note = M.upNote?.(S.quote);
   el.innerHTML = `<span class="sum-avg">${all ? esc(M.sumLabel(sm.n)) : `${sm.n} ${esc(sm.n === 1 ? M.one : M.noun)} shown`}, ${esc(tf)} <b class="${heatClass(sm.avg, S.colorBy)}" title="${sm.weighted ? 'Average move, weighted by market cap' : 'Median move: half moved more, half less'}">${fmtPct(sm.avg)}</b><span class="sum-note">${sm.weighted ? 'weighted by market cap' : 'median'}</span></span>
     <span class="sum-split" title="${sm.up} up, ${sm.down} down${note ? ` (${esc(note)})` : ''}"><span class="sum-up">▲ ${sm.up}</span><span class="sum-bar" aria-hidden="true"><i class="h2" style="width:${(sm.up / sm.n * 100).toFixed(1)}%"></i><i class="h0" style="width:${((sm.n - sm.up - sm.down) / sm.n * 100).toFixed(1)}%"></i><i class="h-2" style="width:${(sm.down / sm.n * 100).toFixed(1)}%"></i></span><span class="sum-dn">▼ ${sm.down}</span></span>
-    ${sm.n > 1 ? x(sm.best, 'Best') + x(sm.worst, 'Worst') : ''}${note ? `<span class="sum-note">${esc(note)}</span>` : ''}${M.key === 'energy' ? '<a class="sum-jump" href="#fuel">Weekly pump prices ↓</a>' : ''}`;
+    ${sm.n > 1 ? x(sm.best, 'Best') + x(sm.worst, 'Worst') : ''}${note ? `<span class="sum-note">${esc(note)}</span>` : ''}${M.key === 'energy' ? '<a class="sum-jump" href="#fuel">Weekly pump prices ↓</a>' : ''}<button type="button" class="sum-mon" data-mmarket aria-expanded="${!!S.mktMonths}" aria-controls="mktMonths" title="The market month by month, like a card’s Months view">📅 Months</button>`;
 }
 // ⚙ View on phones: a badge with how many settings differ from the default view
 export function renderCtlSum() {
@@ -483,6 +490,7 @@ export function renderAll() {
   document.body.classList.toggle('view-score', S.view === 'score');   // the scorecard opens on its answer: filters, scale and search step aside
   if (S.view === 'grid' || S.view === 'map') renderGrid(); else if (S.view === 'table') renderTable(); else renderScorecard();
   renderSummary();
+  renderMarketMonths();
   renderCtlSum();
   if (M.key === 'forex') renderDxy();         // the US Dollar Index bar above the grid
   renderCounts();

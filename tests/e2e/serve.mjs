@@ -5,7 +5,7 @@ import http from 'node:http';
 import { readFile } from 'node:fs/promises';
 import { extname, join, normalize } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { makeFixtures, makeForexFixtures, makeMetalsFixtures, makeEnergyFixtures, makeEtfsFixture, makeRatesFixture, makeFuelFixture, makeTvFixture, makeHealthFixture, makePredictionsFixture, makeCdsFixture } from './fixtures.mjs';
+import { makeFixtures, makeForexFixtures, makeMetalsFixtures, makeEnergyFixtures, makeEtfsFixture, makeRatesFixture, makeFuelFixture, makeTvFixture, makeHealthFixture, makePredictionsFixture, makeCdsFixture, makeMonthsFixture } from './fixtures.mjs';
 import { marketPage, PAGES } from '../../scripts/market-page.mjs';
 import { pulse } from '../../scripts/pulse.mjs';
 
@@ -31,6 +31,12 @@ http.createServer(async (req, res) => {
     const f = fixtures();
     res.writeHead(200, { 'content-type': 'application/json', 'cache-control': 'no-store' });
     return res.end(JSON.stringify(pulse({ crypto: f.data, forex: f.fxData, metals: f.metals, energy: f.energy, etfs: f.etfs, rates: f.rates, cds: f.cds })));
+  }
+  const mm = path.match(/^\/months\/(crypto|forex|metals|energy|etfs)\.json$/);   // monthly closes for the Months view
+  if (mm) {
+    const f = fixtures(), day = { crypto: f.data, forex: f.fxData, metals: f.metals, energy: f.energy, etfs: f.etfs }[mm[1]];
+    res.writeHead(200, { 'content-type': 'application/json', 'cache-control': 'no-store' });
+    return res.end(JSON.stringify(makeMonthsFixture(day, mm[1])));
   }
   if (JSON_ROUTES[path]) {
     res.writeHead(200, { 'content-type': 'application/json', 'cache-control': 'no-store' });

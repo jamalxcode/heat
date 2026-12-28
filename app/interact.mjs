@@ -6,6 +6,7 @@ import { $, $$, chgOf, DAY, esc, fmtBig, fmtPct, fmtPrice, heatClass, linkedCoin
 import { done, run, show } from './main.mjs';
 import { centerTab, renderAll, renderTable, rsWindow, signals } from './render.mjs';
 import { chartUrl, pick } from '/scripts/tradingview.mjs';
+import { monthsClick, monthsView, toggleMarketAll } from './months.mjs';
 import { copyMessage, shareButton, toggleMenu } from './share.mjs';
 const LINK_NOTE = 'Live price, chart, signals and suggested stops';   // what a shared link opens
 
@@ -19,8 +20,8 @@ export function linePath(vals, x, y) {
   });
   return d;
 }
-// [ Price | P&F ] switch above the popup chart (remembered)
-export const chartSwitch = () => `<div class="seg d-switch" role="group" aria-label="Chart type">${[['price', 'Price'], ['pnf', 'P&F']].map(([v, l]) => `<button data-chart="${v}" aria-pressed="${S.chart === v}">${l}</button>`).join('')}</div>`;
+// [ Price | P&F | Months ] switch above the popup chart (remembered)
+export const chartSwitch = () => `<div class="seg d-switch" role="group" aria-label="Chart type">${[['price', 'Price'], ['pnf', 'P&F'], ['months', 'Months']].map(([v, l]) => `<button data-chart="${v}" aria-pressed="${S.chart === v}">${l}</button>`).join('')}</div>`;
 
 // Point & figure: X = rising column, O = falling column, each box a fixed % move, 3-box reversal (signals.mjs)
 export function pnfChart(ind) {
@@ -160,7 +161,10 @@ export function showDetail(id, anchor, keepPos) {
     ${c.warn ? `<div class="d-src">⚠ <b>${esc(c.name)}: the official rate and the street (market) rate differ a lot.</b> This rate comes from a community feed whose sources aren't documented, so it may not match what you'd actually get. It is left out of the scorecard.</div>` : ''}
     ${c.spike ? `<div class="d-src">⚠ <b>Unusual jump of ${fmtPct(c.spike.pct, 1)} on ${c.spike.date}</b>: far outside this ${M.one}'s normal daily range. ${c.src === 'x' ? 'It may be a data glitch or a real devaluation, so check another source before relying on it. The days around it are left out of the scorecard.' : 'This is an official ECB rate, so it is a real market move; it stays in the scorecard.'}</div>` : ''}`;
   if (ind && !ind.error) {
-    body += `<div class="d-cols"><div class="d-left">${chartSwitch()}${S.chart === 'pnf' ? pnfChart(ind) : detailChart(ind)}</div><div class="d-right">`;
+    const chart = S.chart === 'pnf' ? pnfChart(ind)
+      : S.chart === 'months' ? monthsView(c, () => { if ((S.pinned || S.hoverId) === id && S.chart === 'months') showDetail(id, null, true); })
+      : detailChart(ind);
+    body += `<div class="d-cols${S.chart === 'months' ? ' d-wide' : ''}"><div class="d-left">${chartSwitch()}${chart}</div><div class="d-right">`;
     const trendTxt = ind.trend ? `${ind.trend === 'up' ? '▲ Uptrend' : '▼ Downtrend'} (${ind.strong ? 'price agrees' : ind.trend === 'up' ? `price below ${P().maFast}MA` : `price above ${P().maFast}MA`})` : `${P().maSlow}-day history not available yet`;
     body += rangeHTML(ind.range);
     body += `<dl class="kv">
@@ -310,6 +314,7 @@ $('#detail').addEventListener('click', e => {
     showDetail(S.pinned || S.hoverId, null, true);
     return;
   }
+  if (monthsClick(e)) showDetail(S.pinned || S.hoverId, null, true);   // Months view: weeks, all years, a month's details (then pinned below)
   const sw = e.target.closest('[data-chart]');
   if (sw) {                                   // Price / P&F switch: redraw in place, remember the choice
     S.chart = sw.dataset.chart; savePrefs();
@@ -537,3 +542,12 @@ for (const ab of $$('footer .about')) {
   ab.querySelector('.about-more').addEventListener('click', e => { ab.classList.remove('folded'); e.currentTarget.remove(); });
 }
 
+
+// the market's Months grid under the summary line: all years on a phone; Enter or Space opens a month in a card grid
+$('#mktMonths').addEventListener('click', e => { if (e.target.closest('[data-mall-market]')) { toggleMarketAll(); renderAll(); } });
+$('#detail').addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('td[data-ym]')) { e.preventDefault(); e.target.click(); } });
+document.addEventListener('click', e => {                     // 📅 Months: on the summary line, or in ⚙ View on a phone
+  if (!e.target.closest('[data-mmarket]')) return;
+  S.mktMonths = !S.mktMonths; store.set('hm.mktMonths', S.mktMonths); renderAll();
+  if (S.mktMonths) $('#mktMonths').scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+});

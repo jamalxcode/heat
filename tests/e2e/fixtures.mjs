@@ -316,3 +316,20 @@ export function makeCdsFixture(now = Date.now()) {
     daily, monthly };
   return out;
 }
+
+// Monthly closes (months/<market>.json, scripts/build-months.mjs) for every asset in a market's day file: 40 months of
+// a seeded walk ending at the asset's price this month. One crypto coin (iota-coin) is left out, so the page builds its
+// months from its daily closes instead. Each month moves by a fixed pattern, so tests can check the figures.
+export function makeMonthsFixture(day, key, now = Date.now()) {
+  const ym = new Date(now).toISOString().slice(0, 7), n = 40, series = {};
+  const add = k => { const m = +ym.slice(0, 4) * 12 + +ym.slice(5, 7) - 1 + k; return `${Math.floor(m / 12)}-${String(m % 12 + 1).padStart(2, '0')}`; };
+  (day.markets || []).forEach((m, j) => {
+    if (key === 'crypto' && m.id === 'iota-coin') return;
+    const rs = Array.from({ length: n }, (_, i) => ((i * 7 + j * 3) % 11 - 5) * (key === 'crypto' ? 2 : 0.5));   // % per month
+    const c = [m.current_price];
+    for (let i = n - 1; i > 0; i--) c.unshift(c[0] / (1 + rs[i] / 100));
+    const o = c.map((v, i) => i ? c[i - 1] : v / (1 + rs[0] / 100));
+    series[m.id] = { m0: add(-(n - 1)), o, h: c.map((v, i) => Math.max(v, o[i]) * 1.02), l: c.map((v, i) => Math.min(v, o[i]) * 0.98), c, ...(key === 'crypto' ? { src: 'Binance' } : {}) };
+  });
+  return { v: 1, fmt: 1, market: key, generated: now, fetched: now, src: 'test monthly closes', series, none: [] };
+}

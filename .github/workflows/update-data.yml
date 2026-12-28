@@ -148,6 +148,20 @@ jobs:
           timeout 120 node scripts/build-etfs.mjs _site/etfs.json _site/data.json \
             || { echo "::warning::ETF build failed, republishing the last etfs.json"; curl -sf "$BASE_URL/etfs.json" -o _site/etfs.json || true; }
 
+      # Months: monthly closes for each price card's Months view (decision 66), months/<market>.json, from the files
+      # just built. Refetched once a day (completed months never change; the page adds the live price to this month).
+      # A failure republishes the last files and never blocks the rest of the deploy.
+      - name: Monthly closes
+        env:
+          PREV_URL: ${{ steps.pages.outputs.base_url }}/months
+          BASE_URL: ${{ steps.pages.outputs.base_url }}
+        run: |
+          cp scripts/build-months.mjs _site/scripts/   # the page imports it for the Months arithmetic
+          timeout 240 node scripts/build-months.mjs _site/months _site/data.json _site/forex.json _site/metals.json _site/energy.json _site/etfs.json \
+            || echo "::warning::monthly closes build failed, republishing the last files"
+          mkdir -p _site/months
+          for m in crypto forex metals energy etfs; do [ -s _site/months/$m.json ] || curl -sf "$BASE_URL/months/$m.json" -o _site/months/$m.json || true; done
+
       # Rates: /rates/ (same page, its own view in app/rates.mjs) and rates.json. The build started in the background at
       # the top of this job (it can take a few minutes, waiting on slow sources); here it's collected. A failure
       # republishes the last good file and never blocks the rest of the deploy.

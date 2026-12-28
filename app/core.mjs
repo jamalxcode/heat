@@ -97,7 +97,7 @@ S.watch = new Set(Array.isArray(store.get(WATCH_KEY)) ? store.get(WATCH_KEY) : [
 S.query = '';                                // the search box: filters the tiles by symbol or name
 export const prefs = store.get('hm.prefs') || {};
 export const PEG_PREF = M.pegPref;   // each market remembers its own 'show pegged' choice
-Object.assign(S, { quote: prefs.fxQuote === 'usd' && M.quoteSwitch ? 'usd' : 'market', colorBy: prefs.colorBy || '24h', view: prefs.view || 'grid', pegged: !!prefs[PEG_PREF], byMove: !!prefs.byMove, chart: prefs.chart === 'pnf' ? 'pnf' : 'price', legendOpen: !!prefs.legendOpen, density: prefs.tiles === 'detailed' ? 'detailed' : 'heatmap' });   // 'tiles': heatmap tiles are the default since Oct 2026
+Object.assign(S, { quote: prefs.fxQuote === 'usd' && M.quoteSwitch ? 'usd' : 'market', colorBy: prefs.colorBy || '24h', view: prefs.view || 'grid', pegged: !!prefs[PEG_PREF], byMove: !!prefs.byMove, chart: ['pnf', 'months'].includes(prefs.chart) ? prefs.chart : 'price', mktMonths: store.get('hm.mktMonths') === true, legendOpen: !!prefs.legendOpen, density: prefs.tiles === 'detailed' ? 'detailed' : 'heatmap' });   // 'tiles': heatmap tiles are the default since Oct 2026
 // Shareable links: …/?f=vol&tf=7d&view=table&heat=h2&d=detailed&q=usd&coin=solana opens that exact view. A link overrides the
 // saved settings for this visit only (they're saved again only when the visitor changes something), and the address
 // bar follows every change (syncURL), so copying it always shares what's on screen.
