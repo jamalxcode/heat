@@ -710,6 +710,10 @@
    "OKX": "SENT",
    "Gate.io": "SENT",
    "MEXC": "SENT"
+  },
+  "magma-finance": {
+   "Gate.io": "MAGMA",
+   "MEXC": "MAGMA"
   }
  }
 }
