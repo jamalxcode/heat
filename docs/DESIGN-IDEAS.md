@@ -15,6 +15,20 @@ Ideas raised but **not built** (or built differently), so they aren't lost. Noth
 
 ## Noticed, not yet done
 
+- **The colour-blind suggestions not picked (from the 20 on 28 Dec):**
+  - a blue/orange palette switch in ⚙ View (7)
+  - a white inner ring on up tiles in dark mode (10, mostly moot since decision 70)
+  - an "N up · N down" count in words (13)
+  - an up/down split when sorting, with "Rising" and "Falling" headings (14–15)
+  - a dot at the end of each sparkline (16)
+  - arrows sized to Map tiles (18)
+  - colour-blindness filters in the browser tests (19)
+  - a no-colour list view (20)
+
+  All S except 19 (M).
+- **Months on the Map view:** colour the Map's tiles by "this month so far" or by a chosen calendar month. S
+- **A weeks history file.** Weeks come from the daily closes, so crypto shows about 37 weeks, not 52. A weekly file like the months one would fill the year. S
+
 - **Longer weekly CDS history.** The CFTC archive has weekly files for 2019–2022 too (2023–2025 are missing); reading them would give a longer weekly line with a marked gap. S
 - **A credit mood link to the ETFs tab.** Credit bond ETFs (HYG, LQD, JNK, EMB) move every day and are allowed data; the CDS page could show or link them as a market price stand-in. S
 

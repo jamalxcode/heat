@@ -192,7 +192,8 @@ Coins say "👉 Live price, chart, signals and suggested stops:", bond markets "
   - click a month for its open, high, low and close, its biggest day (when the daily closes reach back that far) and the monthly chart on TradingView
   - a **calendar check** under it: how often "up most years, so up again" was right, against guessing "up" every time
   - **Weeks** swaps in the last 52 weeks as squares, from the daily closes
-  - phones show months as rows and the last three years; **All years** opens the full grid, scrolling inside the card
+  - phones (and the rates popup, where the 10-year yield's months are in basis points) show months as rows and the last three years, with an Average column over all years that says so; **All years** opens the full grid, scrolling inside the card. The full grid never gets narrower than 700 px (decision 69)
+  - a pinned card moves with the page when you scroll, stopping at the window's edge (decision 69)
   - history from `months/<market>.json` (up to 10 years; see below); an asset without it gets months built from its daily closes, and the card says so
   - a status line gives the price for the next X or O and for a flip in direction, and hovering a column shows its range and dates
 - **Right:** the key numbers, the long and short stop cards, and where the price history comes from (✓ or ?).

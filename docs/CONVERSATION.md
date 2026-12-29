@@ -77,6 +77,15 @@ Decision 66, prompt 36.
 
 **"Lets have it more color blind friendly and obvious if something goes up and down, give me 20 suggestions"**, then **"do 1 2 3 4 5 6 8 9 11 12 17"**. Rises and falls now differ by arrow, edge, stripes, corner and lean, and down turns light orange instead of dark red (decision 68). Before that: Months cells got bigger for up and smaller for down.
 
+## 15. Fixes after looking at the real thing (28–29 Dec)
+
+- **"For the S&P ETF, the average line is overwriting the squares."** The Average row's "7/10 up" counts were wider than the cells. They now read "7/10" with a wider label column. In the same pass, at the user's request, Months cells got bigger for up months and smaller for down ones.
+- **The stale-data alert fired** on the CDS page's CFTC week. The CFTC itself hadn't published since 4 December over the holidays, so the check now allows a month (decision 67).
+- **"It needs cleaning up, there is overlap, and when you scroll the pop out stays where it is"** (rates). The rates Months tab now shows months as rows, and the full grid never gets narrower than 700 px. A pinned card now moves with the page until it reaches the window's edge (decision 69).
+- **"The months view on the iPhone is not correct compared to the web browser."** The numbers matched. Two things made it look wrong:
+  - The phone's Average column covers every year, not just the three shown; it now says so.
+  - Dark mode ran its colours the other way round. Picked "Match light mode": dark mode now uses the light-mode colours (decision 70).
+
 ## How the session worked
 
 - Every change went to the session's `claude/...` branch, through unit and browser tests on GitHub, then to `main` (which deploys live).

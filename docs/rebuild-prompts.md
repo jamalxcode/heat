@@ -209,7 +209,10 @@ These 35 prompts cover everything we built, up to 8 Dec 2026. Paste them in orde
 ### 37. Up and down without colour
 > Make up and down obvious without colour on every page: an arrow before each change, a darker edge and a dark top-right corner on rises, light stripes, a lighter edge and a light bottom-right corner on falls, tiles leaning a hair up or down, nothing on flat ones, heavier signs, down staying light and turning orange as it grows while up turns dark, up/down words on hover and for screen readers, and the same marks in the colour key.
 
-### 38. Status checks (repeat as needed)
+### 38. Months and colour fixes
+> In the Months grid, keep the Average row's counts inside their cells. On narrow boxes (the rates popup, small windows), show months as rows and let the full grid scroll sideways instead of squeezing it. Let a pinned card move with the page when it scrolls, stopping at the window's edge. Make the phone's Average column say it covers all years. Make dark mode use the same move colours as light mode, with only flat in dark grey.
+
+### 39. Status checks (repeat as needed)
 > Status check on heat.sala.company: scheduled and manual runs over the last 24 hours, refresh gaps, data age, the latest scorecard and tuner decision, failures, and anything to sync to GitHub.
 
 ---
