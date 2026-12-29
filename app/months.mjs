@@ -84,8 +84,8 @@ export function gridHTML(g, sel = null) {
     <tr class="mg-medrow"><th scope="row">Median</th>${g.months.map(m => `<td>${m.n ? fmtM(m.med, u, false) : ''}</td>`).join('')}<td>${g.yearN ? fmtM(g.yearMed, u, false) : ''}</td></tr>
     </tbody></table>`;
   const ys = g.years.slice(0, PHONE_YEARS);
-  const tall = `<table class="mg mg-tall"><caption class="mg-cap">The last ${ys.length} years, ${cap}</caption>
-    <thead><tr><th scope="col"></th>${ys.map(r => `<th scope="col">${r.y}</th>`).join('')}<th scope="col">Average</th></tr></thead><tbody>
+  const tall = `<table class="mg mg-tall"><caption class="mg-cap">The last ${ys.length} years, ${cap}. The average is over all ${g.years.length} years${g.years.length > ys.length ? ', not just these' : ''}.</caption>
+    <thead><tr><th scope="col"></th>${ys.map(r => `<th scope="col">${r.y}</th>`).join('')}<th scope="col" class="mg-avgh">Average<small>all ${g.years.length} years</small></th></tr></thead><tbody>
     ${MON.map((m, i) => `<tr><th scope="row">${m}</th>${ys.map(r => cell(r.cells[i], u)).join('')}${avgCell(g.months[i], u)}</tr>`).join('')}
     <tr class="mg-yrow"><th scope="row">Year</th>${ys.map(r => yearCell(r, u)).join('')}<td class="mg-avg ${cls(g.yearAvg, u, 2.5)}">${g.yearN ? `${fmtM(g.yearAvg, u, true, 2.5)}<small>${g.yearUp}/${g.yearN}</small>` : ''}</td></tr>
     </tbody></table>`;
