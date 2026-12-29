@@ -1899,9 +1899,10 @@ test('a pinned card moves with the page when it scrolls, and stays on screen; th
   await page.locator('.rtile[data-id="us"]').click();
   await page.locator('#detail [data-rtab="curve"]').click();
   const top = () => page.locator('#detail').evaluate(e => e.getBoundingClientRect().top);
+  await page.evaluate(() => scrollBy(0, 150));                     // up a little first, so the card has room both ways
   const t0 = await top();
-  await page.evaluate(() => scrollBy(0, 100));
-  await expect.poll(top).toBeLessThan(t0 - 90);
+  await page.evaluate(() => scrollBy(0, -100));
+  await expect.poll(top).toBeGreaterThan(t0 + 90);
   await page.evaluate(() => scrollBy(0, 3000));
   await expect.poll(top).toBeGreaterThanOrEqual(12);
   await page.evaluate(() => scrollTo(0, 0));

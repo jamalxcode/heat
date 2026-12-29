@@ -711,20 +711,10 @@ tr.r-row.done { opacity: .65; }
 .h2  { --tint: #3f97d6; --tint-ink: #ffffff; }
 .h3  { --tint: #1f6fb0; --tint-ink: #ffffff; }
 .h4  { --tint: #0b4a80; --tint-ink: #ffffff; }
-/* dark mode: the scale runs from deep (small moves) to bright (big moves), so flat coins don't glare on the black page */
-@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
-  --h-4: #f08a3c; --h-3: #b04f1e; --h-2: #8c3d1f; --h-1: #5c2c20; --h0: #353431; --h1: #1d4766; --h2: #26679d; --h3: #3a8acb; --h4: #63b0ee; } }
-:root[data-theme="dark"] { --h-4: #f08a3c; --h-3: #b04f1e; --h-2: #8c3d1f; --h-1: #5c2c20; --h0: #353431; --h1: #1d4766; --h2: #26679d; --h3: #3a8acb; --h4: #63b0ee; }
-:root[data-theme="dark"] .h-4, :root[data-theme="dark"] .h-3, :root[data-theme="dark"] .h-2, :root[data-theme="dark"] .h-1, :root[data-theme="dark"] .h0, :root[data-theme="dark"] .h1, :root[data-theme="dark"] .h2, :root[data-theme="dark"] .h3 { --tint-ink: #f4f3ee; }
-:root[data-theme="dark"] .h4 { --tint-ink: #031c30; } :root[data-theme="dark"] .h-4 { --tint-ink: #2a0807; }
-:root[data-theme="dark"] .h-4 { --tint: var(--h-4); } :root[data-theme="dark"] .h-3 { --tint: var(--h-3); } :root[data-theme="dark"] .h-2 { --tint: var(--h-2); } :root[data-theme="dark"] .h-1 { --tint: var(--h-1); }
-:root[data-theme="dark"] .h0 { --tint: var(--h0); } :root[data-theme="dark"] .h1 { --tint: var(--h1); } :root[data-theme="dark"] .h2 { --tint: var(--h2); } :root[data-theme="dark"] .h3 { --tint: var(--h3); } :root[data-theme="dark"] .h4 { --tint: var(--h4); }
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) .h-4, :root:not([data-theme="light"]) .h-3, :root:not([data-theme="light"]) .h-2, :root:not([data-theme="light"]) .h-1, :root:not([data-theme="light"]) .h0, :root:not([data-theme="light"]) .h1, :root:not([data-theme="light"]) .h2, :root:not([data-theme="light"]) .h3 { --tint-ink: #f4f3ee; }
-  :root:not([data-theme="light"]) .h4 { --tint-ink: #031c30; } :root:not([data-theme="light"]) .h-4 { --tint-ink: #2a0807; }
-  :root:not([data-theme="light"]) .h-4 { --tint: var(--h-4); } :root:not([data-theme="light"]) .h-3 { --tint: var(--h-3); } :root:not([data-theme="light"]) .h-2 { --tint: var(--h-2); } :root:not([data-theme="light"]) .h-1 { --tint: var(--h-1); }
-  :root:not([data-theme="light"]) .h0 { --tint: var(--h0); } :root:not([data-theme="light"]) .h1 { --tint: var(--h1); } :root:not([data-theme="light"]) .h2 { --tint: var(--h2); } :root:not([data-theme="light"]) .h3 { --tint: var(--h3); } :root:not([data-theme="light"]) .h4 { --tint: var(--h4); }
-}
+/* dark mode uses the same scale as light (big rises darkest blue, big falls orange: decision 70); only flat changes,
+   to a dark grey that doesn't glare on the black page */
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --h-4: #e8521f; --h-3: #ec7448; --h-2: #f09a7c; --h-1: #f4c3b6; --h0: #353431; --h1: #9dcdef; --h2: #3f97d6; --h3: #1f6fb0; --h4: #0b4a80; } :root:not([data-theme="light"]) .h0 { --tint: var(--h0); --tint-ink: #f4f3ee; } }
+:root[data-theme="dark"] { --h-4: #e8521f; --h-3: #ec7448; --h-2: #f09a7c; --h-1: #f4c3b6; --h0: #353431; --h1: #9dcdef; --h2: #3f97d6; --h3: #1f6fb0; --h4: #0b4a80; } :root[data-theme="dark"] .h0 { --tint: var(--h0); --tint-ink: #f4f3ee; }
 .scale > *, .cell-heat { color: var(--tint-ink); }
 .scale > * { background: var(--tint); }
 /* each range on the scale is a button: it shows only the coins in that color band (click again for all) */

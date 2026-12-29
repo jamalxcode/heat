@@ -14,7 +14,7 @@ How the site **looks, reads and behaves**. Data rules are in [`BUSINESS-RULES.md
 
 ## Colour
 
-- **Blue is up, red is down, soft grey is flat** on every price page; stronger shades for bigger moves; in dark mode, deep for small moves and bright for big ones [22].
+- **Blue is up, red is down, soft grey is flat** on every price page; stronger shades for bigger moves; dark mode uses the same colours, only flat turns dark grey [22, 70].
 - **Never colour alone.** Every coloured meaning also has a sign, a word, a shape or a mark: ▲/▼, ✓/✗, ↗/→/↘ for curve readings, pills with arrows for real yield and risk [22].
 - **Predictions** use one blue hue stepping in lightness for "how likely" (colour-blind safe), with bold for likely and italic serif for unlikely on the big answer only; teal ▲ / amber ▼ for moves, so nothing reads as a party.
 - The colour scale's grey band is narrow enough that a calm day still shows a tint (crypto ±0.5%, ETFs ±0.2%; forex ±0.1%) [33].
@@ -33,6 +33,7 @@ How the site **looks, reads and behaves**. Data rules are in [`BUSINESS-RULES.md
 - **Heatmap tiles** (default): colour, symbol, change, price and a week's line; ⚠ caution and 🛑 stop stay visible [34]. **Detailed tiles:** every reading as a row, including the year range; the price is 2px bigger than the change and bold (18px vs 16px; 16.5px vs 14.5px on phones) [56].
 - **Map view** (crypto, ETFs): area by the square root of the size, a note under the map says so [32].
 - **Up and down without colour** [68]: ▲/darker edge/dark top-right corner/lean up for a rise; ▼/lighter edge/stripes/light bottom-right corner/lean down for a fall; nothing for flat. Down stays light and turns orange as it grows, up turns dark. Levels (rates by curve or real yield, CDS stress) are `.nodir`. Hover and screen readers say up/down/about flat.
+- **Dark mode uses the light-mode move colours** (only flat is a dark grey), so a move looks the same in both [70].
 - **A pinned card scrolls with the page** until it reaches the window's edge, then waits there; the rates Months tab is months as rows, and the full grid never gets narrower than 700 px (it scrolls inside) [69].
 - **Months view** (Price · P&F · Months): years as rows on a laptop, months as rows with the last three years on a phone (its Average column is over all years, and says so) (All years scrolls inside the card, never the page). Every cell has an arrow, and up and down differ by shape too: up months 5% bigger with a darker edge, down months 5% smaller with a lighter edge (for colour-blind readers); the current month is dashed; averages come with "years up" ("6/9") and a median [66].
 - **The coin card:** words first, then the numbers; two columns that fit a **13-inch** screen (720px); a bottom sheet on phones; ☆ Watch in its header [24, 42].

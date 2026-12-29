@@ -362,3 +362,16 @@ The OECD's service answers 500 to GitHub's servers for spells (the first refetch
   - That tab can be as tall as the window.
 - **Every month grid:** the full grid never gets narrower than 700 px. A narrow box scrolls it instead of overlapping the cells.
 - **Scrolling:** on a laptop, a pinned card moves with the page until it reaches the window's edge, then waits there, so it is never half off the screen. Phones keep the bottom sheet.
+
+### 70. Dark mode uses the light-mode colour scale
+*29 Dec 2026: an iPhone (dark mode) Months grid next to a laptop (light mode) one: "the months view on the iPhone are not correct when compared to web browser view". The numbers matched; the colours ran the other way round. Then "Match light mode".*
+
+**What happened:** dark mode ran its scale from deep (small moves) to bright (big moves), so flat coins wouldn't glare on the black page. Light mode makes big rises the darkest blue. So the same month looked strongest in one mode and weakest in the other.
+
+**Decision:**
+- **The colours:** dark mode uses exactly the light-mode colours for every move: pale to dark navy for rises, pale pink to orange for falls.
+- **Flat:** only flat changes, to a dark grey that doesn't glare.
+- **The trade-off:** small moves are pale and stand out more on a black page.
+- **The phone's Months table:** its Average column now says it covers all years, not just the three shown beside it.
+
+This replaces the dark-mode part of decision 68.
